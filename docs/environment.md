@@ -1,0 +1,19 @@
+# Environment variables
+
+| Variable | Scope | Required | Purpose |
+|---|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Public (browser) | Yes | Supabase project API URL. |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public (browser) | Yes | Supabase publishable (anon-level) key. Safe to expose; all access is governed by Row Level Security. |
+| `NEXT_PUBLIC_APP_URL` | Public | No | Canonical app URL (used for auth redirects/emails from Phase 1). |
+| `SUPABASE_SECRET_KEY` | **Server only** | Required from Phase 1 | Supabase secret (service-role level) key. **Bypasses RLS.** Used only by `src/lib/supabase/admin.ts`. |
+
+## Rules
+
+- Never prefix a secret with `NEXT_PUBLIC_`. Anything with that prefix is shipped to every browser.
+- `.env.local` is git-ignored. Only `.env.example` (no values) is committed.
+- `src/lib/env/server.ts` and `src/lib/supabase/admin.ts` import `server-only`; importing them from a Client Component fails the build. ESLint additionally blocks importing them from `src/components/**`.
+- Env shape is validated with zod (`src/lib/env/`). Missing/invalid values produce a descriptive error. In production the proxy fails closed (HTTP 500) if Supabase is not configured.
+
+## Local development
+
+Run `npx supabase status -o env` after `npm run db:start` and copy `API_URL` → `NEXT_PUBLIC_SUPABASE_URL`, `PUBLISHABLE_KEY` → `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SECRET_KEY` → `SUPABASE_SECRET_KEY`. Local keys are well-known defaults and must never be used in production.

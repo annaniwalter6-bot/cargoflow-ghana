@@ -1,0 +1,199 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * CargoFlow Ghana design tokens
+ * ---------------------------------------------------------------------------
+ * Navy chrome (sidebar), clean light-grey canvas, white content surfaces and a
+ * restrained blue accent. Semantic status tones are deliberately muted so that
+ * dense operational tables stay readable.
+ */
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-navy-950: var(--navy-950);
+  --color-navy-900: var(--navy-900);
+  --color-navy-800: var(--navy-800);
+  --color-navy-700: var(--navy-700);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-neutral-tone: var(--neutral-tone);
+  --color-neutral-soft: var(--neutral-soft);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  --shadow-surface: 0 1px 2px 0 rgb(15 27 45 / 0.04), 0 1px 3px 0 rgb(15 27 45 / 0.06);
+  --shadow-raised: 0 4px 12px -2px rgb(15 27 45 / 0.08), 0 2px 4px -2px rgb(15 27 45 / 0.06);
+}
+
+:root {
+  --radius: 0.5rem;
+
+  /* Brand navy scale */
+  --navy-950: #07142a;
+  --navy-900: #0b1b33;
+  --navy-800: #13294b;
+  --navy-700: #1c3a66;
+
+  /* Surfaces */
+  --background: #f4f6f9;
+  --foreground: #0f1b2d;
+  --card: #ffffff;
+  --card-foreground: #0f1b2d;
+  --popover: #ffffff;
+  --popover-foreground: #0f1b2d;
+
+  /* Accent: restrained corporate blue */
+  --primary: #1f5bd8;
+  --primary-foreground: #ffffff;
+  --secondary: #eef2f7;
+  --secondary-foreground: #13294b;
+  --muted: #eef2f7;
+  --muted-foreground: #5b6b82;
+  --accent: #e8effc;
+  --accent-foreground: #13294b;
+  --destructive: #c2362b;
+  --border: #e2e7ee;
+  --input: #d5dce6;
+  --ring: #1f5bd8;
+
+  /* Semantic status tones (text / soft background) */
+  --success: #17703f;
+  --success-soft: #e6f4ec;
+  --warning: #9a5b07;
+  --warning-soft: #fdf3e2;
+  --danger: #b4322a;
+  --danger-soft: #fbeceb;
+  --info: #1d55c4;
+  --info-soft: #e8effc;
+  --neutral-tone: #4a5a70;
+  --neutral-soft: #eef1f5;
+
+  /* Charts: blue-led, colour-blind-friendly sequence */
+  --chart-1: #1f5bd8;
+  --chart-2: #0f9488;
+  --chart-3: #6b8cc7;
+  --chart-4: #d08a1f;
+  --chart-5: #13294b;
+
+  /* Navy sidebar */
+  --sidebar: #0b1b33;
+  --sidebar-foreground: #b9c5d8;
+  --sidebar-primary: #3d7bf2;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #15294a;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 0.07);
+  --sidebar-ring: #3d7bf2;
+}
+
+/* Reserved for a future dark-surface preference; navy-based, not pure black. */
+.dark {
+  --background: #07142a;
+  --foreground: #e6ecf5;
+  --card: #0d1d36;
+  --card-foreground: #e6ecf5;
+  --popover: #0d1d36;
+  --popover-foreground: #e6ecf5;
+  --primary: #4b86f5;
+  --primary-foreground: #ffffff;
+  --secondary: #15294a;
+  --secondary-foreground: #e6ecf5;
+  --muted: #15294a;
+  --muted-foreground: #93a3bb;
+  --accent: #15294a;
+  --accent-foreground: #e6ecf5;
+  --destructive: #ef6b61;
+  --border: rgb(255 255 255 / 0.08);
+  --input: rgb(255 255 255 / 0.12);
+  --ring: #4b86f5;
+  --sidebar: #050f20;
+  --sidebar-accent: #102240;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "cv11", "ss01", "ss03";
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading tracking-tight text-foreground;
+  }
+}
+
+@layer utilities {
+  /* Fixed-width numerals for money, weights, container counts. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Shipping identifiers: container no., B/L no., booking refs. */
+  .ref-code {
+    @apply font-mono text-[0.8125rem] tracking-tight;
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+}
