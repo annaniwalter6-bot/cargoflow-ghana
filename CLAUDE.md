@@ -29,6 +29,7 @@ CargoFlow Ghana is a multi-tenant freight forwarding, import/export shipment man
 
 - **`main` (`2c2a454`):** Phase 0 and Phase 1 complete, verified in CI and **approved by the owner on 2026-12-08** (typecheck, lint, 114 Vitest, build, `db:reset` + 113 pgTAP, 53 Playwright E2E).
 - **`phase-2-wip` (this branch):** Phase 2 (Clients, Shipments & Logistics) **built and CI-verified** (typecheck, lint, 171 Vitest, build, `db:reset` + 309 pgTAP, 73 Playwright E2E, 12 intentional mobile skips). **Awaiting the owner's approval of the Phase 2 verification report.** Merge to `main` only after approval.
+- **`phase-3-wip` (branched from `phase-2-wip`):** Phase 3 **finance database foundation only** (no screens). Draft PR into `phase-2-wip`. Awaiting owner approval; do **not** start the next finance module automatically.
 - CI runs on pushes to `main` and `phase-2-wip`, and on every pull request. Open a draft PR from `phase-2-wip` into `main` to run CI (never merge it without approval).
 
 ---
@@ -113,6 +114,15 @@ Requirements: `docs/phase-2-requirements.md` (owner prompt). Design: `docs/phase
 - Trigger-assigned NOT NULL columns need a DB default (e.g. `shipments.reference default ''`) so generated insert types don't require them.
 - `"use server"` files may only export async functions (keep schemas elsewhere).
 
+## 4c. Phase 3 — Finance foundation (on `phase-3-wip`, DB only)
+
+Design and decisions: `docs/adr/0004-phase-3-finance-foundation.md`.
+- Migrations `20261209100000_finance_reference.sql` (currencies, append-only `exchange_rates`, `document_sequences`, chart of accounts `ledger_accounts` with system keys, `expense_categories`, `suppliers`, per-company seeding, financial audit visibility), `…100100_finance_journal.sql` (journal entries/lines, balance enforcement, post/reverse), `…100200_finance_documents.sql` (invoices + items + workflow RPCs, client payments + allocations + FX differences, expenses incl. disbursements, supplier payments, reversals).
+- Tests: `supabase/tests/040_finance.test.sql` (182 assertions).
+- Rules: money `numeric(18,2)`; every document posts a balanced journal; corrections only by reversal; disbursements post to asset 1150, never revenue; drafter cannot approve/issue; finance tables need `finance.*`/`invoices.*` (finance roles only); financial audit rows need `finance.view`.
+- Gotcha: child tables (lines/items/allocations) need a **direct** `company_id → companies on delete cascade` FK or deleting a company fails on composite NO ACTION FKs.
+- Internal flag: finance RPCs/triggers set `app.finance_rpc='on'` (transaction-local) to perform controlled updates; guards reject direct edits otherwise.
+
 **Local DB harness (when Docker is unavailable):** `pg_ctlcluster 16 main start`, then a stub of Supabase roles/`auth.uid()` + a pgTAP shim lets migrations and `supabase/tests/*.sql` run on plain PostgreSQL 16 for fast feedback. CI (real Supabase, PG17) remains the source of truth.
 
 ---
@@ -122,7 +132,7 @@ Requirements: `docs/phase-2-requirements.md` (owner prompt). Design: `docs/phase
 ```bash
 npm run db:start        # Start local Supabase (API :54321, Mailpit :54324)
 npm run db:reset        # Reapply all migrations cleanly
-npm run db:test         # Run pgTAP security & schema tests (currently 309 passing on phase-2-wip)
+npm run db:test         # Run pgTAP security & schema tests (309 on phase-2-wip; 491 on phase-3-wip)
 npm run db:types        # Regenerate src/types/database.ts from local DB
 node scripts/gen-rbac-sql.mjs  # Sync RBAC SQL migration from src/lib/auth/rbac-catalogue.ts
 npm run typecheck       # tsc --noEmit
