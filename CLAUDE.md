@@ -20,15 +20,15 @@ CargoFlow Ghana is a multi-tenant freight forwarding, import/export shipment man
 - **No Fabricated Data:** Never substitute hardcoded mock figures for real operational data. Placeholder KPIs must be explicitly labelled as awaiting operational data.
 - **Security Rules:** Enforce authorization in backend + PostgreSQL RLS (never frontend-only). Never expose `SUPABASE_SECRET_KEY` or server env modules to client components (ESLint enforces this for `src/components/**`). Maintain an append-only audit trail for sensitive actions.
 - **Design Direction:** Dark navy primary chrome, clean white/light-grey surfaces, restrained blue accents, compact readable tables, collapsible responsive sidebar, serious enterprise logistics aesthetic.
-- **Workflow Rule:** Work in phases. Do **not** start Phase 2 (shipment management) until Phase 1 passes all security, unit, and E2E tests and is verified by the user.
+- **Workflow Rule:** Work in phases. Each phase must pass all security, unit and E2E tests and be approved by the owner before it is merged to `main` and the next phase starts. Phase 1 was approved on 2026-12-08; Phase 2 is in progress.
 
 ---
 
 ## 2. Current Git State
 
-- **`main` (`3b05ef3`):** Phase 0 complete and verified (Next 16, shadcn/ui, design system tokens in `src/app/globals.css`, money library, env validation, Supabase clients, app shell, CI workflow, docs, 14 Vitest tests, 6 pgTAP tests, 8 Playwright tests).
-- **`phase-1-wip` (this branch):** Phase 1 checklist complete and verified in GitHub Actions (typecheck, lint, 114 Vitest, build, `db:reset` + 113 pgTAP, 53 Playwright E2E). **Awaiting the owner's approval of the Phase 1 verification report.** Do not merge to `main` or start Phase 2 until the owner approves.
-- Verification runs used a scratch branch `phase-1-verify` with draft PR #1 into `phase-1-wip` (the agent workspace could not install npm packages or pull Docker images). CI also runs on pushes to `phase-1-wip`.
+- **`main` (`2c2a454`):** Phase 0 and Phase 1 complete, verified in CI and **approved by the owner on 2026-12-08** (typecheck, lint, 114 Vitest, build, `db:reset` + 113 pgTAP, 53 Playwright E2E).
+- **`phase-2-wip` (this branch):** Phase 2 (Clients & Shipments) in progress. Merge to `main` only after Phase 2 passes all checks and the owner approves its verification report.
+- CI runs on pushes to `main` and `phase-1-wip`, and on every pull request. Open a draft PR from `phase-2-wip` into `main` to run CI (never merge it without approval).
 
 ---
 
@@ -61,7 +61,7 @@ CargoFlow Ghana is a multi-tenant freight forwarding, import/export shipment man
 
 ## 4. Phase 1 Checklist — Status
 
-Items 1–9 are **done and verified**; item 10 is done except the merge to `main`, which waits for owner approval.
+All items done, verified and approved; merged to `main` on 2026-12-08.
 
 1. ✅ `src/lib/auth/context.ts` portal lookup: `client_portal_users` has no direct FK to `companies`, so the company is read separately (RLS: `app.is_portal_user_of_company`).
 2. ✅ Sidebar takes `permissions` (plain strings — icons can't cross the server/client boundary) + company name; topbar has user menu (initials, name, role, `/profile`, sign-out), honest empty notifications popover, breadcrumbs (`getBreadcrumbs`).
@@ -73,7 +73,7 @@ Items 1–9 are **done and verified**; item 10 is done except the merge to `main
 7. ✅ Vitest: `rbac-catalogue.test.ts` (parses the SQL seed), `routes.test.ts`, `navigation.test.ts`, `features/auth/schemas.test.ts`, `features/clients/schemas.test.ts`, `lib/forms.test.ts`.
 8. ✅ Playwright: `setup` project (`tests/e2e/global.setup.ts`) seeds "E2E …" companies/users (local stack only) and stores sessions in `tests/e2e/.auth/`; specs `auth`, `rbac`, `clients`, `shell`. Session-mutating tests run on desktop only. Use `formAlert(page)` — Next's route announcer also has `role="alert"`.
 9. ✅ CI: `e2e` job added; DB job keeps `gotrue` running and runs `db:reset` before `db:test`; CI retries lowered to 1 (local Auth allows 2 emails/hour).
-10. ✅ README, `docs/setup.md`, `docs/environment.md` (`NEXT_PUBLIC_APP_URL` required in prod), `docs/adr/0002-phase-1-tenancy-auth-rbac.md`. ⏳ Merge to `main` only after owner approval.
+10. ✅ README, `docs/setup.md`, `docs/environment.md` (`NEXT_PUBLIC_APP_URL` required in prod), `docs/adr/0002-phase-1-tenancy-auth-rbac.md`. ✅ Merged to `main` after owner approval.
 
 ### Known gaps (deliberately out of Phase 1 scope)
 - No UI yet to invite staff, change roles, suspend members, edit/archive clients, manage contacts or grant portal access (DB + RLS support exist).
