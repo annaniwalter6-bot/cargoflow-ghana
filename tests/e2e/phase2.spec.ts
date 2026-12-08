@@ -119,9 +119,9 @@ test.describe("shipment lifecycle", () => {
 
     // Discharged 10 days ago with 7 free days → demurrage overdue.
     const tenDaysAgo = new Date(Date.now() - 10 * 86_400_000).toISOString().slice(0, 16);
-    await card.getByLabel(`Movement for ${container}`).selectOption("discharged");
+    await card.getByLabel(`Movement for ${container}`, { exact: true }).selectOption("discharged");
     await card.getByLabel(`Time of movement for ${container}`).fill(tenDaysAgo);
-    await card.getByLabel(`Location for ${container}`).fill("Tema");
+    await card.getByLabel(`Location for ${container}`, { exact: true }).fill("Tema");
     await card.getByRole("button", { name: `Record movement for ${container}` }).click();
     await expect(card).toContainText("Discharged from vessel");
     await expect(card).toContainText(/Demurrage: Overdue .*4 days over/);
