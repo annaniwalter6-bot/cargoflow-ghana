@@ -27,7 +27,8 @@ CargoFlow Ghana is a multi-tenant freight forwarding, import/export shipment man
 ## 2. Current Git State
 
 - **`main` (`3b05ef3`):** Phase 0 complete and verified (Next 16, shadcn/ui, design system tokens in `src/app/globals.css`, money library, env validation, Supabase clients, app shell, CI workflow, docs, 14 Vitest tests, 6 pgTAP tests, 8 Playwright tests).
-- **`phase-1-wip` (this branch):** Phase 1 in progress. Database schema, RBAC, triggers, RLS, and 113 pgTAP security tests are **complete and passing**. Auth layer and forms are written; layout wiring, data components, Phase 1 pages, Vitest/Playwright tests, and docs updates remain.
+- **`phase-1-wip` (this branch):** Phase 1 checklist complete and verified in GitHub Actions (typecheck, lint, 114 Vitest, build, `db:reset` + 113 pgTAP, 53 Playwright E2E). **Awaiting the owner's approval of the Phase 1 verification report.** Do not merge to `main` or start Phase 2 until the owner approves.
+- Verification runs used a scratch branch `phase-1-verify` with draft PR #1 into `phase-1-wip` (the agent workspace could not install npm packages or pull Docker images). CI also runs on pushes to `phase-1-wip`.
 
 ---
 
@@ -58,41 +59,26 @@ CargoFlow Ghana is a multi-tenant freight forwarding, import/export shipment man
 
 ---
 
-## 4. Remaining Phase 1 Checklist (In Order)
+## 4. Phase 1 Checklist — Status
 
-1. **Fix `src/lib/auth/context.ts:110`** PostgREST relation query so `npm run typecheck` passes cleanly.
-2. **Layout components:**
-   - Update `src/components/layout/app-sidebar.tsx` to accept visible navigation groups (`getVisibleGroups(permissions)`) and company name.
-   - Update `src/components/layout/app-topbar.tsx` with user profile menu (avatar/initials, name, role, `/profile` link, sign-out form via `logoutAction`), notification popover (honest empty state—no fake notifications), and breadcrumbs.
-3. **App & Portal layouts + RBAC guards:**
-   - Update `src/app/(app)/layout.tsx` to call `requireStaff()` (redirects: anonymous → `/login`, client → `/portal`, no_access → `/no-access`) and pass user/company/permissions to sidebar & topbar.
-   - Create `src/app/(portal)/portal/{layout.tsx,page.tsx}` (client-only; redirects staff → `/dashboard`; displays own client record(s) via RLS; clearly notes portal tracking arrives in a later phase).
-   - Add an `AccessDenied` component and enforce `MODULE_PERMISSIONS` in `src/app/(app)/[module]/page.tsx`.
-4. **Reusable data components:**
-   - `src/components/data/data-table.tsx` (generic shadcn table with empty/loading states and optional sort).
-   - `src/components/data/search-filter-bar.tsx` (client component syncing `q`/`status` to URL search params).
-   - `src/components/data/kpi-card.tsx` (clearly marked "Awaiting operational data"; finance KPIs gated on financial permissions; zero fabricated numbers).
-5. **Phase 1 pages:**
-   - `/dashboard` — Placeholder KPI shell + existing live Supabase connection status card.
-   - `/profile` — `ProfileForm` + `ChangePasswordForm`.
-   - `/clients` & `/clients/new` — Client list (RLS + search/status filter + `DataTable`) and create form (`src/features/clients/{schemas,actions}.ts`, deriving `company_id`/`created_by` from auth context, handling duplicate `client_code` SQLSTATE `23505`, requiring `clients.create`).
-   - `/admin` — Read-only team members, roles, and company info (gated on admin/member view permissions).
-   - `/audit` — Recent audit logs (gated on `audit.view`).
-6. **Bootstrap script:** `scripts/create-company.mjs` using `SUPABASE_SECRET_KEY` to create initial company + confirmed auth user + `super_admin` membership (for first deployment and E2E seeding).
-7. **Vitest unit tests:**
-   - `rbac-catalogue.test.ts` (assert TS catalogue matches `supabase/migrations/*rbac_catalogue.sql`, financial perms restricted to 3 financial roles, `invoices.approve` only on `super_admin` + `managing_director`, all 9 roles present).
-   - `routes.test.ts` (`decideRoute`, `isPublicPath`, `sanitizeNext` open-redirect cases like `//evil.com`, `/\`, absolute URLs).
-   - Auth schema tests, navigation filtering tests, form helper tests.
-8. **Playwright E2E tests:**
-   - Seed test company + users (`super_admin`, `accountant`, `operations_staff`, `client` portal user) via admin API in global setup.
-   - Verify: unauthenticated redirect to `/login?next=…`, bad login generic error, staff login/logout, ops staff cannot see Finance nav & `/finance` shows `AccessDenied`, accountant sees Finance, client redirected to `/portal` and blocked from `/dashboard`, client sees only own client, forgot-password + reset-password flow via local Mailpit (`http://127.0.0.1:54324/api/v1/messages`), profile update.
-   - Update `tests/e2e/shell.spec.ts` to log in before visiting `/dashboard`.
-9. **Verify everything & CI:**
-   - Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, `npm run db:reset && npm run db:test`, `npm run test:e2e`.
-   - Check `.github/workflows/ci.yml` DB job container exclusions so `010_security.test.sql` (which uses `auth.users`) passes in GitHub Actions.
-10. **Update docs & report:**
-    - Update `README.md`, `docs/setup.md`, `docs/environment.md` (`NEXT_PUBLIC_APP_URL` required in prod), and add a Phase 1 ADR.
-    - Merge/push to `main` only after all checks pass, then present the Phase 1 verification report (completed features, incomplete items, external credentials needed, next recommended phase) before starting Phase 2.
+Items 1–9 are **done and verified**; item 10 is done except the merge to `main`, which waits for owner approval.
+
+1. ✅ `src/lib/auth/context.ts` portal lookup: `client_portal_users` has no direct FK to `companies`, so the company is read separately (RLS: `app.is_portal_user_of_company`).
+2. ✅ Sidebar takes `permissions` (plain strings — icons can't cross the server/client boundary) + company name; topbar has user menu (initials, name, role, `/profile`, sign-out), honest empty notifications popover, breadcrumbs (`getBreadcrumbs`).
+3. ✅ `(app)/layout.tsx` → `requireStaff()`; `(portal)/portal/{layout,page}.tsx` → `requireClient()`; `AccessDenied`; **every page re-checks** (`requireStaff`/`checkPermission`) because layouts don't protect pages in the App Router.
+4. ✅ `DataTable` (server-rendered, URL-driven sort, `DataTableSkeleton`), `SearchFilterBar` (client, `q`/`status` in URL), `KpiCard` ("Awaiting operational data"; finance KPIs only for financial roles).
+5. ✅ `/dashboard` (only live KPI: active clients), `/profile`, `/clients` (search/status/sort/pagination; search input stripped of PostgREST/LIKE metacharacters), `/clients/new` (`src/features/clients`, 23505 → field error, inputs echoed back on error), `/admin` (read-only company, members, roles), `/audit` (latest 100).
+   - `MODULE_PERMISSIONS.admin` is now `members.view | settings.view` (was also `company.view`, which every staff role holds).
+6. ✅ `scripts/create-company.mjs` (password via `BOOTSTRAP_ADMIN_PASSWORD`, rolls back on failure).
+7. ✅ Vitest: `rbac-catalogue.test.ts` (parses the SQL seed), `routes.test.ts`, `navigation.test.ts`, `features/auth/schemas.test.ts`, `features/clients/schemas.test.ts`, `lib/forms.test.ts`.
+8. ✅ Playwright: `setup` project (`tests/e2e/global.setup.ts`) seeds "E2E …" companies/users (local stack only) and stores sessions in `tests/e2e/.auth/`; specs `auth`, `rbac`, `clients`, `shell`. Session-mutating tests run on desktop only. Use `formAlert(page)` — Next's route announcer also has `role="alert"`.
+9. ✅ CI: `e2e` job added; DB job keeps `gotrue` running and runs `db:reset` before `db:test`; CI retries lowered to 1 (local Auth allows 2 emails/hour).
+10. ✅ README, `docs/setup.md`, `docs/environment.md` (`NEXT_PUBLIC_APP_URL` required in prod), `docs/adr/0002-phase-1-tenancy-auth-rbac.md`. ⏳ Merge to `main` only after owner approval.
+
+### Known gaps (deliberately out of Phase 1 scope)
+- No UI yet to invite staff, change roles, suspend members, edit/archive clients, manage contacts or grant portal access (DB + RLS support exist).
+- Portal users have no profile/password-change page (password reset via email works).
+- Multi-company switching for one user (first active membership is used).
 
 ---
 
