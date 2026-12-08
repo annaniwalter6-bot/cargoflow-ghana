@@ -19,6 +19,7 @@ describe("createClientSchema", () => {
       clientCode: null,
       name: "Tema Agro Exports",
       clientType: "exporter",
+      clientKind: "company",
       tin: null,
       email: null,
       phone: null,
