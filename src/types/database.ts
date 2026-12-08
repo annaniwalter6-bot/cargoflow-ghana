@@ -57,6 +57,32 @@ isOneToOne: false
       referencedColumns: ["id","company_id"]
     }
                   ]
+                },"client_credit_terms": {
+                  Row: {
+                    "client_id": string,"company_id": string,"created_at": string,"credit_limit": number | null,"currency": string,"notes": string | null,"payment_terms_days": number,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "client_id": string,"company_id": string,"created_at"?: string,"credit_limit"?: number | null,"currency"?: string,"notes"?: string | null,"payment_terms_days": number,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "client_id"?: string,"company_id"?: string,"created_at"?: string,"credit_limit"?: number | null,"currency"?: string,"notes"?: string | null,"payment_terms_days"?: number,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "client_credit_terms_client_id_company_id_fkey"
+      columns: ["client_id","company_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "client_credit_terms_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"client_portal_users": {
                   Row: {
                     "client_id": string,"company_id": string,"contact_id": string | null,"created_at": string,"created_by": string | null,"id": string,"status": string,"updated_at": string,"user_id": string
@@ -97,14 +123,14 @@ isOneToOne: false
                   ]
                 },"clients": {
                   Row: {
-                    "address": string | null,"client_code": string | null,"client_type": string,"company_id": string,"created_at": string,"created_by": string | null,"email": string | null,"id": string,"name": string,"notes": string | null,"phone": string | null,"status": string,"tin": string | null,"updated_at": string
+                    "address": string | null,"client_code": string | null,"client_kind": string,"client_type": string,"company_id": string,"created_at": string,"created_by": string | null,"email": string | null,"id": string,"name": string,"notes": string | null,"phone": string | null,"status": string,"tin": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"client_code"?: string | null,"client_type"?: string,"company_id": string,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"name": string,"notes"?: string | null,"phone"?: string | null,"status"?: string,"tin"?: string | null,"updated_at"?: string
+                    "address"?: string | null,"client_code"?: string | null,"client_kind"?: string,"client_type"?: string,"company_id": string,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"name": string,"notes"?: string | null,"phone"?: string | null,"status"?: string,"tin"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "address"?: string | null,"client_code"?: string | null,"client_type"?: string,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"name"?: string,"notes"?: string | null,"phone"?: string | null,"status"?: string,"tin"?: string | null,"updated_at"?: string
+                    "address"?: string | null,"client_code"?: string | null,"client_kind"?: string,"client_type"?: string,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"name"?: string,"notes"?: string | null,"phone"?: string | null,"status"?: string,"tin"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -173,30 +199,94 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"containers": {
+                },"container_events": {
                   Row: {
-                    "company_id": string,"container_number": string,"created_at": string,"created_by": string | null,"discharged_on": string | null,"empty_returned_on": string | null,"free_days": number | null,"gate_out_on": string | null,"id": string,"seal_number": string | null,"shipment_id": string,"size_type": string,"updated_at": string
+                    "company_id": string,"container_id": string,"created_at": string,"event_type": string,"id": number,"location": string | null,"notes": string | null,"occurred_at": string,"recorded_by": string | null,"shipment_id": string | null,"void_reason": string | null,"voided_at": string | null,"voided_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "company_id": string,"container_number": string,"created_at"?: string,"created_by"?: string | null,"discharged_on"?: string | null,"empty_returned_on"?: string | null,"free_days"?: number | null,"gate_out_on"?: string | null,"id"?: string,"seal_number"?: string | null,"shipment_id": string,"size_type": string,"updated_at"?: string
+                    "company_id": string,"container_id": string,"created_at"?: string,"event_type": string,"id"?: never,"location"?: string | null,"notes"?: string | null,"occurred_at": string,"recorded_by"?: string | null,"shipment_id"?: string | null,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
                   }
                   Update: {
-                    "company_id"?: string,"container_number"?: string,"created_at"?: string,"created_by"?: string | null,"discharged_on"?: string | null,"empty_returned_on"?: string | null,"free_days"?: number | null,"gate_out_on"?: string | null,"id"?: string,"seal_number"?: string | null,"shipment_id"?: string,"size_type"?: string,"updated_at"?: string
+                    "company_id"?: string,"container_id"?: string,"created_at"?: string,"event_type"?: string,"id"?: never,"location"?: string | null,"notes"?: string | null,"occurred_at"?: string,"recorded_by"?: string | null,"shipment_id"?: string | null,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "container_events_container_id_company_id_fkey"
+      columns: ["container_id","company_id"]
+isOneToOne: false
+      referencedRelation: "containers"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "container_events_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "container_events_shipment_id_company_id_fkey"
+      columns: ["shipment_id","company_id"]
+isOneToOne: false
+      referencedRelation: "shipments"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "container_events_voided_by_fkey"
+      columns: ["voided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"containers": {
+                  Row: {
+                    "company_id": string,"container_number": string,"created_at": string,"created_by": string | null,"id": string,"notes": string | null,"ownership": string,"shipping_line_id": string | null,"size_type": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"container_number": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"notes"?: string | null,"ownership"?: string,"shipping_line_id"?: string | null,"size_type": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "company_id"?: string,"container_number"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"notes"?: string | null,"ownership"?: string,"shipping_line_id"?: string | null,"size_type"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "containers_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "containers_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     },{
-      foreignKeyName: "containers_shipment_id_company_id_fkey"
-      columns: ["shipment_id","company_id"]
+      foreignKeyName: "containers_shipping_line_id_company_id_fkey"
+      columns: ["shipping_line_id","company_id"]
 isOneToOne: false
-      referencedRelation: "shipments"
+      referencedRelation: "shipping_lines"
       referencedColumns: ["id","company_id"]
+    }
+                  ]
+                },"milestone_templates": {
+                  Row: {
+                    "company_id": string,"created_at": string,"description": string | null,"direction": string,"id": string,"is_active": boolean,"is_required": boolean,"name": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"created_at"?: string,"description"?: string | null,"direction": string,"id"?: string,"is_active"?: boolean,"is_required"?: boolean,"name": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "company_id"?: string,"created_at"?: string,"description"?: string | null,"direction"?: string,"id"?: string,"is_active"?: boolean,"is_required"?: boolean,"name"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "milestone_templates_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
     }
                   ]
                 },"permissions": {
@@ -267,6 +357,134 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"shipment_containers": {
+                  Row: {
+                    "company_id": string,"container_id": string,"created_at": string,"created_by": string | null,"demurrage_free_days": number | null,"detention_free_days": number | null,"id": string,"seal_number": string | null,"shipment_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"container_id": string,"created_at"?: string,"created_by"?: string | null,"demurrage_free_days"?: number | null,"detention_free_days"?: number | null,"id"?: string,"seal_number"?: string | null,"shipment_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "company_id"?: string,"container_id"?: string,"created_at"?: string,"created_by"?: string | null,"demurrage_free_days"?: number | null,"detention_free_days"?: number | null,"id"?: string,"seal_number"?: string | null,"shipment_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shipment_containers_container_id_company_id_fkey"
+      columns: ["container_id","company_id"]
+isOneToOne: false
+      referencedRelation: "containers"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "shipment_containers_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shipment_containers_shipment_id_company_id_fkey"
+      columns: ["shipment_id","company_id"]
+isOneToOne: false
+      referencedRelation: "shipments"
+      referencedColumns: ["id","company_id"]
+    }
+                  ]
+                },"shipment_documents": {
+                  Row: {
+                    "company_id": string,"content_type": string,"created_at": string,"document_type": string,"file_name": string,"id": string,"milestone_id": string | null,"shipment_id": string,"size_bytes": number,"storage_path": string,"title": string,"uploaded_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"content_type": string,"created_at"?: string,"document_type": string,"file_name": string,"id"?: string,"milestone_id"?: string | null,"shipment_id": string,"size_bytes": number,"storage_path": string,"title": string,"uploaded_by"?: string | null
+                  }
+                  Update: {
+                    "company_id"?: string,"content_type"?: string,"created_at"?: string,"document_type"?: string,"file_name"?: string,"id"?: string,"milestone_id"?: string | null,"shipment_id"?: string,"size_bytes"?: number,"storage_path"?: string,"title"?: string,"uploaded_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shipment_documents_milestone_id_company_id_fkey"
+      columns: ["milestone_id","company_id"]
+isOneToOne: false
+      referencedRelation: "shipment_milestones"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "shipment_documents_shipment_id_company_id_fkey"
+      columns: ["shipment_id","company_id"]
+isOneToOne: false
+      referencedRelation: "shipments"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "shipment_documents_uploaded_by_fkey"
+      columns: ["uploaded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"shipment_milestone_events": {
+                  Row: {
+                    "company_id": string,"created_at": string,"created_by": string | null,"from_status": string | null,"id": number,"milestone_id": string,"note": string | null,"responsible_id": string | null,"shipment_id": string,"to_status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"created_at"?: string,"created_by"?: string | null,"from_status"?: string | null,"id"?: never,"milestone_id": string,"note"?: string | null,"responsible_id"?: string | null,"shipment_id": string,"to_status": string
+                  }
+                  Update: {
+                    "company_id"?: string,"created_at"?: string,"created_by"?: string | null,"from_status"?: string | null,"id"?: never,"milestone_id"?: string,"note"?: string | null,"responsible_id"?: string | null,"shipment_id"?: string,"to_status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shipment_milestone_events_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shipment_milestone_events_milestone_id_company_id_fkey"
+      columns: ["milestone_id","company_id"]
+isOneToOne: false
+      referencedRelation: "shipment_milestones"
+      referencedColumns: ["id","company_id"]
+    }
+                  ]
+                },"shipment_milestones": {
+                  Row: {
+                    "company_id": string,"completed_at": string | null,"completed_by": string | null,"created_at": string,"description": string | null,"due_on": string | null,"id": string,"is_required": boolean,"name": string,"notes": string | null,"responsible_id": string | null,"shipment_id": string,"sort_order": number,"started_at": string | null,"status": string,"template_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"completed_at"?: string | null,"completed_by"?: string | null,"created_at"?: string,"description"?: string | null,"due_on"?: string | null,"id"?: string,"is_required"?: boolean,"name": string,"notes"?: string | null,"responsible_id"?: string | null,"shipment_id": string,"sort_order"?: number,"started_at"?: string | null,"status"?: string,"template_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "company_id"?: string,"completed_at"?: string | null,"completed_by"?: string | null,"created_at"?: string,"description"?: string | null,"due_on"?: string | null,"id"?: string,"is_required"?: boolean,"name"?: string,"notes"?: string | null,"responsible_id"?: string | null,"shipment_id"?: string,"sort_order"?: number,"started_at"?: string | null,"status"?: string,"template_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shipment_milestones_completed_by_fkey"
+      columns: ["completed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shipment_milestones_responsible_id_fkey"
+      columns: ["responsible_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shipment_milestones_shipment_id_company_id_fkey"
+      columns: ["shipment_id","company_id"]
+isOneToOne: false
+      referencedRelation: "shipments"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "shipment_milestones_template_id_fkey"
+      columns: ["template_id"]
+isOneToOne: false
+      referencedRelation: "milestone_templates"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"shipment_reference_counters": {
                   Row: {
                     "company_id": string,"direction": string,"last_value": number,"year": number
@@ -315,14 +533,14 @@ isOneToOne: false
                   ]
                 },"shipments": {
                   Row: {
-                    "assigned_to": string | null,"ata": string | null,"bill_of_lading_no": string | null,"cargo_description": string | null,"client_id": string,"company_id": string,"created_at": string,"created_by": string | null,"direction": string,"eta": string | null,"etd": string | null,"gross_weight_kg": number | null,"id": string,"incoterm": string | null,"internal_notes": string | null,"load_type": string,"mode": string,"package_count": number | null,"port_of_discharge": string | null,"port_of_loading": string | null,"reference": string,"status": string,"updated_at": string,"vessel_name": string | null,"volume_cbm": number | null,"voyage_number": string | null
+                    "assigned_to": string | null,"ata": string | null,"bill_of_lading_no": string | null,"booking_reference": string | null,"client_id": string,"commodity": string,"company_id": string,"completed_at": string | null,"created_at": string,"created_by": string | null,"direction": string,"eta": string | null,"etd": string | null,"final_destination": string | null,"gross_weight_kg": number | null,"id": string,"incoterm": string | null,"internal_notes": string | null,"load_type": string,"mode": string,"port_of_discharge": string | null,"port_of_loading": string | null,"priority": string,"quantity": number | null,"quantity_unit": string | null,"reference": string,"shipment_date": string | null,"shipping_line_id": string | null,"status": string,"updated_at": string,"vessel_name": string | null,"vessel_schedule_id": string | null,"volume_cbm": number | null,"voyage_number": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "assigned_to"?: string | null,"ata"?: string | null,"bill_of_lading_no"?: string | null,"cargo_description"?: string | null,"client_id": string,"company_id": string,"created_at"?: string,"created_by"?: string | null,"direction": string,"eta"?: string | null,"etd"?: string | null,"gross_weight_kg"?: number | null,"id"?: string,"incoterm"?: string | null,"internal_notes"?: string | null,"load_type": string,"mode"?: string,"package_count"?: number | null,"port_of_discharge"?: string | null,"port_of_loading"?: string | null,"reference": string,"status"?: string,"updated_at"?: string,"vessel_name"?: string | null,"volume_cbm"?: number | null,"voyage_number"?: string | null
+                    "assigned_to"?: string | null,"ata"?: string | null,"bill_of_lading_no"?: string | null,"booking_reference"?: string | null,"client_id": string,"commodity": string,"company_id": string,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"direction": string,"eta"?: string | null,"etd"?: string | null,"final_destination"?: string | null,"gross_weight_kg"?: number | null,"id"?: string,"incoterm"?: string | null,"internal_notes"?: string | null,"load_type": string,"mode"?: string,"port_of_discharge"?: string | null,"port_of_loading"?: string | null,"priority"?: string,"quantity"?: number | null,"quantity_unit"?: string | null,"reference": string,"shipment_date"?: string | null,"shipping_line_id"?: string | null,"status"?: string,"updated_at"?: string,"vessel_name"?: string | null,"vessel_schedule_id"?: string | null,"volume_cbm"?: number | null,"voyage_number"?: string | null
                   }
                   Update: {
-                    "assigned_to"?: string | null,"ata"?: string | null,"bill_of_lading_no"?: string | null,"cargo_description"?: string | null,"client_id"?: string,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"direction"?: string,"eta"?: string | null,"etd"?: string | null,"gross_weight_kg"?: number | null,"id"?: string,"incoterm"?: string | null,"internal_notes"?: string | null,"load_type"?: string,"mode"?: string,"package_count"?: number | null,"port_of_discharge"?: string | null,"port_of_loading"?: string | null,"reference"?: string,"status"?: string,"updated_at"?: string,"vessel_name"?: string | null,"volume_cbm"?: number | null,"voyage_number"?: string | null
+                    "assigned_to"?: string | null,"ata"?: string | null,"bill_of_lading_no"?: string | null,"booking_reference"?: string | null,"client_id"?: string,"commodity"?: string,"company_id"?: string,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"direction"?: string,"eta"?: string | null,"etd"?: string | null,"final_destination"?: string | null,"gross_weight_kg"?: number | null,"id"?: string,"incoterm"?: string | null,"internal_notes"?: string | null,"load_type"?: string,"mode"?: string,"port_of_discharge"?: string | null,"port_of_loading"?: string | null,"priority"?: string,"quantity"?: number | null,"quantity_unit"?: string | null,"reference"?: string,"shipment_date"?: string | null,"shipping_line_id"?: string | null,"status"?: string,"updated_at"?: string,"vessel_name"?: string | null,"vessel_schedule_id"?: string | null,"volume_cbm"?: number | null,"voyage_number"?: string | null
                   }
                   Relationships: [
                     {
@@ -348,6 +566,38 @@ isOneToOne: false
       columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shipments_shipping_line_id_company_id_fkey"
+      columns: ["shipping_line_id","company_id"]
+isOneToOne: false
+      referencedRelation: "shipping_lines"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "shipments_vessel_schedule_fk"
+      columns: ["vessel_schedule_id","company_id"]
+isOneToOne: false
+      referencedRelation: "vessel_schedules"
+      referencedColumns: ["id","company_id"]
+    }
+                  ]
+                },"shipping_lines": {
+                  Row: {
+                    "company_id": string,"created_at": string,"id": string,"is_active": boolean,"name": string,"scac_code": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"name": string,"scac_code"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "company_id"?: string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"name"?: string,"scac_code"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shipping_lines_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
       referencedColumns: ["id"]
     }
                   ]
@@ -377,21 +627,148 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"tasks": {
+                  Row: {
+                    "assigned_to": string | null,"company_id": string,"completed_at": string | null,"completed_by": string | null,"created_at": string,"created_by": string | null,"description": string | null,"due_at": string | null,"id": string,"priority": string,"shipment_id": string | null,"status": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_to"?: string | null,"company_id": string,"completed_at"?: string | null,"completed_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"due_at"?: string | null,"id"?: string,"priority"?: string,"shipment_id"?: string | null,"status"?: string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "assigned_to"?: string | null,"company_id"?: string,"completed_at"?: string | null,"completed_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"due_at"?: string | null,"id"?: string,"priority"?: string,"shipment_id"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tasks_assigned_to_fkey"
+      columns: ["assigned_to"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tasks_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tasks_completed_by_fkey"
+      columns: ["completed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tasks_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tasks_shipment_id_company_id_fkey"
+      columns: ["shipment_id","company_id"]
+isOneToOne: false
+      referencedRelation: "shipments"
+      referencedColumns: ["id","company_id"]
+    }
+                  ]
+                },"vessel_schedule_changes": {
+                  Row: {
+                    "change_type": string,"changed_at": string,"changed_by": string | null,"changed_fields": NonNullable<Json>,"company_id": string,"id": number,"schedule_id": string,"source": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "change_type": string,"changed_at"?: string,"changed_by"?: string | null,"changed_fields"?: NonNullable<Json>,"company_id": string,"id"?: never,"schedule_id": string,"source": string
+                  }
+                  Update: {
+                    "change_type"?: string,"changed_at"?: string,"changed_by"?: string | null,"changed_fields"?: NonNullable<Json>,"company_id"?: string,"id"?: never,"schedule_id"?: string,"source"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vessel_schedule_changes_changed_by_fkey"
+      columns: ["changed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vessel_schedule_changes_schedule_id_company_id_fkey"
+      columns: ["schedule_id","company_id"]
+isOneToOne: false
+      referencedRelation: "vessel_schedules"
+      referencedColumns: ["id","company_id"]
+    }
+                  ]
+                },"vessel_schedules": {
+                  Row: {
+                    "ata": string | null,"atd": string | null,"company_id": string,"created_at": string,"created_by": string | null,"eta": string | null,"etd": string | null,"id": string,"imo_number": string | null,"last_verified_at": string | null,"manifest_reference": string | null,"notes": string | null,"port": string,"shipping_line_id": string | null,"source": string,"source_reference": string | null,"terminal": string | null,"updated_at": string,"vessel_name": string,"voyage_number": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ata"?: string | null,"atd"?: string | null,"company_id": string,"created_at"?: string,"created_by"?: string | null,"eta"?: string | null,"etd"?: string | null,"id"?: string,"imo_number"?: string | null,"last_verified_at"?: string | null,"manifest_reference"?: string | null,"notes"?: string | null,"port": string,"shipping_line_id"?: string | null,"source"?: string,"source_reference"?: string | null,"terminal"?: string | null,"updated_at"?: string,"vessel_name": string,"voyage_number": string
+                  }
+                  Update: {
+                    "ata"?: string | null,"atd"?: string | null,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"eta"?: string | null,"etd"?: string | null,"id"?: string,"imo_number"?: string | null,"last_verified_at"?: string | null,"manifest_reference"?: string | null,"notes"?: string | null,"port"?: string,"shipping_line_id"?: string | null,"source"?: string,"source_reference"?: string | null,"terminal"?: string | null,"updated_at"?: string,"vessel_name"?: string,"voyage_number"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vessel_schedules_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vessel_schedules_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vessel_schedules_shipping_line_id_company_id_fkey"
+      columns: ["shipping_line_id","company_id"]
+isOneToOne: false
+      referencedRelation: "shipping_lines"
+      referencedColumns: ["id","company_id"]
+    }
+                  ]
                 }
           }
           Views: {
-            [_ in never]: never
+            "shipment_container_tracking": {
+                  Row: {
+                    "company_id": string,"container_id": string,"container_number": string,"demurrage_days": number | null,"demurrage_free_days": number | null,"demurrage_free_until": string | null,"demurrage_state": string | null,"detention_days": number | null,"detention_free_days": number | null,"detention_free_until": string | null,"detention_state": string | null,"direction": string,"discharged_at": string | null,"empty_collected_at": string | null,"empty_returned_at": string | null,"gate_in_at": string | null,"gate_out_at": string | null,"last_event": string | null,"loaded_at": string | null,"reference": string,"seal_number": string | null,"shipment_container_id": string,"shipment_id": string,"shipment_status": string,"size_type": string,"stuffed_at": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "shipment_containers_container_id_company_id_fkey"
+      columns: ["container_id","company_id"]
+isOneToOne: false
+      referencedRelation: "containers"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "shipment_containers_shipment_id_company_id_fkey"
+      columns: ["shipment_id","company_id"]
+isOneToOne: false
+      referencedRelation: "shipments"
+      referencedColumns: ["id","company_id"]
+    }
+                  ]
+                }
           }
           Functions: {
             "change_shipment_status":
 { Args: { "p_note"?: string,"p_shipment_id": string,"p_to_status": string }; Returns: undefined
+                           },
+"import_vessel_schedules":
+{ Args: { "p_company_id": string,"p_rows": Json }; Returns: {
+              "inserted": number,"updated": number
+            }[]
                            },
 "log_audit_event":
 { Args: { "p_action": string,"p_company_id": string,"p_entity_id"?: string,"p_entity_type"?: string,"p_metadata"?: Json }; Returns: undefined
                            },
 "portal_list_shipments":
 { Args: Record<PropertyKey, never>; Returns: {
-              "ata": string,"bill_of_lading_no": string,"cargo_description": string,"client_id": string,"container_count": number,"direction": string,"eta": string,"etd": string,"id": string,"load_type": string,"package_count": number,"port_of_discharge": string,"port_of_loading": string,"reference": string,"status": string,"updated_at": string,"vessel_name": string,"voyage_number": string
+              "ata": string,"booking_reference": string,"client_id": string,"commodity": string,"container_count": number,"direction": string,"eta": string,"etd": string,"final_destination": string,"id": string,"load_type": string,"milestones_completed": number,"milestones_total": number,"port_of_discharge": string,"port_of_loading": string,"quantity": number,"quantity_unit": string,"reference": string,"shipment_date": string,"status": string,"updated_at": string,"vessel_name": string,"voyage_number": string
             }[]
                            }
           }

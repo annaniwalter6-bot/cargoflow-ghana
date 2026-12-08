@@ -29,7 +29,7 @@ CargoFlow Ghana is a multi-tenant freight forwarding, import/export shipment man
 
 - **`main` (`2c2a454`):** Phase 0 and Phase 1 complete, verified in CI and **approved by the owner on 2026-12-08** (typecheck, lint, 114 Vitest, build, `db:reset` + 113 pgTAP, 53 Playwright E2E).
 - **`phase-2-wip` (this branch):** Phase 2 (Clients & Shipments) in progress. Merge to `main` only after Phase 2 passes all checks and the owner approves its verification report.
-- CI runs on pushes to `main` and `phase-1-wip`, and on every pull request. Open a draft PR from `phase-2-wip` into `main` to run CI (never merge it without approval).
+- CI runs on pushes to `main` and `phase-2-wip`, and on every pull request. Open a draft PR from `phase-2-wip` into `main` to run CI (never merge it without approval).
 
 ---
 
@@ -85,16 +85,19 @@ All items done, verified and approved; merged to `main` on 2026-12-08.
 
 ## 4b. Phase 2 Checklist (on `phase-2-wip`, draft PR #2 into `main`)
 
-1. ✅ **Database layer** (CI-verified: `db:reset` + 201 pgTAP = 6 foundation + 107 Phase 1 + 88 shipments):
-   - `20261208120000_rbac_catalogue_sync_shipments.sql` — generated with `node scripts/gen-rbac-sql.mjs --sync`; replaces `shipments.create/update` with `shipments.manage_import` / `shipments.manage_export`. Catalogue changes always ship as a NEW `--sync` migration; `rbac-catalogue.test.ts` checks the newest one.
-   - `20261208120100_shipments.sql` — `shipments` (gap-free `IMP/EXP-YYYY-NNNNN` via row-locked `shipment_reference_counters`, trigger-assigned; status starts `booked`), `shipment_status_events` (append-only, written by trigger), `containers` (ISO 6346 check digit in DB), `public.change_shipment_status(id, status, note)` (only way to change status; column grants block direct updates), `public.portal_list_shipments()` (client-safe columns; portal users cannot read the tables directly), transition rules in `app.shipment_transition_kind`, direction-scoped RLS via `app.can_manage_shipments`.
-   - `src/types/database.ts` regenerated (taken from CI's `db:types` diff).
-2. ⏳ TS domain module `src/features/shipments` (schemas, status labels per direction mirroring the SQL sequences + unit test that they match, ISO 6346 validator mirroring the DB, actions: create/edit/change status/containers).
-3. ⏳ Pages: `/shipments` (list with search/direction/status/client filters), `/shipments/new`, `/shipments/[id]` (detail, timeline, containers), `/shipments/[id]/edit`; `/containers` (list across shipments); `/clients/[id]` (detail, edit, activate/deactivate, contacts, client's shipments).
-4. ⏳ Portal: read-only shipment list from `portal_list_shipments()`.
-5. ⏳ Dashboard: live "Active shipments" and "Containers at port" counts.
-6. ⏳ Vitest + Playwright (direction enforcement in UI, booking → status flow, containers, portal list, client edit/contacts).
-7. ⏳ Docs (ADR 0003), CI green, Phase 2 verification report → owner approval → merge.
+Requirements: `docs/phase-2-requirements.md` (owner prompt). Design: `docs/phase-2-plan.md`.
+
+1. ✅ **Database layer** — CI-verified on real Supabase: `db:reset` + **309 pgTAP** (6 foundation + 107 Phase 1 + 108 shipments/workflows + 88 logistics).
+   - `…120000_rbac_catalogue_sync_shipments.sql` (generated `--sync`): `shipments.manage_import|manage_export`, `workflows.manage`, `vessels.view|manage`.
+   - `…120100_reference_data_clients.sql`: helpers (`can_manage_shipments`, `can_manage_any_shipments`, `is_active_member`, `today_gh`, ISO 6346 + IMO validators, `try_uuid`), `shipping_lines`, `clients.client_kind`, **`client_credit_terms` (finance.view/manage only)**.
+   - `…120200_shipments_workflows.sql`: `shipments` (CFG refs, status booked/in_progress/on_hold/completed/cancelled, all prompt fields), status history, `milestone_templates` (seeded per company; `workflows.manage`; deactivate not delete), `shipment_milestones` (copied on insert; required vs optional; responsible person may progress own milestone), append-only `shipment_milestone_events`, `change_shipment_status()` (note for on_hold/cancelled; completion needs required milestones).
+   - `…120300_containers.sql`: container master, `shipment_containers` (seal, free days), append-only `container_events` (void with reason), view `shipment_container_tracking` (security_invoker; demurrage/detention days & states), `portal_list_shipments()`.
+   - `…120400_vessel_schedules.sql`: schedules + append-only change history, shipment link (copies vessel/voyage), `import_vessel_schedules()` (invoker, all-or-nothing upsert).
+   - `…120500_tasks.sql`, `…120600_shipment_documents.sql` (private bucket `shipment-documents`, path `company/shipment/file`, Storage RLS).
+   - `src/types/database.ts` regenerated from CI's `db:types` diff.
+2. ⏳ TS feature modules + server actions: clients (edit, kind, contacts, credit terms for finance roles), shipments, milestones, documents (browser upload → register), containers/movements, vessel schedules (+ CSV parser, provider adapters: manual/csv working, MPS Ghana/ICUMS "not configured"), tasks.
+3. ⏳ Pages: `/clients/[id]`(+edit), `/shipments` (+new, [id], [id]/edit), `/containers` (tracking + alerts), `/vessels` (+import), `/tasks`, `/admin/workflows` (templates), dashboard KPIs, notifications popover (real alerts), portal shipment list.
+4. ⏳ Vitest + Playwright for the above; 5. ⏳ ADR 0003, CI green, Phase 2 report → owner approval → merge.
 
 **Local DB harness (when Docker is unavailable):** `pg_ctlcluster 16 main start`, then a stub of Supabase roles/`auth.uid()` + a pgTAP shim lets migrations and `supabase/tests/*.sql` run on plain PostgreSQL 16 for fast feedback. CI (real Supabase, PG17) remains the source of truth.
 
@@ -105,7 +108,7 @@ All items done, verified and approved; merged to `main` on 2026-12-08.
 ```bash
 npm run db:start        # Start local Supabase (API :54321, Mailpit :54324)
 npm run db:reset        # Reapply all migrations cleanly
-npm run db:test         # Run pgTAP security & schema tests (currently 201 passing on phase-2-wip)
+npm run db:test         # Run pgTAP security & schema tests (currently 309 passing on phase-2-wip)
 npm run db:types        # Regenerate src/types/database.ts from local DB
 node scripts/gen-rbac-sql.mjs  # Sync RBAC SQL migration from src/lib/auth/rbac-catalogue.ts
 npm run typecheck       # tsc --noEmit
