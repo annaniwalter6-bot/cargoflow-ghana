@@ -24,3 +24,12 @@
 - Supplier payments are not yet matched to individual supplier bills, and USD payables have no FX revaluation (receivables do).
 - No period locking or closing, tax returns or bank reconciliation yet.
 - The portal does not yet show issued invoices (owner requirement from Phase 1, to be done with the invoice UI).
+
+## Addendum — Phase 3.1: VAT, NHIL and GETFund shown separately (owner decision 2026-12-08)
+
+- **Law:** Ghana VAT Act, 2025 (Act 1151), effective 1 January 2026: VAT 15%, NHIL 2.5% and GETFund Levy 2.5%, all on the same taxable value (20% in total). The COVID-19 levy was abolished, and NHIL and GETFund are deductible as input tax.
+- **Codes:** per-company `tax_codes` STD, ZERO and EXEMPT, with component rates in append-only, effective-dated `tax_rates`. A rate change is a new row, not a code change.
+- **Lines:** each invoice line has a `tax_code_id`; disbursements must have none. The database computes `invoice_items.tax_amount` and snapshots the per-component breakdown in `invoice_item_taxes`.
+- **Posting:** issuing an invoice posts VAT, NHIL and GETFund to separate payable accounts: 2200 Output VAT, 2210 NHIL and 2220 GETFund.
+- **Rate safety:** an invoice cannot be issued if the rates in force on the issue date differ from those saved on its lines. The approver sends it back and the drafter re-saves the lines.
+- **Not yet:** input-tax (purchase-side VAT/NHIL/GETFund) tracking on expenses, GRA return reports, and the E-VAT / fiscal-device integration. Zero-rating rules for international transport should be confirmed with GRA or the company's tax adviser before use.

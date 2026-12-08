@@ -21,14 +21,14 @@ CargoFlow Ghana is a multi-tenant freight forwarding, import/export shipment man
 - **Security Rules:** Enforce authorization in backend + PostgreSQL RLS (never frontend-only). Never expose `SUPABASE_SECRET_KEY` or server env modules to client components (ESLint enforces this for `src/components/**`). Maintain an append-only audit trail for sensitive actions.
 - **Design Direction:** Dark navy primary chrome, clean white/light-grey surfaces, restrained blue accents, compact readable tables, collapsible responsive sidebar, serious enterprise logistics aesthetic.
 - **Phase 2 scope & decisions (owner, 2026-12-08):** requirements are the owner's prompt in `docs/phase-2-requirements.md` (source of truth); design in `docs/phase-2-plan.md`. References `CFG-IMP-YYYY-NNNNN` / `CFG-EXP-YYYY-NNNNN` (gap-free per company/direction/year); operational status Booked / In progress / On hold / Completed / Cancelled (milestones carry detail); a booking is a shipment in status Booked; sea freight (FCL/LCL); import officers manage only imports, export officers only exports (DB-enforced); CSV schedule import now, Excel later; credit terms are financial data (finance roles only); demurrage/detention tracked as days/deadlines only (no money in Phase 2).
-- **Workflow Rule:** Work in phases. Each phase must pass all security, unit and E2E tests and be approved by the owner before it is merged to `main` and the next phase starts. Phase 1 and Phase 2 were approved on 2026-12-08; Phase 3 (finance foundation, DB only) awaits approval.
+- **Workflow Rule:** Work in phases. Each phase must pass all security, unit and E2E tests and be approved by the owner before it is merged to `main` and the next phase starts. Phases 1, 2 and 3 were approved on 2026-12-08. Phase 3.1 (VAT/NHIL/GETFund split) awaits approval.
 
 ---
 
 ## 2. Current Git State
 
-- **`main` (`dc574fd`):** Phases 0–2 complete and **approved by the owner on 2026-12-08** (Phase 1: `2c2a454`; Phase 2 fast-forwarded after a staging walk-through that found and fixed a milestone/task form-reset bug). CI: typecheck, lint, 171 Vitest, build, `db:reset` + 309 pgTAP, Playwright E2E.
-- **`phase-3-wip` (this branch):** Phase 3 finance database foundation only (no screens), merged up to date with `main`. Draft PR #3 into `main`; CI: 491 pgTAP (309 + 182 finance). Awaiting owner approval; do **not** start the next finance module automatically.
+- **`main` (`2d7227a`):** Phases 0–3 approved by the owner on 2026-12-08 (Phase 1 `2c2a454`, Phase 2 `dc574fd`, Phase 3 finance DB foundation `2d7227a`). CI: typecheck, lint, 171 Vitest, build, 491 pgTAP, Playwright E2E.
+- **`phase-3-1-tax` (this branch):** owner chose to split invoice tax into VAT/NHIL/GETFund. Migration `20261209100300_finance_tax_components.sql`; draft PR into `main`. Awaiting approval; do **not** start the finance screens until the owner sends the next prompt.
 - **Staging:** Supabase `cargoflow-ghana-staging` (ref `ignkuyowcpdpazimsbvc`, London) + Vercel project `cargoflow-ghana` (team `mr-ami-groupe`, functions in `lhr1`). Migrations are applied with the Supabase connector and the migration history is kept aligned to repo versions. All Vercel environments currently point at the STAGING database; create a separate production project before real use. Details: project doc `staging-environment.md`.
 - CI runs on pushes to `main` and `phase-2-wip`, and on every pull request. Open a draft PR from `phase-2-wip` into `main` to run CI (never merge it without approval).
 
@@ -114,11 +114,12 @@ Requirements: `docs/phase-2-requirements.md` (owner prompt). Design: `docs/phase
 - Trigger-assigned NOT NULL columns need a DB default (e.g. `shipments.reference default ''`) so generated insert types don't require them.
 - `"use server"` files may only export async functions (keep schemas elsewhere).
 
-## 4c. Phase 3 — Finance foundation (on `phase-3-wip`, DB only)
+## 4c. Phase 3 — Finance foundation (approved; merged to `main`; DB only)
 
 Design and decisions: `docs/adr/0004-phase-3-finance-foundation.md`.
 - Migrations `20261209100000_finance_reference.sql` (currencies, append-only `exchange_rates`, `document_sequences`, chart of accounts `ledger_accounts` with system keys, `expense_categories`, `suppliers`, per-company seeding, financial audit visibility), `…100100_finance_journal.sql` (journal entries/lines, balance enforcement, post/reverse), `…100200_finance_documents.sql` (invoices + items + workflow RPCs, client payments + allocations + FX differences, expenses incl. disbursements, supplier payments, reversals).
-- Tests: `supabase/tests/040_finance.test.sql` (182 assertions).
+- Tests: `supabase/tests/040_finance.test.sql` (198 assertions incl. Phase 3.1 tax).
+- Phase 3.1 tax: `tax_codes` (STD/ZERO/EXEMPT), effective-dated append-only `tax_rates` (VAT 15, NHIL 2.5, GETFund 2.5 from 2026-01-01, Act 1151), `invoice_items.tax_code_id` + computed `tax_amount`, `invoice_item_taxes` breakdown, separate payables 2200/2210/2220; issue refuses stale rates.
 - Rules: money `numeric(18,2)`; every document posts a balanced journal; corrections only by reversal; disbursements post to asset 1150, never revenue; drafter cannot approve/issue; finance tables need `finance.*`/`invoices.*` (finance roles only); financial audit rows need `finance.view`.
 - Gotcha: child tables (lines/items/allocations) need a **direct** `company_id → companies on delete cascade` FK or deleting a company fails on composite NO ACTION FKs.
 - Internal flag: finance RPCs/triggers set `app.finance_rpc='on'` (transaction-local) to perform controlled updates; guards reject direct edits otherwise.
@@ -132,7 +133,7 @@ Design and decisions: `docs/adr/0004-phase-3-finance-foundation.md`.
 ```bash
 npm run db:start        # Start local Supabase (API :54321, Mailpit :54324)
 npm run db:reset        # Reapply all migrations cleanly
-npm run db:test         # Run pgTAP security & schema tests (309 on phase-2-wip; 491 on phase-3-wip)
+npm run db:test         # Run pgTAP security & schema tests (507 incl. finance + tax)
 npm run db:types        # Regenerate src/types/database.ts from local DB
 node scripts/gen-rbac-sql.mjs  # Sync RBAC SQL migration from src/lib/auth/rbac-catalogue.ts
 npm run typecheck       # tsc --noEmit

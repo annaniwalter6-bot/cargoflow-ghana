@@ -52,7 +52,9 @@ create function tests.acct(p_key text) returns uuid language sql stable security
   select id from public.ledger_accounts where company_id = 'a0a0a0a0-0000-0000-0000-0000000000a3' and system_key = p_key $$;
 create function tests.acct_code(p_code text) returns uuid language sql stable security definer as $$
   select id from public.ledger_accounts where company_id = 'a0a0a0a0-0000-0000-0000-0000000000a3' and code = p_code $$;
-grant execute on function tests.acct(text), tests.acct_code(text) to authenticated;
+create function tests.tax(p_code text) returns uuid language sql stable security definer as $$
+  select id from public.tax_codes where company_id = 'a0a0a0a0-0000-0000-0000-0000000000a3' and code = p_code $$;
+grant execute on function tests.acct(text), tests.acct_code(text), tests.tax(text) to authenticated;
 
 -- Net (debit - credit) on a system account, optionally for one client, across posted entries.
 create function tests.balance(p_key text, p_client uuid default null) returns numeric language sql stable security definer as $$
@@ -159,7 +161,7 @@ select ok(bool_and(c.relrowsecurity), 'RLS is enabled on every finance table')
 from pg_class c join pg_namespace n on n.oid = c.relnamespace
 where n.nspname = 'public' and c.relname in ('currencies', 'exchange_rates', 'document_sequences', 'ledger_accounts',
   'expense_categories', 'suppliers', 'journal_entries', 'journal_lines', 'invoices', 'invoice_items',
-  'client_payments', 'payment_allocations', 'expenses', 'supplier_payments');
+  'client_payments', 'payment_allocations', 'expenses', 'supplier_payments', 'tax_codes', 'tax_rates', 'invoice_item_taxes');
 select is((select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
            where n.nspname = 'public' and c.relname in ('currencies', 'exchange_rates', 'document_sequences', 'ledger_accounts',
              'expense_categories', 'suppliers', 'journal_entries', 'journal_lines', 'invoices', 'invoice_items',
@@ -181,15 +183,15 @@ select is((select count(*)::int from information_schema.table_privileges
 -- 2. Reference data seeded per company
 -- ===========================================================================
 select results_eq($$select code::text from public.currencies order by code$$, $$values ('GHS'), ('USD')$$, 'GHS and USD currencies');
-select is((select count(*)::int from public.ledger_accounts where company_id = 'a0a0a0a0-0000-0000-0000-0000000000a3'), 27,
-          'a new company gets the 27-account default chart of accounts');
-select is((select count(*)::int from public.ledger_accounts where company_id = 'a0a0a0a0-0000-0000-0000-0000000000a3' and system_key is not null), 17,
-          '17 system accounts are present');
+select is((select count(*)::int from public.ledger_accounts where company_id = 'a0a0a0a0-0000-0000-0000-0000000000a3'), 29,
+          'a new company gets the 29-account default chart of accounts');
+select is((select count(*)::int from public.ledger_accounts where company_id = 'a0a0a0a0-0000-0000-0000-0000000000a3' and system_key is not null), 19,
+          '19 system accounts are present (incl. separate VAT, NHIL and GETFund payables)');
 select is((select account_type from public.ledger_accounts where id = tests.acct('disbursements_recoverable')), 'asset',
           'recoverable client disbursements is an ASSET, not revenue');
 select is((select count(*)::int from public.expense_categories where company_id = 'a0a0a0a0-0000-0000-0000-0000000000a3'), 11,
           '11 default expense categories');
-select is((select count(*)::int from public.ledger_accounts where company_id = 'b0b0b0b0-0000-0000-0000-0000000000b3'), 27,
+select is((select count(*)::int from public.ledger_accounts where company_id = 'b0b0b0b0-0000-0000-0000-0000000000b3'), 29,
           'every company gets its own chart of accounts');
 select throws_ok($$select app.system_account('a0a0a0a0-0000-0000-0000-0000000000a3', 'no_such_key')$$, '23514', null,
                  'a missing system account raises instead of posting to nothing');
@@ -246,13 +248,18 @@ select throws_ok($$insert into public.invoices (company_id, client_id, shipment_
 select throws_ok($$insert into public.invoices (company_id, client_id, notes, status)
                    values ('a0a0a0a0-0000-0000-0000-0000000000a3', 'c4000000-0000-0000-0000-0000000000a1', 'x', 'issued')$$, '42501', null,
                  'status cannot be set directly');
-select lives_ok($$insert into public.invoice_items (company_id, invoice_id, item_type, description, quantity, unit_price, tax_rate)
-                  values ('a0a0a0a0-0000-0000-0000-0000000000a3', tests.id('T1'), 'service', 'Clearing and forwarding', 1, 1000, 15),
-                         ('a0a0a0a0-0000-0000-0000-0000000000a3', tests.id('T1'), 'disbursement', 'Port charges paid for client', 1, 500, 0)$$,
-                'service and disbursement lines are added');
-select throws_ok($$insert into public.invoice_items (company_id, invoice_id, item_type, description, unit_price, tax_rate)
-                   values ('a0a0a0a0-0000-0000-0000-0000000000a3', tests.id('T1'), 'disbursement', 'Taxed disbursement', 10, 15)$$, '23514', null,
+select lives_ok($$insert into public.invoice_items (company_id, invoice_id, item_type, description, quantity, unit_price, tax_code_id)
+                  values ('a0a0a0a0-0000-0000-0000-0000000000a3', tests.id('T1'), 'service', 'Clearing and forwarding', 1, 1000, tests.tax('STD')),
+                         ('a0a0a0a0-0000-0000-0000-0000000000a3', tests.id('T1'), 'disbursement', 'Port charges paid for client', 1, 450, null)$$,
+                'service (standard rated) and disbursement lines are added');
+select throws_ok($$insert into public.invoice_items (company_id, invoice_id, item_type, description, unit_price, tax_code_id)
+                   values ('a0a0a0a0-0000-0000-0000-0000000000a3', tests.id('T1'), 'disbursement', 'Taxed disbursement', 10, tests.tax('STD'))$$, '23514', null,
                  'disbursements carry no tax');
+select results_eq($$select t.component, t.rate, t.amount from public.invoice_item_taxes t join public.invoice_items i on i.id = t.item_id
+                    where i.invoice_id = tests.id('T1') order by t.component$$,
+                  $$values ('getfund'::text, 2.500::numeric, 25.00::numeric), ('nhil'::text, 2.500::numeric, 25.00::numeric),
+                           ('vat'::text, 15.000::numeric, 150.00::numeric)$$,
+                  'standard-rated line is split into VAT 15%, NHIL 2.5% and GETFund 2.5% on the same base (Act 1151)');
 select throws_ok(format($$insert into public.invoice_items (company_id, invoice_id, item_type, description, unit_price, account_id)
                    values ('a0a0a0a0-0000-0000-0000-0000000000a3', %L, 'disbursement', 'Disbursement as revenue', 10, %L)$$,
                    tests.id('T1'), tests.acct('revenue_forwarding')), '23514', null,
@@ -262,7 +269,7 @@ select throws_ok(format($$insert into public.invoice_items (company_id, invoice_
                    tests.id('T1'), tests.acct('disbursements_recoverable')), '23514', null,
                  'a service line must post to a revenue account');
 select results_eq($$select subtotal_services, subtotal_disbursements, tax_total, total, balance_due from public.invoices where id = tests.id('T1')$$,
-                  $$values (1000.00::numeric, 500.00::numeric, 150.00::numeric, 1650.00::numeric, 1650.00::numeric)$$,
+                  $$values (1000.00::numeric, 450.00::numeric, 200.00::numeric, 1650.00::numeric, 1650.00::numeric)$$,
                   'totals are computed by the database; disbursements kept separate from services');
 select throws_ok(format($$select public.approve_invoice(%L)$$, tests.id('T1')), '42501', null, 'an accountant cannot approve invoices');
 select throws_ok(format($$select public.issue_invoice(%L)$$, tests.id('T1')), '42501', null, 'an accountant cannot issue invoices');
@@ -322,10 +329,12 @@ select results_eq(format($$select a.system_key, l.debit, l.credit from public.jo
                           join public.ledger_accounts a on a.id = l.account_id
                           where l.entry_id = (select journal_entry_id from public.invoices where id = %L) order by a.code$$, tests.id('T1')),
                   $$values ('accounts_receivable'::text, 1650.00::numeric, 0.00::numeric),
-                           ('disbursements_recoverable'::text, 0.00::numeric, 500.00::numeric),
+                           ('disbursements_recoverable'::text, 0.00::numeric, 450.00::numeric),
                            ('tax_output'::text, 0.00::numeric, 150.00::numeric),
+                           ('tax_nhil'::text, 0.00::numeric, 25.00::numeric),
+                           ('tax_getfund'::text, 0.00::numeric, 25.00::numeric),
                            ('revenue_forwarding'::text, 0.00::numeric, 1000.00::numeric)$$,
-                  'Dr receivables 1650 / Cr revenue 1000, recoverable disbursements 500, output tax 150');
+                  'Dr receivables 1650 / Cr revenue 1000, recoverable disbursements 450, VAT 150, NHIL 25, GETFund 25 (separate accounts)');
 select is((select coalesce(sum(l.credit), 0) from public.journal_lines l join public.ledger_accounts a on a.id = l.account_id
            where l.entry_id = (select journal_entry_id from public.invoices where id = tests.id('T1')) and a.account_type = 'revenue'),
           1000.00::numeric, 'recoverable disbursements are not counted as forwarding revenue');
@@ -531,15 +540,15 @@ select is(tests.balance('accounts_payable'), -300.00::numeric, 'Cr accounts paya
 -- E2: disbursement paid for client A1 (shipment S1) from the bank
 select lives_ok(format($$with x as (insert into public.expenses (company_id, category_id, shipment_id, client_id, is_disbursement, description, amount, incurred_on, paid_from_account_id)
                    select 'a0a0a0a0-0000-0000-0000-0000000000a3', c.id, 'd3000000-0000-0000-0000-000000000001', 'c4000000-0000-0000-0000-0000000000a1',
-                          true, 'Import duty paid for client', 500, '2026-12-06', %L
+                          true, 'Import duty paid for client', 450, '2026-12-06', %L
                    from public.expense_categories c where c.company_id = 'a0a0a0a0-0000-0000-0000-0000000000a3' and c.is_disbursement_default returning id)
                   insert into tests.ids select 'E2', id from x$$, tests.acct('bank_ghs')), 'disbursement recorded');
 select results_eq(format($$select a.system_key, l.debit, l.credit from public.journal_lines l join public.ledger_accounts a on a.id = l.account_id
                           where l.entry_id = (select journal_entry_id from public.expenses where id = %L) order by a.code$$, tests.id('E2')),
-                  $$values ('bank_ghs'::text, 0.00::numeric, 500.00::numeric), ('disbursements_recoverable'::text, 500.00::numeric, 0.00::numeric)$$,
+                  $$values ('bank_ghs'::text, 0.00::numeric, 450.00::numeric), ('disbursements_recoverable'::text, 450.00::numeric, 0.00::numeric)$$,
                   'a disbursement is a recoverable asset — never an expense or revenue');
 select is(tests.balance('disbursements_recoverable', 'c4000000-0000-0000-0000-0000000000a1'), 0.00::numeric,
-          'paid disbursement (Dr 500) is cleared by the invoiced disbursement line (Cr 500)');
+          'paid disbursement (Dr 450) is cleared by the invoiced disbursement line (Cr 450)');
 select throws_ok($$insert into public.expenses (company_id, category_id, is_disbursement, description, amount, incurred_on, paid_from_account_id)
                    select 'a0a0a0a0-0000-0000-0000-0000000000a3', c.id, true, 'No client', 10, '2026-12-06', tests.acct('cash')
                    from public.expense_categories c where c.company_id = 'a0a0a0a0-0000-0000-0000-0000000000a3' and c.is_disbursement_default$$,
@@ -610,7 +619,7 @@ select throws_ok(format($$insert into public.payment_allocations (company_id, pa
                  'another company cannot allocate company A3''s payments');
 
 call tests.act_as('a3000000-0000-0000-0000-000000000003');
-select is((select count(*)::int from public.ledger_accounts), 27, 'the accountant sees only their own company''s chart of accounts');
+select is((select count(*)::int from public.ledger_accounts), 29, 'the accountant sees only their own company''s chart of accounts');
 select ok((select count(*) from public.audit_logs where is_financial) > 0, 'the accountant sees financial audit entries');
 
 -- ===========================================================================
@@ -631,7 +640,48 @@ select ok((select count(*) from public.audit_logs where entity_type = 'invoices'
            and actor_id = 'a3000000-0000-0000-0000-000000000002') > 0, 'the issuer is recorded in the audit trail');
 
 -- ===========================================================================
--- 10. Deleting a company (E2E reseeding, offboarding) removes its finance data
+-- 10. Tax codes and rates (VAT Act 2025, Act 1151)
+-- ===========================================================================
+select results_eq($$select c.code, (select coalesce(sum(t.rate), 0) from app.tax_components(c.id, '2026-06-01') t)
+                    from public.tax_codes c where c.company_id = 'a0a0a0a0-0000-0000-0000-0000000000a3' order by c.code$$,
+                  $$values ('EXEMPT'::text, 0::numeric), ('STD'::text, 20.000::numeric), ('ZERO'::text, 0.000::numeric)$$,
+                  'each company gets STD (20% in total), ZERO and EXEMPT tax codes');
+select is((select count(*)::int from app.tax_components(tests.tax('STD'), '2025-12-31')), 0,
+          'no standard rates are seeded before Act 1151 took effect (1 Jan 2026)');
+call tests.act_as('a3000000-0000-0000-0000-000000000004');
+select is((select count(*)::int from public.tax_codes) + (select count(*)::int from public.tax_rates)
+        + (select count(*)::int from public.invoice_item_taxes), 0, 'operational staff see no tax codes, rates or breakdowns');
+call tests.act_as('a3000000-0000-0000-0000-000000000003');
+select throws_ok(format($$update public.tax_rates set rate = 12 where tax_code_id = %L$$, tests.tax('STD')), '42501', null,
+                 'tax rates cannot be edited');
+select throws_ok($$insert into public.invoice_item_taxes (company_id, item_id, component, rate, amount)
+                   select company_id, id, 'vat', 1, 1 from public.invoice_items limit 1$$, '42501', null,
+                 'the tax breakdown is written only by the database');
+-- A rate change after lines were saved blocks issuing until the lines are re-saved.
+select lives_ok($$with i as (insert into public.invoices (company_id, client_id, notes)
+                    values ('a0a0a0a0-0000-0000-0000-0000000000a3', 'c4000000-0000-0000-0000-0000000000a1', 'T6') returning id)
+                  insert into tests.ids select 'T6', id from i$$, 'invoice T6 drafted');
+select lives_ok(format($$insert into public.invoice_items (company_id, invoice_id, item_type, description, unit_price, tax_code_id)
+                   values ('a0a0a0a0-0000-0000-0000-0000000000a3', %L, 'service', 'Agency fee', 100, %L)$$, tests.id('T6'), tests.tax('STD')),
+                'standard-rated line');
+select is((select tax_amount from public.invoice_items where invoice_id = tests.id('T6')), 20.00::numeric, 'GHS 100 at 20% = GHS 20 tax');
+select lives_ok(format($$select public.submit_invoice(%L)$$, tests.id('T6')), 'submitted');
+select lives_ok(format($$insert into public.tax_rates (company_id, tax_code_id, component, rate, effective_from)
+                   values ('a0a0a0a0-0000-0000-0000-0000000000a3', %L, 'vat', 16, app.today_gh())$$, tests.tax('STD')),
+                'a new VAT rate is recorded (append-only history)');
+call tests.act_as('a3000000-0000-0000-0000-000000000002');
+select lives_ok(format($$select public.approve_invoice(%L)$$, tests.id('T6')), 'approved');
+select throws_ok(format($$select public.issue_invoice(%L, app.today_gh())$$, tests.id('T6')), '23514', null,
+                 'issuing is refused when the rates changed after the lines were saved');
+select lives_ok(format($$select public.reject_invoice(%L, 'VAT rate changed')$$, tests.id('T6')), 'sent back to draft');
+call tests.act_as('a3000000-0000-0000-0000-000000000003');
+select lives_ok(format($$update public.invoice_items set description = 'Agency fee (re-saved)' where invoice_id = %L$$, tests.id('T6')),
+                'drafter re-saves the line');
+select is((select tax_amount from public.invoice_items where invoice_id = tests.id('T6')), 21.00::numeric, 're-saved line uses the new rates (16 + 2.5 + 2.5)');
+reset role; call tests.clear_claims();
+
+-- ===========================================================================
+-- 11. Deleting a company (E2E reseeding, offboarding) removes its finance data
 -- ===========================================================================
 select lives_ok($$delete from public.companies where id = 'a0a0a0a0-0000-0000-0000-0000000000a3'$$,
                 'a company with posted finance data can still be deleted as a whole (cascade)');
