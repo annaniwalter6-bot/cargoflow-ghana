@@ -40,9 +40,11 @@ function adminClient(): SupabaseClient {
   return createClient(url, secret, { auth: { autoRefreshToken: false, persistSession: false } });
 }
 
-function must<T>(result: { data: T | null; error: { message: string } | null }, what: string): T {
-  if (result.error || result.data === null) throw new Error(`${what}: ${result.error?.message ?? "no data"}`);
-  return result.data;
+function must<T>(result: { data: T; error: { message: string } | null }, what: string): NonNullable<T> {
+  if (result.error || result.data === null || result.data === undefined) {
+    throw new Error(`${what}: ${result.error?.message ?? "no data"}`);
+  }
+  return result.data as NonNullable<T>;
 }
 
 async function cleanUp(admin: SupabaseClient) {
