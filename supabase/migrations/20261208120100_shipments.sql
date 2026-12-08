@@ -121,21 +121,6 @@ as $$
      and app.has_permission(p_company_id, 'shipments.manage_' || p_direction);
 $$;
 
--- Same, for an existing shipment (used by container policies).
-create function app.can_manage_shipment(p_shipment_id uuid)
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select exists (
-    select 1 from public.shipments s
-    where s.id = p_shipment_id
-      and app.can_manage_shipments(s.company_id, s.direction)
-  );
-$$;
-
 -- ===========================================================================
 -- 2. Tables
 -- ===========================================================================
@@ -226,6 +211,22 @@ create table public.containers (
 );
 comment on column public.containers.container_number is 'ISO 6346, check digit validated.';
 create index containers_shipment_idx on public.containers (shipment_id);
+
+-- Can the caller manage this existing shipment? (Defined after the table:
+-- SQL functions are validated at creation.) Used by container policies.
+create function app.can_manage_shipment(p_shipment_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.shipments s
+    where s.id = p_shipment_id
+      and app.can_manage_shipments(s.company_id, s.direction)
+  );
+$$;
 
 -- ===========================================================================
 -- 3. Triggers: references, integrity, status history
