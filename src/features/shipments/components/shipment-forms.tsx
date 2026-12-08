@@ -182,19 +182,33 @@ export function ShipmentForm({
 // Operational status
 // ---------------------------------------------------------------------------
 export function StatusControl({ shipmentId, next }: { shipmentId: string; next: ShipmentStatus[] }) {
-  const [state, action] = useActionState(changeShipmentStatusAction, idleState);
+  const [state, action, pending] = useActionState(changeShipmentStatusAction, idleState);
   const [target, setTarget] = useState<string>(next[0] ?? "");
+  const [note, setNote] = useState("");
+  const [, startTransition] = useTransition();
   if (next.length === 0) return <p className="text-sm text-muted-foreground">This shipment is closed; its status can no longer change.</p>;
-  const needsNote = (STATUSES_REQUIRING_NOTE as readonly string[]).includes(target);
+  // After a successful change the allowed list changes; fall back to its first entry.
+  const effective = next.includes(target as ShipmentStatus) ? target : (next[0] ?? "");
+  const needsNote = (STATUSES_REQUIRING_NOTE as readonly string[]).includes(effective);
+  // Submitted manually (not via the form `action` prop) so React does not reset
+  // the chosen status and note after a validation error.
   return (
-    <form action={action} className="space-y-3" noValidate>
+    <form
+      className="space-y-3"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        startTransition(() => action(fd));
+      }}
+    >
       <input type="hidden" name="shipmentId" value={shipmentId} />
       <FormMessage state={state} />
       <SelectField
         name="toStatus"
         label="Change status to"
         options={next.map((s) => ({ value: s, label: SHIPMENT_STATUS_LABELS[s] }))}
-        value={target}
+        value={effective}
         onChange={(ev) => setTarget(ev.target.value)}
         error={state.fieldErrors?.toStatus}
       />
@@ -204,11 +218,13 @@ export function StatusControl({ shipmentId, next }: { shipmentId: string; next: 
         rows={2}
         maxLength={500}
         required={needsNote}
+        value={note}
+        onChange={(ev) => setNote(ev.target.value)}
         error={state.fieldErrors?.note}
       />
-      <SubmitButton variant="outline" pendingLabel="Updating…">
-        Update status
-      </SubmitButton>
+      <Button type="submit" variant="outline" className="h-9" disabled={pending}>
+        {pending ? "Updating…" : "Update status"}
+      </Button>
     </form>
   );
 }
