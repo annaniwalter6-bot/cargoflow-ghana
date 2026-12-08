@@ -509,16 +509,42 @@ isOneToOne: false
       referencedColumns: ["id","company_id"]
     }
                   ]
-                },"invoice_items": {
+                },"invoice_item_taxes": {
                   Row: {
-                    "account_id": string,"amount": number | null,"company_id": string,"created_at": string,"description": string,"id": string,"invoice_id": string,"item_type": string,"quantity": number,"sort_order": number,"tax_amount": number | null,"tax_rate": number,"unit_price": number,"updated_at": string
+                    "amount": number,"company_id": string,"component": string,"id": number,"item_id": string,"rate": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "account_id": string,"amount"?: never,"company_id": string,"created_at"?: string,"description": string,"id"?: string,"invoice_id": string,"item_type": string,"quantity"?: number,"sort_order"?: number,"tax_amount"?: never,"tax_rate"?: number,"unit_price": number,"updated_at"?: string
+                    "amount": number,"company_id": string,"component": string,"id"?: never,"item_id": string,"rate": number
                   }
                   Update: {
-                    "account_id"?: string,"amount"?: never,"company_id"?: string,"created_at"?: string,"description"?: string,"id"?: string,"invoice_id"?: string,"item_type"?: string,"quantity"?: number,"sort_order"?: number,"tax_amount"?: never,"tax_rate"?: number,"unit_price"?: number,"updated_at"?: string
+                    "amount"?: number,"company_id"?: string,"component"?: string,"id"?: never,"item_id"?: string,"rate"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invoice_item_taxes_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invoice_item_taxes_item_id_company_id_fkey"
+      columns: ["item_id","company_id"]
+isOneToOne: false
+      referencedRelation: "invoice_items"
+      referencedColumns: ["id","company_id"]
+    }
+                  ]
+                },"invoice_items": {
+                  Row: {
+                    "account_id": string,"amount": number | null,"company_id": string,"created_at": string,"description": string,"id": string,"invoice_id": string,"item_type": string,"quantity": number,"sort_order": number,"tax_amount": number,"tax_code_id": string | null,"tax_date": string | null,"unit_price": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"amount"?: never,"company_id": string,"created_at"?: string,"description": string,"id"?: string,"invoice_id": string,"item_type": string,"quantity"?: number,"sort_order"?: number,"tax_amount"?: number,"tax_code_id"?: string | null,"tax_date"?: string | null,"unit_price": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "account_id"?: string,"amount"?: never,"company_id"?: string,"created_at"?: string,"description"?: string,"id"?: string,"invoice_id"?: string,"item_type"?: string,"quantity"?: number,"sort_order"?: number,"tax_amount"?: number,"tax_code_id"?: string | null,"tax_date"?: string | null,"unit_price"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -538,6 +564,12 @@ isOneToOne: false
       columns: ["invoice_id","company_id"]
 isOneToOne: false
       referencedRelation: "invoices"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "invoice_items_tax_code_fk"
+      columns: ["tax_code_id","company_id"]
+isOneToOne: false
+      referencedRelation: "tax_codes"
       referencedColumns: ["id","company_id"]
     }
                   ]
@@ -1272,6 +1304,58 @@ isOneToOne: false
       columns: ["shipment_id","company_id"]
 isOneToOne: false
       referencedRelation: "shipments"
+      referencedColumns: ["id","company_id"]
+    }
+                  ]
+                },"tax_codes": {
+                  Row: {
+                    "code": string,"company_id": string,"created_at": string,"description": string | null,"id": string,"is_active": boolean,"name": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"company_id": string,"created_at"?: string,"description"?: string | null,"id"?: string,"is_active"?: boolean,"name": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "code"?: string,"company_id"?: string,"created_at"?: string,"description"?: string | null,"id"?: string,"is_active"?: boolean,"name"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tax_codes_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tax_rates": {
+                  Row: {
+                    "company_id": string,"component": string,"created_at": string,"created_by": string | null,"effective_from": string,"id": number,"rate": number,"tax_code_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"component": string,"created_at"?: string,"created_by"?: string | null,"effective_from": string,"id"?: never,"rate": number,"tax_code_id": string
+                  }
+                  Update: {
+                    "company_id"?: string,"component"?: string,"created_at"?: string,"created_by"?: string | null,"effective_from"?: string,"id"?: never,"rate"?: number,"tax_code_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tax_rates_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tax_rates_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tax_rates_tax_code_id_company_id_fkey"
+      columns: ["tax_code_id","company_id"]
+isOneToOne: false
+      referencedRelation: "tax_codes"
       referencedColumns: ["id","company_id"]
     }
                   ]
