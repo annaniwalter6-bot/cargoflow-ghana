@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppTopbar } from "@/components/layout/app-topbar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { getTopbarAlerts } from "@/features/dashboard/metrics";
 import { requireStaff } from "@/lib/auth/guards";
 
 function environmentLabel(): string | undefined {
@@ -24,6 +25,7 @@ function environmentLabel(): string | undefined {
  */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireStaff();
+  const alerts = await getTopbarAlerts(ctx);
 
   // Persist the collapsed/expanded state across reloads (cookie set by SidebarProvider).
   const cookieStore = await cookies();
@@ -37,6 +39,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <AppTopbar
           environmentLabel={environmentLabel()}
           user={{ fullName: ctx.profile.fullName, email: ctx.profile.email, roleName: ctx.role.name }}
+          alerts={alerts}
         />
         <div className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</div>
       </SidebarInset>

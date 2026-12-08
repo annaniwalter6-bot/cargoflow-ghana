@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import {
+  AlarmClock,
+  CalendarClock,
   CheckCircle2,
   CircleAlert,
   CircleSlash,
+  Clock,
   Container,
   HandCoins,
   ListChecks,
@@ -16,6 +20,7 @@ import { KpiCard } from "@/components/data/kpi-card";
 import { StatusBadge } from "@/components/data/status-badge";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { getOperationalMetrics } from "@/features/dashboard/metrics";
 import { requireStaff } from "@/lib/auth/guards";
 import { hasAnyPermission, hasPermission } from "@/lib/auth/permissions";
 import { checkSupabaseHealth, type SupabaseHealth } from "@/lib/supabase/health";
@@ -74,45 +79,71 @@ async function countActiveClients(companyId: string): Promise<number | undefined
   return error || count === null ? undefined : count;
 }
 
+const fmt = new Intl.NumberFormat("en-GH");
+const n = (v: number | undefined) => (v === undefined ? undefined : fmt.format(v));
+
 export default async function DashboardPage() {
   const ctx = await requireStaff();
   const canSeeClients = hasPermission(ctx.permissions, "clients.view");
+  const canSeeShipments = hasPermission(ctx.permissions, "shipments.view");
+  const canSeeVessels = hasPermission(ctx.permissions, "vessels.view");
   // Financial KPIs are only ever rendered for roles holding financial permissions.
   const canSeeFinance = hasAnyPermission(ctx.permissions, ["finance.view", "reports.financial.view"]);
 
-  const [health, activeClients] = await Promise.all([
+  const [health, activeClients, m] = await Promise.all([
     checkSupabaseHealth(),
     canSeeClients ? countActiveClients(ctx.company.id) : Promise.resolve(undefined),
+    getOperationalMetrics(ctx),
   ]);
-  const formatCount = new Intl.NumberFormat("en-GH");
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Overview"
         title="Management Dashboard"
-        description="Shipment, client and financial KPIs fill in as the operational modules are delivered. Nothing on this page is sample data."
+        description="Live figures from your company's records. Nothing on this page is sample data."
       />
 
-      <section aria-labelledby="ops-kpis" className="space-y-3">
-        <h2 id="ops-kpis" className="text-sm font-semibold">
-          Operations
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {canSeeClients && (
-            <KpiCard
-              title="Active clients"
-              icon={Users}
-              value={activeClients === undefined ? undefined : formatCount.format(activeClients)}
-              caption="Client accounts with status Active"
-              source="Clients module"
-            />
-          )}
-          <KpiCard title="Active shipments" icon={Ship} source="Delivered with shipments in Phase 2" />
-          <KpiCard title="Containers at port" icon={Container} source="Delivered with containers in Phase 2" />
-          <KpiCard title="Open tasks" icon={ListChecks} source="Delivered with tasks in Phase 3" />
-        </div>
-      </section>
+      {canSeeShipments && (
+        <section aria-labelledby="ops-kpis" className="space-y-3">
+          <h2 id="ops-kpis" className="text-sm font-semibold">
+            Operations
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <Link href="/shipments?direction=import&status=active" className="rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <KpiCard title="Active import shipments" icon={Ship} value={n(m.activeImports)} caption="Booked, in progress or on hold" />
+            </Link>
+            <Link href="/shipments?direction=export&status=active" className="rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <KpiCard title="Active export shipments" icon={Ship} value={n(m.activeExports)} caption="Booked, in progress or on hold" />
+            </Link>
+            <Link href="/shipments?status=completed" className="rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <KpiCard title="Completed shipments" icon={CheckCircle2} value={n(m.completedLast30)} caption="Completed in the last 30 days" />
+            </Link>
+            <Link href="/shipments?status=active&sort=eta&dir=asc" className="rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <KpiCard title="Delayed shipments" icon={Clock} value={n(m.delayedShipments)} caption="Active, ETA passed, no actual arrival" />
+            </Link>
+            <Link href="/containers?view=in_transit" className="rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <KpiCard title="Containers in transit" icon={Container} value={n(m.containersInTransit)} caption="Loaded, not yet discharged" />
+            </Link>
+            <Link href="/containers?view=alerts" className="rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <KpiCard title="Container deadline alerts" icon={AlarmClock} value={n(m.containerAlerts)} caption="Free time overdue or due within 3 days" />
+            </Link>
+            {canSeeVessels && (
+              <Link href="/vessels?when=upcoming" className="rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <KpiCard title="Upcoming vessel arrivals" icon={CalendarClock} value={n(m.upcomingArrivals)} caption="ETA within the next 7 days" />
+              </Link>
+            )}
+            <Link href={m.overdueTasksAreMine ? "/tasks?view=mine" : "/tasks?view=overdue"} className="rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <KpiCard title={m.overdueTasksAreMine ? "My overdue tasks" : "Overdue tasks"} icon={ListChecks} value={n(m.overdueTasks)} caption="Past deadline and not done" />
+            </Link>
+            {canSeeClients && (
+              <Link href="/clients?status=active" className="rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <KpiCard title="Active clients" icon={Users} value={n(activeClients)} caption="Client accounts with status Active" />
+              </Link>
+            )}
+          </div>
+        </section>
+      )}
 
       {canSeeFinance && (
         <section aria-labelledby="finance-kpis" className="space-y-3">
@@ -120,9 +151,9 @@ export default async function DashboardPage() {
             Finance
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            <KpiCard title="Forwarding revenue (month)" icon={TrendingUp} financial source="Delivered with the finance core in Phase 4" />
-            <KpiCard title="Outstanding receivables" icon={ReceiptText} financial source="Delivered with invoicing in Phase 5" />
-            <KpiCard title="Recoverable disbursements" icon={HandCoins} financial source="Delivered with the finance core in Phase 4" />
+            <KpiCard title="Forwarding revenue (month)" icon={TrendingUp} financial source="Delivered with the finance module (later phase)" />
+            <KpiCard title="Outstanding receivables" icon={ReceiptText} financial source="Delivered with invoicing (later phase)" />
+            <KpiCard title="Recoverable disbursements" icon={HandCoins} financial source="Delivered with the finance module (later phase)" />
           </div>
         </section>
       )}
@@ -141,12 +172,11 @@ export default async function DashboardPage() {
         <Card className="shadow-surface lg:col-span-2">
           <CardHeader>
             <CardTitle className="text-sm">Delivery status</CardTitle>
-            <CardDescription>Phase 1 — tenancy, sign-in, roles and audit</CardDescription>
+            <CardDescription>Phase 2 — clients, shipments and logistics</CardDescription>
           </CardHeader>
           <CardContent className="text-sm leading-relaxed text-muted-foreground">
-            Company workspaces, staff sign-in, role-based access, client records and the audit log are in
-            place. Shipments, containers and documents arrive in the next phases; their figures stay empty
-            until real records exist.
+            Shipments, milestone workflows, containers, vessel schedules and tasks are live. Finance and
+            invoicing figures stay empty until those modules are delivered.
           </CardContent>
         </Card>
       </div>

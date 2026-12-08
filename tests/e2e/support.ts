@@ -35,12 +35,18 @@ export const USERS = {
   reset: { key: "reset", email: email("reset"), fullName: "Efua Reset", role: "operations_staff", company: "A" },
   profile: { key: "profile", email: email("profile"), fullName: "Ato Profile", role: "operations_staff", company: "A" },
   otherAdmin: { key: "otherAdmin", email: email("other-admin"), fullName: "Other Admin", role: "super_admin", company: "B" },
+  imp: { key: "imp", email: email("import-officer"), fullName: "Ama Imports", role: "import_officer", company: "A" },
+  exp: { key: "exp", email: email("export-officer"), fullName: "Kojo Exports", role: "export_officer", company: "A" },
 } as const satisfies Record<string, SeedUser>;
 
 export type UserKey = keyof typeof USERS;
 
 /** Roles whose signed-in browser state is prepared once by the setup project. */
-export const STORED_SESSIONS = ["admin", "accountant", "ops", "client"] as const satisfies readonly UserKey[];
+export const STORED_SESSIONS = ["admin", "accountant", "ops", "client", "imp", "exp"] as const satisfies readonly UserKey[];
+
+/** Seeded shipments (created by the setup project). */
+export const SEEDED_EXPORT_COMMODITY = "E2E Cocoa beans (seeded export)";
+export const SEEDED_IMPORT_COMMODITY = "E2E Frozen fish (seeded import)";
 
 export function storageStatePath(user: (typeof STORED_SESSIONS)[number]): string {
   return join(__dirname, ".auth", `${user}.json`);
@@ -65,4 +71,23 @@ export const MAILPIT_URL = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
 /** The form-level alert (excludes Next.js's route announcer, which also has role="alert"). */
 export function formAlert(page: Page): Locator {
   return page.locator('[role="alert"]:not(#__next-route-announcer__)');
+}
+
+const ISO_LETTERS: Record<string, number> = (() => {
+  const out: Record<string, number> = {};
+  let v = 10;
+  for (const ch of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+    if (v % 11 === 0) v++;
+    out[ch] = v++;
+  }
+  return out;
+})();
+
+/** A valid ISO 6346 number with a random serial, e.g. "TEST" + 6 digits + check digit. */
+export function randomContainerNumber(owner = "TES"): string {
+  const serial = String(Math.floor(Math.random() * 1_000_000)).padStart(6, "0");
+  const base = `${owner}U${serial}`;
+  let sum = 0;
+  for (let i = 0; i < 10; i++) sum += (i < 4 ? ISO_LETTERS[base[i]!]! : Number(base[i])) * 2 ** i;
+  return `${base}${(sum % 11) % 10}`;
 }

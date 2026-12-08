@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Building2, Users } from "lucide-react";
 
 import { DataTable, type DataTableColumn } from "@/components/data/data-table";
@@ -6,6 +7,7 @@ import { EmptyState } from "@/components/data/empty-state";
 import { StatusBadge } from "@/components/data/status-badge";
 import { AccessDenied } from "@/components/layout/access-denied";
 import { PageHeader } from "@/components/layout/page-header";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { checkPermission } from "@/lib/auth/guards";
 import { hasPermission } from "@/lib/auth/permissions";
@@ -144,6 +146,13 @@ export default async function AdminPage() {
         eyebrow="Administration"
         title="System Administration"
         description="Company profile, staff members and the role catalogue. Read-only in this release; inviting staff and editing roles arrive in a later update."
+        actions={
+          hasPermission(ctx.permissions, "workflows.manage") ? (
+            <Button asChild variant="outline" className="h-9">
+              <Link href="/admin/workflows">Milestone workflows</Link>
+            </Button>
+          ) : undefined
+        }
       />
 
       <Card className="shadow-surface">

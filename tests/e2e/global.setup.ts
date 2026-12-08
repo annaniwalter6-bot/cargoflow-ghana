@@ -9,6 +9,8 @@ import {
   CLIENT_BETA,
   CLIENT_OTHER_TENANT,
   COMPANY_A,
+  SEEDED_EXPORT_COMMODITY,
+  SEEDED_IMPORT_COMMODITY,
   COMPANY_B,
   E2E_COMPANY_PREFIX,
   E2E_EMAIL_DOMAIN,
@@ -110,6 +112,14 @@ setup("seed E2E data and sign in each role", async ({ browser }) => {
         : await admin.from("company_members").insert({ company_id: companyId[user.company], user_id: userId, role_id: roleId(user.role) });
     if (link.error) throw new Error(`link ${user.email}: ${link.error.message}`);
   }
+
+  // Phase 2: one export and one import shipment for client Alpha (references
+  // and milestones are assigned by database triggers).
+  const seeded = await admin.from("shipments").insert([
+    { company_id: companyId.A, client_id: alphaId, direction: "export", load_type: "fcl", commodity: SEEDED_EXPORT_COMMODITY },
+    { company_id: companyId.A, client_id: alphaId, direction: "import", load_type: "fcl", commodity: SEEDED_IMPORT_COMMODITY },
+  ]);
+  if (seeded.error) throw new Error(`seed shipments: ${seeded.error.message}`);
 
   for (const key of STORED_SESSIONS) {
     const context = await browser.newContext();

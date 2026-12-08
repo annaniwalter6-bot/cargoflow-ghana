@@ -4,6 +4,10 @@ export const CLIENT_TYPES = ["importer", "exporter", "both"] as const;
 export const CLIENT_STATUSES = ["active", "inactive"] as const;
 
 export type ClientType = (typeof CLIENT_TYPES)[number];
+
+export const CLIENT_KINDS = ["company", "individual"] as const;
+export type ClientKind = (typeof CLIENT_KINDS)[number];
+export const CLIENT_KIND_LABELS: Record<ClientKind, string> = { company: "Company", individual: "Individual" };
 export type ClientStatus = (typeof CLIENT_STATUSES)[number];
 
 export const CLIENT_TYPE_LABELS: Record<ClientType, string> = {
@@ -35,6 +39,7 @@ export const createClientSchema = z.object({
     .transform((v) => (v === "" ? null : v)),
   name: z.string().trim().min(2, "Enter the client's name").max(200, "Name is too long"),
   clientType: z.enum(CLIENT_TYPES, { message: "Choose a client type" }),
+  clientKind: z.enum(CLIENT_KINDS, { message: "Choose company or individual" }).default("company"),
   tin: optionalText(40, "TIN is too long"),
   email: z
     .string()
@@ -114,3 +119,39 @@ export function clientListHref(params: Partial<ClientListParams>, base = "/clien
   const s = sp.toString();
   return s ? `${base}?${s}` : base;
 }
+
+export const contactSchema = z.object({
+  fullName: z.string().trim().min(2, "Enter the contact's name").max(150, "Too long"),
+  jobTitle: optionalText(100, "Too long"),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(254, "Email is too long")
+    .refine((v) => v === "" || z.email().safeParse(v).success, "Enter a valid email address")
+    .transform((v) => (v === "" ? null : v)),
+  phone: z
+    .string()
+    .trim()
+    .max(40, "Phone number is too long")
+    .refine((v) => v === "" || /^\+?[\d\s()-]{6,}$/.test(v), "Enter a valid phone number")
+    .transform((v) => (v === "" ? null : v)),
+  isPrimary: z.boolean(),
+});
+
+/** Credit terms are FINANCIAL data (finance roles only). Amounts stay decimal strings. */
+export const creditTermsSchema = z.object({
+  paymentTermsDays: z
+    .string()
+    .trim()
+    .regex(/^\d{1,3}$/, "Enter the number of days (0–365)")
+    .transform(Number)
+    .refine((n) => n <= 365, "Enter the number of days (0–365)"),
+  creditLimit: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || /^\d{1,16}(\.\d{1,2})?$/.test(v.replace(/,/g, "")), "Enter an amount, e.g. 50000.00")
+    .transform((v) => (v === "" ? null : v.replace(/,/g, ""))),
+  currency: z.enum(["GHS", "USD"], { message: "Choose GHS or USD" }),
+  notes: optionalText(500, "Too long"),
+});

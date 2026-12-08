@@ -18,8 +18,8 @@ test("dashboard KPIs are honest about missing data", async ({ page }) => {
 });
 
 test("unbuilt modules show an honest empty state, not mock data", async ({ page }) => {
-  await page.goto("/shipments");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Shipments");
+  await page.goto("/documents");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Documents");
   await expect(page.getByText("is not available yet")).toBeVisible();
 });
 

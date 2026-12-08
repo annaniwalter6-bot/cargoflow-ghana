@@ -43,7 +43,11 @@ const COLUMNS: DataTableColumn<ClientRow>[] = [
     key: "name",
     header: "Client",
     sortable: true,
-    cell: (c) => <span className="font-medium">{c.name}</span>,
+    cell: (c) => (
+      <Link href={`/clients/${c.id}`} className="font-medium text-primary hover:underline">
+        {c.name}
+      </Link>
+    ),
   },
   {
     key: "client_code",

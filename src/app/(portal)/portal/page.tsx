@@ -4,12 +4,16 @@ import { Building2, Ship } from "lucide-react";
 import { EmptyState } from "@/components/data/empty-state";
 import { StatusBadge } from "@/components/data/status-badge";
 import { PageHeader } from "@/components/layout/page-header";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DIRECTION_LABELS, SHIPMENT_STATUS_LABELS, SHIPMENT_STATUS_TONES, type Direction, type ShipmentStatus } from "@/features/shipments/constants";
 import { requireClient } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Overview" };
 export const dynamic = "force-dynamic";
+
+const dFmt = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
+const fmt = (d: string) => dFmt.format(new Date(`${d}T00:00:00Z`));
 
 const CLIENT_TYPE_LABELS: Record<string, string> = {
   importer: "Importer",
@@ -23,6 +27,10 @@ export default async function PortalHomePage() {
 
   // RLS limits this to the client records linked to the signed-in portal user
   // (`app.portal_client_ids()`); the explicit filter is defence in depth.
+  // Client-safe shipment summary (no internal notes or staff data).
+  const { data: shipmentRows } = await supabase.rpc("portal_list_shipments");
+  const shipments = shipmentRows ?? [];
+
   const { data: clients, error } = await supabase
     .from("clients")
     .select("id, client_code, name, client_type, status")
@@ -82,19 +90,52 @@ export default async function PortalHomePage() {
         )}
       </section>
 
-      <Card className="shadow-surface">
-        <CardHeader>
-          <div className="flex items-center gap-2.5">
-            <Ship className="size-4 text-primary" aria-hidden="true" />
-            <CardTitle className="text-sm">Shipment tracking</CardTitle>
-          </div>
-          <CardDescription>Coming in a later release</CardDescription>
-        </CardHeader>
-        <CardContent className="text-sm leading-relaxed text-muted-foreground">
-          Live status for your shipments and your issued invoices will appear here once those modules are
-          delivered. Nothing on this page is sample data.
-        </CardContent>
-      </Card>
+      <section aria-labelledby="shipments-heading" className="space-y-3">
+        <div className="flex items-center gap-2.5">
+          <Ship className="size-4 text-primary" aria-hidden="true" />
+          <h2 id="shipments-heading" className="text-sm font-semibold">
+            Your shipments
+          </h2>
+        </div>
+        {shipments.length === 0 ? (
+          <EmptyState icon={Ship} title="No shipments yet" description="Shipments your forwarder books for you will appear here." />
+        ) : (
+          <ul className="grid gap-3" aria-label="Your shipments">
+            {shipments.map((s) => (
+              <li key={s.id} className="rounded-lg border bg-card p-4 shadow-surface" data-testid="portal-shipment">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="tabular font-semibold">{s.reference}</span>
+                  <StatusBadge tone={SHIPMENT_STATUS_TONES[s.status as ShipmentStatus]} label={SHIPMENT_STATUS_LABELS[s.status as ShipmentStatus] ?? s.status} />
+                  <span className="text-sm text-muted-foreground">
+                    {DIRECTION_LABELS[s.direction as Direction]} · {s.commodity}
+                  </span>
+                </div>
+                <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-4">
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Vessel / voyage</dt>
+                    <dd>{s.vessel_name ? `${s.vessel_name}${s.voyage_number ? ` · ${s.voyage_number}` : ""}` : "—"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Route</dt>
+                    <dd>{[s.port_of_loading, s.port_of_discharge, s.final_destination].filter(Boolean).join(" → ") || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted-foreground">ETA / arrived</dt>
+                    <dd className="tabular">{s.ata ? `Arrived ${fmt(s.ata)}` : s.eta ? fmt(s.eta) : "—"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Progress</dt>
+                    <dd>
+                      {s.milestones_completed} of {s.milestones_total} milestones · {s.container_count} container{s.container_count === 1 ? "" : "s"}
+                    </dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="text-xs text-muted-foreground">Invoices will appear here once invoicing is delivered.</p>
+      </section>
     </div>
   );
 }

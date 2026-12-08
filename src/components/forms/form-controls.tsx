@@ -44,7 +44,7 @@ export function FieldShell({ id, label, error, hint, required, className, childr
   );
 }
 
-interface TextFieldProps extends Omit<ComponentProps<typeof Input>, "id" | "name"> {
+interface TextFieldProps extends Omit<ComponentProps<typeof Input>, "name"> {
   name: string;
   label: string;
   error?: string;
@@ -52,15 +52,16 @@ interface TextFieldProps extends Omit<ComponentProps<typeof Input>, "id" | "name
   wrapperClassName?: string;
 }
 
-export function TextField({ name, label, error, hint, required, wrapperClassName, className, ...props }: TextFieldProps) {
+export function TextField({ name, id, label, error, hint, required, wrapperClassName, className, ...props }: TextFieldProps) {
+  const fieldId = id ?? name;
   return (
-    <FieldShell id={name} label={label} error={error} hint={hint} required={required} className={wrapperClassName}>
+    <FieldShell id={fieldId} label={label} error={error} hint={hint} required={required} className={wrapperClassName}>
       <Input
-        id={name}
+        id={fieldId}
         name={name}
         required={required}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${name}-error` : hint ? `${name}-hint` : undefined}
+        aria-describedby={error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined}
         className={cn("h-9", className)}
         {...props}
       />
@@ -68,7 +69,7 @@ export function TextField({ name, label, error, hint, required, wrapperClassName
   );
 }
 
-interface TextareaFieldProps extends Omit<ComponentProps<typeof Textarea>, "id" | "name"> {
+interface TextareaFieldProps extends Omit<ComponentProps<typeof Textarea>, "name"> {
   name: string;
   label: string;
   error?: string;
@@ -76,22 +77,23 @@ interface TextareaFieldProps extends Omit<ComponentProps<typeof Textarea>, "id" 
   wrapperClassName?: string;
 }
 
-export function TextareaField({ name, label, error, hint, required, wrapperClassName, ...props }: TextareaFieldProps) {
+export function TextareaField({ name, id, label, error, hint, required, wrapperClassName, ...props }: TextareaFieldProps) {
+  const fieldId = id ?? name;
   return (
-    <FieldShell id={name} label={label} error={error} hint={hint} required={required} className={wrapperClassName}>
+    <FieldShell id={fieldId} label={label} error={error} hint={hint} required={required} className={wrapperClassName}>
       <Textarea
-        id={name}
+        id={fieldId}
         name={name}
         required={required}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${name}-error` : hint ? `${name}-hint` : undefined}
+        aria-describedby={error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined}
         {...props}
       />
     </FieldShell>
   );
 }
 
-interface NativeSelectProps extends Omit<ComponentProps<"select">, "id" | "name"> {
+interface NativeSelectProps extends Omit<ComponentProps<"select">, "name"> {
   name: string;
   label: string;
   options: { value: string; label: string }[];
@@ -100,11 +102,12 @@ interface NativeSelectProps extends Omit<ComponentProps<"select">, "id" | "name"
 }
 
 /** Native <select>: robust with server actions, keyboard and mobile friendly. */
-export function SelectField({ name, label, options, error, required, wrapperClassName, className, ...props }: NativeSelectProps) {
+export function SelectField({ name, id, label, options, error, required, wrapperClassName, className, ...props }: NativeSelectProps) {
+  const fieldId = id ?? name;
   return (
-    <FieldShell id={name} label={label} error={error} required={required} className={wrapperClassName}>
+    <FieldShell id={fieldId} label={label} error={error} required={required} className={wrapperClassName}>
       <select
-        id={name}
+        id={fieldId}
         name={name}
         required={required}
         aria-invalid={error ? true : undefined}

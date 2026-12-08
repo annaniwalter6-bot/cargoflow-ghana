@@ -84,10 +84,10 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         slug: "vessels",
         title: "Vessel Schedules",
-        description: "Vessel calls, ETA/ETD tracking and voyage assignments.",
+        description: "Vessel calls, ETA/ETD tracking, CSV import and links to shipments.",
         icon: CalendarClock,
         area: "operations",
-        phase: 3,
+        phase: 2,
       },
       {
         slug: "documents",
@@ -103,7 +103,7 @@ export const NAV_GROUPS: NavGroup[] = [
         description: "Staff task assignment and follow-up per shipment.",
         icon: ListChecks,
         area: "operations",
-        phase: 3,
+        phase: 2,
       },
       {
         slug: "compliance",
@@ -183,6 +183,9 @@ export function getModuleForPath(pathname: string): AppModule | undefined {
 const EXTRA_SEGMENT_LABELS: Record<string, string> = {
   profile: "My profile",
   new: "New",
+  edit: "Edit",
+  import: "Import",
+  workflows: "Milestone workflows",
 };
 
 export interface BreadcrumbEntry {

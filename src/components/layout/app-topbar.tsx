@@ -36,7 +36,14 @@ export interface TopbarUser {
   roleName: string;
 }
 
-function NotificationsPopover() {
+export interface TopbarAlert {
+  id: string;
+  label: string;
+  href: string;
+  tone: "danger" | "warning";
+}
+
+function NotificationsPopover({ alerts }: { alerts: TopbarAlert[] }) {
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -44,22 +51,38 @@ function NotificationsPopover() {
           id="notifications-trigger"
           variant="ghost"
           size="icon"
-          className="size-8 text-muted-foreground hover:text-foreground"
-          aria-label="Notifications"
+          className="relative size-8 text-muted-foreground hover:text-foreground"
+          aria-label={alerts.length ? `Notifications (${alerts.length})` : "Notifications"}
         >
           <Bell className="size-4" aria-hidden="true" />
+          {alerts.length > 0 && (
+            <span className="absolute top-1 right-1 size-2 rounded-full bg-danger ring-2 ring-card" aria-hidden="true" />
+          )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-72 p-0">
+      <PopoverContent align="end" className="w-80 p-0">
         <div className="border-b px-4 py-3">
-          <p className="text-sm font-semibold">Notifications</p>
+          <p className="text-sm font-semibold">Alerts</p>
         </div>
-        <div className="px-4 py-6 text-center">
-          <p className="text-sm font-medium">No notifications</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            Shipment, document and approval alerts will appear here once those modules are delivered.
-          </p>
-        </div>
+        {alerts.length === 0 ? (
+          <div className="px-4 py-6 text-center">
+            <p className="text-sm font-medium">No notifications</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              Overdue tasks, container free-time deadlines and delayed shipments will appear here.
+            </p>
+          </div>
+        ) : (
+          <ul className="divide-y" aria-label="Alerts">
+            {alerts.map((a) => (
+              <li key={a.id}>
+                <Link href={a.href} className="flex items-start gap-2.5 px-4 py-3 text-sm hover:bg-muted/50">
+                  <span className={`mt-1.5 size-2 shrink-0 rounded-full ${a.tone === "danger" ? "bg-danger" : "bg-warning"}`} aria-hidden="true" />
+                  {a.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </PopoverContent>
     </Popover>
   );
@@ -114,7 +137,7 @@ function UserMenu({ user }: { user: TopbarUser }) {
   );
 }
 
-export function AppTopbar({ environmentLabel, user }: { environmentLabel?: string; user: TopbarUser }) {
+export function AppTopbar({ environmentLabel, user, alerts = [] }: { environmentLabel?: string; user: TopbarUser; alerts?: TopbarAlert[] }) {
   const pathname = usePathname();
   const crumbs = getBreadcrumbs(pathname);
 
@@ -159,7 +182,7 @@ export function AppTopbar({ environmentLabel, user }: { environmentLabel?: strin
             {environmentLabel}
           </span>
         )}
-        <NotificationsPopover />
+        <NotificationsPopover alerts={alerts} />
         <UserMenu user={user} />
       </div>
     </header>
