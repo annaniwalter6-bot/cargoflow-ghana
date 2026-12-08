@@ -16,8 +16,16 @@ import {
 
 const MIGRATIONS_DIR = join(process.cwd(), "supabase", "migrations");
 
+/**
+ * The newest RBAC migration is the effective catalogue: the initial seed
+ * (`*_rbac_catalogue.sql`) or a later full resync (`*_rbac_catalogue_sync*.sql`,
+ * generated with `node scripts/gen-rbac-sql.mjs --sync`).
+ */
 function loadSeedSql(): string {
-  const file = readdirSync(MIGRATIONS_DIR).find((f) => f.endsWith("_rbac_catalogue.sql"));
+  const files = readdirSync(MIGRATIONS_DIR)
+    .filter((f) => /_rbac_catalogue(_sync[a-z0-9_]*)?\.sql$/.test(f))
+    .sort();
+  const file = files[files.length - 1];
   if (!file) throw new Error("rbac_catalogue migration not found");
   return readFileSync(join(MIGRATIONS_DIR, file), "utf8");
 }
@@ -81,6 +89,16 @@ describe("RBAC catalogue ↔ SQL seed", () => {
 });
 
 describe("RBAC catalogue rules", () => {
+  it("scopes shipment management by direction (owner decision 2026-12-08)", () => {
+    const managers = (p: "shipments.manage_import" | "shipments.manage_export") =>
+      ROLE_KEYS.filter((r) => roleHasPermission(r, p)).sort();
+    expect(managers("shipments.manage_import")).toEqual(["import_officer", "managing_director", "operations_manager", "super_admin"]);
+    expect(managers("shipments.manage_export")).toEqual(["export_officer", "managing_director", "operations_manager", "super_admin"]);
+    for (const role of ROLE_KEYS) {
+      if (role !== "client") expect(roleHasPermission(role, "shipments.view"), role).toBe(true);
+    }
+  });
+
   it("defines all 9 approved roles", () => {
     expect([...ROLE_KEYS].sort()).toEqual(
       [

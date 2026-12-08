@@ -37,8 +37,8 @@ export const PERMISSION_DEFS = [
   { key: "audit.view", description: "View the audit log", category: "audit", financial: false },
 
   { key: "shipments.view", description: "View shipments", category: "operations", financial: false },
-  { key: "shipments.create", description: "Create shipments", category: "operations", financial: false },
-  { key: "shipments.update", description: "Edit shipments", category: "operations", financial: false },
+  { key: "shipments.manage_import", description: "Create and edit import shipments, their status and containers", category: "operations", financial: false },
+  { key: "shipments.manage_export", description: "Create and edit export shipments, their status and containers", category: "operations", financial: false },
   { key: "documents.view", description: "View shipment documents", category: "operations", financial: false },
   { key: "documents.manage", description: "Upload and manage shipment documents", category: "operations", financial: false },
   { key: "tasks.view", description: "View tasks", category: "operations", financial: false },
@@ -87,7 +87,7 @@ export type RoleKey = (typeof ROLE_DEFS)[number]["key"];
 export const ROLE_KEYS: readonly RoleKey[] = ROLE_DEFS.map((r) => r.key);
 
 const OPS_FULL: Permission[] = [
-  "shipments.view", "shipments.create", "shipments.update",
+  "shipments.view", "shipments.manage_import", "shipments.manage_export",
   "documents.view", "documents.manage",
   "tasks.view", "tasks.manage",
   "reports.operational.view",
@@ -119,14 +119,16 @@ export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     "settings.view",
     ...OPS_FULL,
   ],
+  // Direction-scoped (owner decision 2026-12-08): export officers manage exports only.
   export_officer: [
     "company.view", "clients.view",
-    "shipments.view", "shipments.create", "shipments.update",
+    "shipments.view", "shipments.manage_export",
     "documents.view", "documents.manage", "tasks.view",
   ],
+  // Direction-scoped (owner decision 2026-12-08): import officers manage imports only.
   import_officer: [
     "company.view", "clients.view",
-    "shipments.view", "shipments.create", "shipments.update",
+    "shipments.view", "shipments.manage_import",
     "documents.view", "documents.manage", "tasks.view",
   ],
   documentation_officer: [
