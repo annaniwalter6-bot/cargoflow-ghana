@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useTransition } from "react";
 
 import { FormMessage, SelectField, SubmitButton, TextareaField, TextField } from "@/components/forms/form-controls";
 import { idleState } from "@/lib/forms";
@@ -53,11 +53,22 @@ export function CreateTaskForm({ staff, shipments, defaultShipmentId }: { staff:
 
 export function TaskStatusForm({ taskId, status, title, canCancel }: { taskId: string; status: TaskStatus; title: string; canCancel: boolean }) {
   const [state, action] = useActionState(setTaskStatusAction, idleState);
+  const [, startTransition] = useTransition();
   const options = (["open", "in_progress", "done", "cancelled"] as const)
     .filter((s) => s !== "cancelled" || canCancel || status === "cancelled")
     .map((s) => ({ value: s, label: TASK_STATUS_LABELS[s] }));
+  // Submitted manually so React 19 does not reset the select to its
+  // first-render value after saving; keyed on the stored status so it re-syncs.
   return (
-    <form action={action} className="flex items-center gap-2">
+    <form
+      key={status}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        startTransition(() => action(fd));
+      }}
+      className="flex items-center gap-2"
+    >
       <input type="hidden" name="taskId" value={taskId} />
       <select
         name="status"

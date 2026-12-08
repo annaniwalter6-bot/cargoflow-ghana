@@ -253,11 +253,27 @@ export function MilestoneEditor({
   staff: Option[];
   canManage: boolean;
 }) {
-  const [state, action] = useActionState(updateMilestoneAction, idleState);
+  const [state, action, pending] = useActionState(updateMilestoneAction, idleState);
+  const [, startTransition] = useTransition();
   const statuses = MILESTONE_STATUSES.filter((s) => s !== "not_applicable" || !milestone.isRequired);
   const idp = `m-${milestone.id.slice(0, 8)}`;
+  // Submitted manually: with the form `action` prop React 19 resets the fields
+  // to their first-render defaults after saving, so a later save of the same
+  // row (e.g. adding a note) silently re-submitted the old status. The key
+  // remounts the fields whenever the saved values change, so they always show
+  // what is stored.
+  const savedKey = [milestone.status, milestone.responsibleId ?? "", milestone.dueOn ?? "", milestone.notes ?? ""].join("|");
   return (
-    <form action={action} className="grid gap-3 sm:grid-cols-[minmax(0,10rem)_minmax(0,12rem)_minmax(0,10rem)_minmax(0,1fr)_auto] sm:items-end" noValidate>
+    <form
+      key={savedKey}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        startTransition(() => action(fd));
+      }}
+      className="grid gap-3 sm:grid-cols-[minmax(0,10rem)_minmax(0,12rem)_minmax(0,10rem)_minmax(0,1fr)_auto] sm:items-end"
+      noValidate
+    >
       <input type="hidden" name="shipmentId" value={shipmentId} />
       <input type="hidden" name="milestoneId" value={milestone.id} />
       <SelectField
@@ -282,9 +298,9 @@ export function MilestoneEditor({
         </>
       )}
       <TextField name="notes" id={`${idp}-notes`} label="Notes" maxLength={1000} defaultValue={milestone.notes ?? ""} aria-label={`Notes for ${milestone.name}`} />
-      <SubmitButton variant="outline" pendingLabel="…" aria-label={`Save ${milestone.name}`}>
-        Save
-      </SubmitButton>
+      <Button type="submit" variant="outline" className="h-9" disabled={pending} aria-label={`Save ${milestone.name}`}>
+        {pending ? "…" : "Save"}
+      </Button>
       {state.status !== "idle" && (
         <div className="sm:col-span-5">
           <FormMessage state={state} />

@@ -101,6 +101,16 @@ test.describe("shipment lifecycle", () => {
     await booking.getByRole("button", { name: "Save Booking confirmed" }).click();
     await expect(booking).toContainText("Completed");
     await expect(booking).toContainText(/completed .* by Esi Admin/);
+    // Regression (found on staging): after saving, the row must keep showing the
+    // stored values; a second save (e.g. a new note) must not revert the status.
+    await expect(booking.getByLabel("Status of Booking confirmed")).toHaveValue("completed");
+    await booking.getByLabel("Notes for Booking confirmed").fill("Confirmed with carrier; B/L draft received");
+    await booking.getByRole("button", { name: "Save Booking confirmed" }).click();
+    await expect(booking.getByRole("status").filter({ hasText: "Milestone updated." })).toBeVisible();
+    await page.reload();
+    const bookingAfter = page.getByTestId("milestone").filter({ hasText: "Booking confirmed" });
+    await expect(bookingAfter.getByLabel("Status of Booking confirmed")).toHaveValue("completed");
+    await expect(bookingAfter.getByLabel("Notes for Booking confirmed")).toHaveValue("Confirmed with carrier; B/L draft received");
     // A required milestone offers no "Not applicable" option.
     const release = page.getByTestId("milestone").filter({ hasText: "Customs release obtained" });
     expect(await release.getByLabel("Status of Customs release obtained").locator("option").allTextContents()).not.toContain("Not applicable");
@@ -232,7 +242,14 @@ test.describe("shipment lifecycle", () => {
     await opsPage.goto("/dashboard");
     await expect(opsPage.getByRole("button", { name: /Notifications \(\d+\)/ })).toBeVisible();
     await opsPage.goto("/tasks?view=mine");
-    await opsPage.getByRole("row").filter({ hasText: title }).getByLabel(`Status of ${title}`).selectOption("done");
+    // Regression (found on staging): the select must keep showing the saved status.
+    const statusSelect = opsPage.getByRole("row").filter({ hasText: title }).getByLabel(`Status of ${title}`);
+    await statusSelect.selectOption("in_progress");
+    await opsPage.waitForLoadState("networkidle");
+    await expect(statusSelect).toHaveValue("in_progress");
+    await opsPage.reload();
+    await expect(statusSelect).toHaveValue("in_progress");
+    await statusSelect.selectOption("done");
     await expect(opsPage.getByRole("row").filter({ hasText: title })).toHaveCount(0);
     await ops.close();
   });
