@@ -55,7 +55,7 @@ export function loadLocalEnv(): void {
 export async function login(page: Page, user: { email: string }, password = E2E_PASSWORD, path = "/login") {
   await page.goto(path);
   await page.getByLabel("Email").fill(user.email);
-  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel(/^Password/).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).not.toHaveURL(/\/login/);
 }
