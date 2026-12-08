@@ -21,15 +21,15 @@ CargoFlow Ghana is a multi-tenant freight forwarding, import/export shipment man
 - **Security Rules:** Enforce authorization in backend + PostgreSQL RLS (never frontend-only). Never expose `SUPABASE_SECRET_KEY` or server env modules to client components (ESLint enforces this for `src/components/**`). Maintain an append-only audit trail for sensitive actions.
 - **Design Direction:** Dark navy primary chrome, clean white/light-grey surfaces, restrained blue accents, compact readable tables, collapsible responsive sidebar, serious enterprise logistics aesthetic.
 - **Phase 2 scope & decisions (owner, 2026-12-08):** requirements are the owner's prompt in `docs/phase-2-requirements.md` (source of truth); design in `docs/phase-2-plan.md`. References `CFG-IMP-YYYY-NNNNN` / `CFG-EXP-YYYY-NNNNN` (gap-free per company/direction/year); operational status Booked / In progress / On hold / Completed / Cancelled (milestones carry detail); a booking is a shipment in status Booked; sea freight (FCL/LCL); import officers manage only imports, export officers only exports (DB-enforced); CSV schedule import now, Excel later; credit terms are financial data (finance roles only); demurrage/detention tracked as days/deadlines only (no money in Phase 2).
-- **Workflow Rule:** Work in phases. Each phase must pass all security, unit and E2E tests and be approved by the owner before it is merged to `main` and the next phase starts. Phase 1 was approved on 2026-12-08; Phase 2 is in progress.
+- **Workflow Rule:** Work in phases. Each phase must pass all security, unit and E2E tests and be approved by the owner before it is merged to `main` and the next phase starts. Phase 1 and Phase 2 were approved on 2026-12-08; Phase 3 (finance foundation, DB only) awaits approval.
 
 ---
 
 ## 2. Current Git State
 
-- **`main` (`2c2a454`):** Phase 0 and Phase 1 complete, verified in CI and **approved by the owner on 2026-12-08** (typecheck, lint, 114 Vitest, build, `db:reset` + 113 pgTAP, 53 Playwright E2E).
-- **`phase-2-wip` (this branch):** Phase 2 (Clients, Shipments & Logistics) **built and CI-verified** (typecheck, lint, 171 Vitest, build, `db:reset` + 309 pgTAP, 73 Playwright E2E, 12 intentional mobile skips). **Awaiting the owner's approval of the Phase 2 verification report.** Merge to `main` only after approval.
-- **`phase-3-wip` (branched from `phase-2-wip`):** Phase 3 **finance database foundation only** (no screens). Draft PR into `phase-2-wip`. Awaiting owner approval; do **not** start the next finance module automatically.
+- **`main` (`dc574fd`):** Phases 0–2 complete and **approved by the owner on 2026-12-08** (Phase 1: `2c2a454`; Phase 2 fast-forwarded after a staging walk-through that found and fixed a milestone/task form-reset bug). CI: typecheck, lint, 171 Vitest, build, `db:reset` + 309 pgTAP, Playwright E2E.
+- **`phase-3-wip` (this branch):** Phase 3 finance database foundation only (no screens), merged up to date with `main`. Draft PR #3 into `main`; CI: 491 pgTAP (309 + 182 finance). Awaiting owner approval; do **not** start the next finance module automatically.
+- **Staging:** Supabase `cargoflow-ghana-staging` (ref `ignkuyowcpdpazimsbvc`, London) + Vercel project `cargoflow-ghana` (team `mr-ami-groupe`, functions in `lhr1`). Migrations are applied with the Supabase connector and the migration history is kept aligned to repo versions. All Vercel environments currently point at the STAGING database; create a separate production project before real use. Details: project doc `staging-environment.md`.
 - CI runs on pushes to `main` and `phase-2-wip`, and on every pull request. Open a draft PR from `phase-2-wip` into `main` to run CI (never merge it without approval).
 
 ---
@@ -84,7 +84,7 @@ All items done, verified and approved; merged to `main` on 2026-12-08.
 
 ---
 
-## 4b. Phase 2 Checklist (on `phase-2-wip`, draft PR #2 into `main`)
+## 4b. Phase 2 Checklist (approved; merged to `main`)
 
 Requirements: `docs/phase-2-requirements.md` (owner prompt). Design: `docs/phase-2-plan.md`.
 
@@ -99,7 +99,7 @@ Requirements: `docs/phase-2-requirements.md` (owner prompt). Design: `docs/phase
 2. ✅ Feature modules + server actions: `src/features/{clients,shipments,vessels,tasks,workflows,dashboard}` (every action re-checks permissions; RLS re-enforces). Vocabulary in `shipments/constants.ts` is unit-tested against the SQL CHECK lists and transition function.
 3. ✅ Pages: `/shipments` (+`new`, `[id]`, `[id]/edit`), `/containers` (alerts / active / in transit), `/vessels` (+`new`, `[id]`, `import`), `/tasks`, `/clients/[id]` (+`edit`; contacts; credit terms for finance roles only), `/admin/workflows`, live dashboard, real alerts in the notifications popover, portal shipment list, `/api/documents/[id]` (60 s signed URL, audited).
 4. ✅ Tests: Vitest 171 (12 files); Playwright `phase2.spec.ts` (+Phase 1 specs). Session/data-changing tests run on desktop only.
-5. ✅ ADR 0003 (`docs/adr/0003-phase-2-shipments-logistics.md`). ⏳ Owner approval → merge to `main`.
+5. ✅ ADR 0003 (`docs/adr/0003-phase-2-shipments-logistics.md`). ✅ Approved and merged to `main` on 2026-12-08.
 
 ### Phase 2 known gaps / deferred (reported to owner)
 - Excel (.xlsx) schedule import (CSV works; owner chose "CSV now").
@@ -110,7 +110,7 @@ Requirements: `docs/phase-2-requirements.md` (owner prompt). Design: `docs/phase
 
 ### Gotchas learned in Phase 2
 - Required-field labels end with `*`: in Playwright use regexes like `getByLabel(/^Client\*?$/)`, not `exact: true`.
-- React 19 resets forms after an `action`; controlled selects can silently revert. Status control submits via `onSubmit` + `startTransition` instead.
+- React 19 resets forms submitted via the `action` prop to their first-render defaults. Any form that edits an existing record (status control, milestone rows, task status) must submit via `onSubmit` + `startTransition` and be keyed on the stored values; otherwise a second save can silently revert data.
 - Trigger-assigned NOT NULL columns need a DB default (e.g. `shipments.reference default ''`) so generated insert types don't require them.
 - `"use server"` files may only export async functions (keep schemas elsewhere).
 
