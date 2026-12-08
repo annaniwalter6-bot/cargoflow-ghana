@@ -2,7 +2,7 @@
 
 Freight forwarding, import/export shipment management, accounting and client tracking for Ghanaian freight forwarders. Multi-tenant by design (one company initially).
 
-**Status:** Phase 1 (tenancy, auth, RBAC, audit) — company workspaces, staff sign-in and password recovery, role-based navigation and page guards backed by PostgreSQL RLS, client records, a separate client portal, read-only administration and an append-only audit log. Shipments and finance modules start in Phase 2+.
+**Status:** Phase 2 (clients, shipments & logistics) built and CI-verified, awaiting owner approval — shipments with `CFG-IMP/EXP` references, configurable milestone workflows, container master + movements with free-time / demurrage / detention deadlines, vessel schedules (manual + CSV), tasks, live dashboard and alerts. Phase 1 (tenancy, auth, RBAC, audit) is on `main`. Finance and invoicing come in later phases.
 
 Stack: Next.js 16 · React 19 · TypeScript (strict) · Tailwind CSS 4 · shadcn/ui · Supabase (Postgres, Auth, Storage) · Recharts · Vitest · Playwright · Vercel.
 
@@ -15,7 +15,7 @@ supabase/        migrations (source of truth), pgTAP tests
 src/app/         routes — (auth) sign-in pages, (app) staff shell, (portal)/portal client portal
 src/components/  ui (shadcn), layout, data (reusable)
 src/config/      navigation / module registry
-src/features/     domain modules (auth, clients): server actions, zod schemas, forms
+src/features/     domain modules (auth, clients, shipments, vessels, tasks, workflows, dashboard): server actions, zod schemas, forms
 src/lib/         env, supabase clients, money, auth (context, guards, RBAC catalogue)
 scripts/         create-company.mjs (first company + Super Administrator), gen-rbac-sql.mjs
 tests/e2e/       Playwright

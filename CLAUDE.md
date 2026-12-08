@@ -28,7 +28,7 @@ CargoFlow Ghana is a multi-tenant freight forwarding, import/export shipment man
 ## 2. Current Git State
 
 - **`main` (`2c2a454`):** Phase 0 and Phase 1 complete, verified in CI and **approved by the owner on 2026-12-08** (typecheck, lint, 114 Vitest, build, `db:reset` + 113 pgTAP, 53 Playwright E2E).
-- **`phase-2-wip` (this branch):** Phase 2 (Clients & Shipments) in progress. Merge to `main` only after Phase 2 passes all checks and the owner approves its verification report.
+- **`phase-2-wip` (this branch):** Phase 2 (Clients, Shipments & Logistics) **built and CI-verified** (typecheck, lint, 171 Vitest, build, `db:reset` + 309 pgTAP, 73 Playwright E2E, 12 intentional mobile skips). **Awaiting the owner's approval of the Phase 2 verification report.** Merge to `main` only after approval.
 - CI runs on pushes to `main` and `phase-2-wip`, and on every pull request. Open a draft PR from `phase-2-wip` into `main` to run CI (never merge it without approval).
 
 ---
@@ -95,9 +95,23 @@ Requirements: `docs/phase-2-requirements.md` (owner prompt). Design: `docs/phase
    - `…120400_vessel_schedules.sql`: schedules + append-only change history, shipment link (copies vessel/voyage), `import_vessel_schedules()` (invoker, all-or-nothing upsert).
    - `…120500_tasks.sql`, `…120600_shipment_documents.sql` (private bucket `shipment-documents`, path `company/shipment/file`, Storage RLS).
    - `src/types/database.ts` regenerated from CI's `db:types` diff.
-2. ⏳ TS feature modules + server actions: clients (edit, kind, contacts, credit terms for finance roles), shipments, milestones, documents (browser upload → register), containers/movements, vessel schedules (+ CSV parser, provider adapters: manual/csv working, MPS Ghana/ICUMS "not configured"), tasks.
-3. ⏳ Pages: `/clients/[id]`(+edit), `/shipments` (+new, [id], [id]/edit), `/containers` (tracking + alerts), `/vessels` (+import), `/tasks`, `/admin/workflows` (templates), dashboard KPIs, notifications popover (real alerts), portal shipment list.
-4. ⏳ Vitest + Playwright for the above; 5. ⏳ ADR 0003, CI green, Phase 2 report → owner approval → merge.
+2. ✅ Feature modules + server actions: `src/features/{clients,shipments,vessels,tasks,workflows,dashboard}` (every action re-checks permissions; RLS re-enforces). Vocabulary in `shipments/constants.ts` is unit-tested against the SQL CHECK lists and transition function.
+3. ✅ Pages: `/shipments` (+`new`, `[id]`, `[id]/edit`), `/containers` (alerts / active / in transit), `/vessels` (+`new`, `[id]`, `import`), `/tasks`, `/clients/[id]` (+`edit`; contacts; credit terms for finance roles only), `/admin/workflows`, live dashboard, real alerts in the notifications popover, portal shipment list, `/api/documents/[id]` (60 s signed URL, audited).
+4. ✅ Tests: Vitest 171 (12 files); Playwright `phase2.spec.ts` (+Phase 1 specs). Session/data-changing tests run on desktop only.
+5. ✅ ADR 0003 (`docs/adr/0003-phase-2-shipments-logistics.md`). ⏳ Owner approval → merge to `main`.
+
+### Phase 2 known gaps / deferred (reported to owner)
+- Excel (.xlsx) schedule import (CSV works; owner chose "CSV now").
+- MPS Ghana / ICUMS feeds: adapters declared "not configured" until authorised access exists.
+- Document upload/download is covered by DB + Storage policy tests, not yet by a browser E2E test.
+- No UI to edit a container master record after creation, or to edit a task's title/deadline after creation (DB supports both).
+- Alerts are in-app only (no email/SMS); demurrage/detention tracked in days, no charges.
+
+### Gotchas learned in Phase 2
+- Required-field labels end with `*`: in Playwright use regexes like `getByLabel(/^Client\*?$/)`, not `exact: true`.
+- React 19 resets forms after an `action`; controlled selects can silently revert. Status control submits via `onSubmit` + `startTransition` instead.
+- Trigger-assigned NOT NULL columns need a DB default (e.g. `shipments.reference default ''`) so generated insert types don't require them.
+- `"use server"` files may only export async functions (keep schemas elsewhere).
 
 **Local DB harness (when Docker is unavailable):** `pg_ctlcluster 16 main start`, then a stub of Supabase roles/`auth.uid()` + a pgTAP shim lets migrations and `supabase/tests/*.sql` run on plain PostgreSQL 16 for fast feedback. CI (real Supabase, PG17) remains the source of truth.
 
