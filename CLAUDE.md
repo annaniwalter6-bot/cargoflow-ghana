@@ -83,12 +83,29 @@ All items done, verified and approved; merged to `main` on 2026-12-08.
 
 ---
 
+## 4b. Phase 2 Checklist (on `phase-2-wip`, draft PR #2 into `main`)
+
+1. ✅ **Database layer** (CI-verified: `db:reset` + 201 pgTAP = 6 foundation + 107 Phase 1 + 88 shipments):
+   - `20261208120000_rbac_catalogue_sync_shipments.sql` — generated with `node scripts/gen-rbac-sql.mjs --sync`; replaces `shipments.create/update` with `shipments.manage_import` / `shipments.manage_export`. Catalogue changes always ship as a NEW `--sync` migration; `rbac-catalogue.test.ts` checks the newest one.
+   - `20261208120100_shipments.sql` — `shipments` (gap-free `IMP/EXP-YYYY-NNNNN` via row-locked `shipment_reference_counters`, trigger-assigned; status starts `booked`), `shipment_status_events` (append-only, written by trigger), `containers` (ISO 6346 check digit in DB), `public.change_shipment_status(id, status, note)` (only way to change status; column grants block direct updates), `public.portal_list_shipments()` (client-safe columns; portal users cannot read the tables directly), transition rules in `app.shipment_transition_kind`, direction-scoped RLS via `app.can_manage_shipments`.
+   - `src/types/database.ts` regenerated (taken from CI's `db:types` diff).
+2. ⏳ TS domain module `src/features/shipments` (schemas, status labels per direction mirroring the SQL sequences + unit test that they match, ISO 6346 validator mirroring the DB, actions: create/edit/change status/containers).
+3. ⏳ Pages: `/shipments` (list with search/direction/status/client filters), `/shipments/new`, `/shipments/[id]` (detail, timeline, containers), `/shipments/[id]/edit`; `/containers` (list across shipments); `/clients/[id]` (detail, edit, activate/deactivate, contacts, client's shipments).
+4. ⏳ Portal: read-only shipment list from `portal_list_shipments()`.
+5. ⏳ Dashboard: live "Active shipments" and "Containers at port" counts.
+6. ⏳ Vitest + Playwright (direction enforcement in UI, booking → status flow, containers, portal list, client edit/contacts).
+7. ⏳ Docs (ADR 0003), CI green, Phase 2 verification report → owner approval → merge.
+
+**Local DB harness (when Docker is unavailable):** `pg_ctlcluster 16 main start`, then a stub of Supabase roles/`auth.uid()` + a pgTAP shim lets migrations and `supabase/tests/*.sql` run on plain PostgreSQL 16 for fast feedback. CI (real Supabase, PG17) remains the source of truth.
+
+---
+
 ## 5. Useful Commands
 
 ```bash
 npm run db:start        # Start local Supabase (API :54321, Mailpit :54324)
 npm run db:reset        # Reapply all migrations cleanly
-npm run db:test         # Run pgTAP security & schema tests (currently 113 passing)
+npm run db:test         # Run pgTAP security & schema tests (currently 201 passing on phase-2-wip)
 npm run db:types        # Regenerate src/types/database.ts from local DB
 node scripts/gen-rbac-sql.mjs  # Sync RBAC SQL migration from src/lib/auth/rbac-catalogue.ts
 npm run typecheck       # tsc --noEmit

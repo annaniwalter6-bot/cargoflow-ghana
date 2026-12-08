@@ -173,6 +173,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"containers": {
+                  Row: {
+                    "company_id": string,"container_number": string,"created_at": string,"created_by": string | null,"discharged_on": string | null,"empty_returned_on": string | null,"free_days": number | null,"gate_out_on": string | null,"id": string,"seal_number": string | null,"shipment_id": string,"size_type": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"container_number": string,"created_at"?: string,"created_by"?: string | null,"discharged_on"?: string | null,"empty_returned_on"?: string | null,"free_days"?: number | null,"gate_out_on"?: string | null,"id"?: string,"seal_number"?: string | null,"shipment_id": string,"size_type": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "company_id"?: string,"container_number"?: string,"created_at"?: string,"created_by"?: string | null,"discharged_on"?: string | null,"empty_returned_on"?: string | null,"free_days"?: number | null,"gate_out_on"?: string | null,"id"?: string,"seal_number"?: string | null,"shipment_id"?: string,"size_type"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "containers_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "containers_shipment_id_company_id_fkey"
+      columns: ["shipment_id","company_id"]
+isOneToOne: false
+      referencedRelation: "shipments"
+      referencedColumns: ["id","company_id"]
+    }
+                  ]
                 },"permissions": {
                   Row: {
                     "category": string,"description": string,"is_financial": boolean,"key": string
@@ -241,6 +267,90 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"shipment_reference_counters": {
+                  Row: {
+                    "company_id": string,"direction": string,"last_value": number,"year": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"direction": string,"last_value"?: number,"year": number
+                  }
+                  Update: {
+                    "company_id"?: string,"direction"?: string,"last_value"?: number,"year"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shipment_reference_counters_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"shipment_status_events": {
+                  Row: {
+                    "company_id": string,"created_at": string,"created_by": string | null,"from_status": string | null,"id": number,"note": string | null,"shipment_id": string,"to_status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"created_at"?: string,"created_by"?: string | null,"from_status"?: string | null,"id"?: never,"note"?: string | null,"shipment_id": string,"to_status": string
+                  }
+                  Update: {
+                    "company_id"?: string,"created_at"?: string,"created_by"?: string | null,"from_status"?: string | null,"id"?: never,"note"?: string | null,"shipment_id"?: string,"to_status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shipment_status_events_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shipment_status_events_shipment_id_company_id_fkey"
+      columns: ["shipment_id","company_id"]
+isOneToOne: false
+      referencedRelation: "shipments"
+      referencedColumns: ["id","company_id"]
+    }
+                  ]
+                },"shipments": {
+                  Row: {
+                    "assigned_to": string | null,"ata": string | null,"bill_of_lading_no": string | null,"cargo_description": string | null,"client_id": string,"company_id": string,"created_at": string,"created_by": string | null,"direction": string,"eta": string | null,"etd": string | null,"gross_weight_kg": number | null,"id": string,"incoterm": string | null,"internal_notes": string | null,"load_type": string,"mode": string,"package_count": number | null,"port_of_discharge": string | null,"port_of_loading": string | null,"reference": string,"status": string,"updated_at": string,"vessel_name": string | null,"volume_cbm": number | null,"voyage_number": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_to"?: string | null,"ata"?: string | null,"bill_of_lading_no"?: string | null,"cargo_description"?: string | null,"client_id": string,"company_id": string,"created_at"?: string,"created_by"?: string | null,"direction": string,"eta"?: string | null,"etd"?: string | null,"gross_weight_kg"?: number | null,"id"?: string,"incoterm"?: string | null,"internal_notes"?: string | null,"load_type": string,"mode"?: string,"package_count"?: number | null,"port_of_discharge"?: string | null,"port_of_loading"?: string | null,"reference": string,"status"?: string,"updated_at"?: string,"vessel_name"?: string | null,"volume_cbm"?: number | null,"voyage_number"?: string | null
+                  }
+                  Update: {
+                    "assigned_to"?: string | null,"ata"?: string | null,"bill_of_lading_no"?: string | null,"cargo_description"?: string | null,"client_id"?: string,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"direction"?: string,"eta"?: string | null,"etd"?: string | null,"gross_weight_kg"?: number | null,"id"?: string,"incoterm"?: string | null,"internal_notes"?: string | null,"load_type"?: string,"mode"?: string,"package_count"?: number | null,"port_of_discharge"?: string | null,"port_of_loading"?: string | null,"reference"?: string,"status"?: string,"updated_at"?: string,"vessel_name"?: string | null,"volume_cbm"?: number | null,"voyage_number"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shipments_assigned_to_fkey"
+      columns: ["assigned_to"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shipments_client_id_company_id_fkey"
+      columns: ["client_id","company_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "shipments_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shipments_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"system_settings": {
                   Row: {
                     "company_id": string,"created_at": string,"id": string,"key": string,"updated_at": string,"updated_by": string | null,"value": NonNullable<Json>
@@ -273,8 +383,16 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "log_audit_event":
+            "change_shipment_status":
+{ Args: { "p_note"?: string,"p_shipment_id": string,"p_to_status": string }; Returns: undefined
+                           },
+"log_audit_event":
 { Args: { "p_action": string,"p_company_id": string,"p_entity_id"?: string,"p_entity_type"?: string,"p_metadata"?: Json }; Returns: undefined
+                           },
+"portal_list_shipments":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "ata": string,"bill_of_lading_no": string,"cargo_description": string,"client_id": string,"container_count": number,"direction": string,"eta": string,"etd": string,"id": string,"load_type": string,"package_count": number,"port_of_discharge": string,"port_of_loading": string,"reference": string,"status": string,"updated_at": string,"vessel_name": string,"voyage_number": string
+            }[]
                            }
           }
           Enums: {
