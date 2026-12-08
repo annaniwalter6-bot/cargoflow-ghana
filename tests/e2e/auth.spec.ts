@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
-import { E2E_PASSWORD, MAILPIT_URL, USERS, login } from "./support";
+import { E2E_PASSWORD, MAILPIT_URL, USERS, formAlert, login } from "./support";
 
 test.describe("signed out", () => {
   test("protected pages redirect to /login with a safe next parameter", async ({ page }) => {
@@ -17,12 +17,12 @@ test.describe("signed out", () => {
     await page.getByLabel("Email").fill(USERS.ops.email);
     await page.getByLabel(/^Password/).fill("Wrong-password-1");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page.getByRole("alert")).toHaveText("Invalid email or password.");
+    await expect(formAlert(page)).toHaveText("Invalid email or password.");
 
     await page.getByLabel("Email").fill(`nobody@${USERS.ops.email.split("@")[1]}`);
     await page.getByLabel(/^Password/).fill("Wrong-password-1");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page.getByRole("alert")).toHaveText("Invalid email or password.");
+    await expect(formAlert(page)).toHaveText("Invalid email or password.");
     await expect(page).toHaveURL(/\/login/);
   });
 
@@ -106,7 +106,7 @@ test.describe("password recovery", () => {
     await page.getByLabel("Email").fill(USERS.reset.email);
     await page.getByLabel(/^Password/).fill(E2E_PASSWORD);
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page.getByRole("alert")).toHaveText("Invalid email or password.");
+    await expect(formAlert(page)).toHaveText("Invalid email or password.");
     await login(page, USERS.reset, newPassword);
     await expect(page).toHaveURL(/\/dashboard$/);
   });
@@ -114,7 +114,7 @@ test.describe("password recovery", () => {
   test("an invalid recovery code is rejected", async ({ page }) => {
     await page.goto("/auth/callback?code=not-a-real-code&next=%2Freset-password");
     await expect(page).toHaveURL(/\/login\?error=link_invalid$/);
-    await expect(page.getByRole("alert")).toContainText("invalid or has expired");
+    await expect(formAlert(page)).toContainText("invalid or has expired");
   });
 });
 

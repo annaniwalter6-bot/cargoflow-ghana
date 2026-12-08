@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 /** All E2E data lives in companies prefixed with this and users on this domain. */
 export const E2E_COMPANY_PREFIX = "E2E ";
@@ -61,3 +61,8 @@ export async function login(page: Page, user: { email: string }, password = E2E_
 }
 
 export const MAILPIT_URL = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
+
+/** The form-level alert (excludes Next.js's route announcer, which also has role="alert"). */
+export function formAlert(page: Page): Locator {
+  return page.locator('[role="alert"]:not(#__next-route-announcer__)');
+}
