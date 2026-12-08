@@ -21,14 +21,13 @@ CargoFlow Ghana is a multi-tenant freight forwarding, import/export shipment man
 - **Security Rules:** Enforce authorization in backend + PostgreSQL RLS (never frontend-only). Never expose `SUPABASE_SECRET_KEY` or server env modules to client components (ESLint enforces this for `src/components/**`). Maintain an append-only audit trail for sensitive actions.
 - **Design Direction:** Dark navy primary chrome, clean white/light-grey surfaces, restrained blue accents, compact readable tables, collapsible responsive sidebar, serious enterprise logistics aesthetic.
 - **Phase 2 scope & decisions (owner, 2026-12-08):** requirements are the owner's prompt in `docs/phase-2-requirements.md` (source of truth); design in `docs/phase-2-plan.md`. References `CFG-IMP-YYYY-NNNNN` / `CFG-EXP-YYYY-NNNNN` (gap-free per company/direction/year); operational status Booked / In progress / On hold / Completed / Cancelled (milestones carry detail); a booking is a shipment in status Booked; sea freight (FCL/LCL); import officers manage only imports, export officers only exports (DB-enforced); CSV schedule import now, Excel later; credit terms are financial data (finance roles only); demurrage/detention tracked as days/deadlines only (no money in Phase 2).
-- **Workflow Rule:** Work in phases. Each phase must pass all security, unit and E2E tests and be approved by the owner before it is merged to `main` and the next phase starts. Phases 1, 2 and 3 were approved on 2026-12-08. Phase 3.1 (VAT/NHIL/GETFund split) awaits approval.
+- **Workflow Rule:** Work in phases. Each phase must pass all security, unit and E2E tests and be approved by the owner before it is merged to `main` and the next phase starts. Phases 1, 2, 3 and 3.1 (VAT/NHIL/GETFund split) were approved on 2026-12-08. Next: the owner's Phase 4 prompt (finance screens) — do not start it before the prompt arrives.
 
 ---
 
 ## 2. Current Git State
 
-- **`main` (`2d7227a`):** Phases 0–3 approved by the owner on 2026-12-08 (Phase 1 `2c2a454`, Phase 2 `dc574fd`, Phase 3 finance DB foundation `2d7227a`). CI: typecheck, lint, 171 Vitest, build, 491 pgTAP, Playwright E2E.
-- **`phase-3-1-tax` (this branch):** owner chose to split invoice tax into VAT/NHIL/GETFund. Migration `20261209100300_finance_tax_components.sql`; draft PR into `main`. Awaiting approval; do **not** start the finance screens until the owner sends the next prompt.
+- **`main` (`cf9dd3d`):** Phases 0–3.1 approved by the owner on 2026-12-08 (Phase 1 `2c2a454`, Phase 2 `dc574fd`, Phase 3 finance DB foundation `2d7227a`, Phase 3.1 tax split `cf9dd3d`). CI: typecheck, lint, 171 Vitest, build, 507 pgTAP, Playwright E2E. Staging DB has all migrations through `20261209100300`.
 - **Staging:** Supabase `cargoflow-ghana-staging` (ref `ignkuyowcpdpazimsbvc`, London) + Vercel project `cargoflow-ghana` (team `mr-ami-groupe`, functions in `lhr1`). Migrations are applied with the Supabase connector and the migration history is kept aligned to repo versions. All Vercel environments currently point at the STAGING database; create a separate production project before real use. Details: project doc `staging-environment.md`.
 - CI runs on pushes to `main` and `phase-2-wip`, and on every pull request. Open a draft PR from `phase-2-wip` into `main` to run CI (never merge it without approval).
 
