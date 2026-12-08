@@ -17,7 +17,7 @@ const REF_EXPORT = /^CFG-EXP-\d{4}-\d{5}$/;
 async function bookShipment(page: Page, opts: { direction?: "import" | "export"; client?: string; commodity: string }) {
   await page.goto("/shipments/new");
   if (opts.direction) await page.getByLabel("Direction").selectOption(opts.direction);
-  await page.getByLabel("Client", { exact: true }).selectOption({ label: `${opts.client ?? CLIENT_ALPHA} (E2E-${(opts.client ?? CLIENT_ALPHA) === CLIENT_ALPHA ? "ALPHA" : "BETA"})` });
+  await page.getByLabel(/^Client\*?$/).selectOption({ label: `${opts.client ?? CLIENT_ALPHA} (E2E-${(opts.client ?? CLIENT_ALPHA) === CLIENT_ALPHA ? "ALPHA" : "BETA"})` });
   await page.getByLabel("Commodity").fill(opts.commodity);
   await page.getByRole("button", { name: "Create booking" }).click();
   await expect(page).toHaveURL(/\/shipments\/[0-9a-f-]{36}\?created=1$/);
@@ -217,7 +217,7 @@ test.describe("shipment lifecycle", () => {
     test.skip(isMobile, "creates shared tasks; run once");
     const title = `E2E Collect delivery order ${Date.now()}`;
     await page.goto("/tasks?view=open");
-    await page.getByLabel(/^Task/).fill(title);
+    await page.getByRole("textbox", { name: /^Task/ }).fill(title);
     await page.getByLabel("Assign to").selectOption({ label: USERS.ops.fullName });
     await page.getByLabel("Priority").selectOption("urgent");
     await page.getByLabel("Deadline (GMT)").fill(new Date(Date.now() - 3_600_000).toISOString().slice(0, 16));

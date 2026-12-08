@@ -17,12 +17,12 @@ test.describe("operations staff", () => {
 
   test("does not see finance or administration in the navigation", async ({ page, isMobile }) => {
     const nav = await navLinks(page, isMobile);
-    await expect(nav.getByRole("link", { name: "Shipments" })).toBeVisible();
-    await expect(nav.getByRole("link", { name: "Transactions" })).toHaveCount(0);
-    await expect(nav.getByRole("link", { name: "Invoices" })).toHaveCount(0);
-    await expect(nav.getByRole("link", { name: "Reports" })).toHaveCount(0);
-    await expect(nav.getByRole("link", { name: "System Administration" })).toHaveCount(0);
-    await expect(nav.getByRole("link", { name: "Audit Log" })).toHaveCount(0);
+    await expect(nav.getByRole("link", { name: "Shipments", exact: true })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Transactions", exact: true })).toHaveCount(0);
+    await expect(nav.getByRole("link", { name: "Invoices", exact: true })).toHaveCount(0);
+    await expect(nav.getByRole("link", { name: "Reports", exact: true })).toHaveCount(0);
+    await expect(nav.getByRole("link", { name: "System Administration", exact: true })).toHaveCount(0);
+    await expect(nav.getByRole("link", { name: "Audit Log", exact: true })).toHaveCount(0);
   });
 
   test("is shown Access denied on finance and admin pages, even by direct URL", async ({ page }) => {
@@ -50,9 +50,9 @@ test.describe("accountant", () => {
 
   test("sees finance in the navigation and can open it", async ({ page, isMobile }) => {
     const nav = await navLinks(page, isMobile);
-    await expect(nav.getByRole("link", { name: "Transactions" })).toBeVisible();
-    await expect(nav.getByRole("link", { name: "Invoices" })).toBeVisible();
-    await expect(nav.getByRole("link", { name: "System Administration" })).toHaveCount(0);
+    await expect(nav.getByRole("link", { name: "Transactions", exact: true })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Invoices", exact: true })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "System Administration", exact: true })).toHaveCount(0);
 
     await page.goto("/finance");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Transactions");
