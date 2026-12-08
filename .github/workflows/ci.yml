@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, phase-1-wip]
+    branches: [main, phase-2-wip]
   pull_request:
 
 concurrency:
@@ -39,10 +39,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Auth (gotrue) is kept running: the security suite (010_security.test.sql)
-      # inserts into auth.users and relies on the auth schema it manages.
-      - name: Start local Supabase (database + auth)
-        run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api,mailpit,postgres-meta
+      # Auth (gotrue) and Storage are kept running: the security suites insert
+      # into auth.users and Phase 2 migrations create a Storage bucket + policies.
+      - name: Start local Supabase (database + auth + storage)
+        run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,mailpit,postgres-meta
       - name: Reapply all migrations from scratch
         run: npm run db:reset
       - run: npm run db:test
@@ -62,8 +62,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Start local Supabase (database, auth, API, Mailpit)
-        run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api
+      - name: Start local Supabase (database, auth, API, storage, Mailpit)
+        run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime
       - name: Export local Supabase connection settings
         # Local stack keys are well-known development defaults, not secrets.
         run: |

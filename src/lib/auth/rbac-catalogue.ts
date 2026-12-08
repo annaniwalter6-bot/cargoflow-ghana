@@ -39,6 +39,9 @@ export const PERMISSION_DEFS = [
   { key: "shipments.view", description: "View shipments", category: "operations", financial: false },
   { key: "shipments.manage_import", description: "Create and edit import shipments, their status and containers", category: "operations", financial: false },
   { key: "shipments.manage_export", description: "Create and edit export shipments, their status and containers", category: "operations", financial: false },
+  { key: "workflows.manage", description: "Customise import and export milestone templates", category: "operations", financial: false },
+  { key: "vessels.view", description: "View vessel schedules", category: "operations", financial: false },
+  { key: "vessels.manage", description: "Enter, import and update vessel schedules", category: "operations", financial: false },
   { key: "documents.view", description: "View shipment documents", category: "operations", financial: false },
   { key: "documents.manage", description: "Upload and manage shipment documents", category: "operations", financial: false },
   { key: "tasks.view", description: "View tasks", category: "operations", financial: false },
@@ -88,6 +91,7 @@ export const ROLE_KEYS: readonly RoleKey[] = ROLE_DEFS.map((r) => r.key);
 
 const OPS_FULL: Permission[] = [
   "shipments.view", "shipments.manage_import", "shipments.manage_export",
+  "workflows.manage", "vessels.view", "vessels.manage",
   "documents.view", "documents.manage",
   "tasks.view", "tasks.manage",
   "reports.operational.view",
@@ -107,7 +111,7 @@ export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
   accountant: [
     "company.view",
     "clients.view",
-    "shipments.view", "documents.view",
+    "vessels.view", "shipments.view", "documents.view",
     "reports.operational.view",
     "finance.view", "finance.manage",
     "invoices.view", "invoices.draft",
@@ -122,23 +126,23 @@ export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
   // Direction-scoped (owner decision 2026-12-08): export officers manage exports only.
   export_officer: [
     "company.view", "clients.view",
-    "shipments.view", "shipments.manage_export",
+    "vessels.view", "vessels.manage", "shipments.view", "shipments.manage_export",
     "documents.view", "documents.manage", "tasks.view",
   ],
   // Direction-scoped (owner decision 2026-12-08): import officers manage imports only.
   import_officer: [
     "company.view", "clients.view",
-    "shipments.view", "shipments.manage_import",
+    "vessels.view", "vessels.manage", "shipments.view", "shipments.manage_import",
     "documents.view", "documents.manage", "tasks.view",
   ],
   documentation_officer: [
     "company.view", "clients.view",
-    "shipments.view",
+    "vessels.view", "shipments.view",
     "documents.view", "documents.manage", "tasks.view",
   ],
   operations_staff: [
     "company.view", "clients.view",
-    "shipments.view", "documents.view", "tasks.view",
+    "vessels.view", "shipments.view", "documents.view", "tasks.view",
   ],
   client: [],
 };
