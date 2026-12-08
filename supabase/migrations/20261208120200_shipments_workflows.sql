@@ -13,7 +13,7 @@ create table public.shipments (
   id                 uuid primary key default gen_random_uuid(),
   company_id         uuid not null references public.companies (id) on delete cascade,
   client_id          uuid not null,
-  reference          text not null,
+  reference          text not null default '',  -- always assigned by trigger (CFG-IMP/EXP-YYYY-NNNNN)
   direction          text not null check (direction in ('import', 'export')),
   mode               text not null default 'sea' check (mode in ('sea')),
   load_type          text not null check (load_type in ('fcl', 'lcl')),
