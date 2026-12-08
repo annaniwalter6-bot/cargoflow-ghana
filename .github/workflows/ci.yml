@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, phase-1-wip]
   pull_request:
 
 concurrency:
@@ -39,10 +39,52 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Start local Supabase (database only)
-        run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,gotrue,storage-api,mailpit,kong,postgrest,postgres-meta
+      # Auth (gotrue) is kept running: the security suite (010_security.test.sql)
+      # inserts into auth.users and relies on the auth schema it manages.
+      - name: Start local Supabase (database + auth)
+        run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api,mailpit,postgres-meta
+      - name: Reapply all migrations from scratch
+        run: npm run db:reset
       - run: npm run db:test
       - name: Verify generated types are up to date
         run: |
           npm run db:types
           git diff --exit-code src/types/database.ts || (echo "Run npm run db:types and commit." && exit 1)
+
+  e2e:
+    name: Playwright E2E (local Supabase)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start local Supabase (database, auth, API, Mailpit)
+        run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api
+      - name: Export local Supabase connection settings
+        # Local stack keys are well-known development defaults, not secrets.
+        run: |
+          npx supabase status -o env > "$RUNNER_TEMP/supabase.env"
+          set -a; . "$RUNNER_TEMP/supabase.env"; set +a
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=${API_URL}"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${PUBLISHABLE_KEY:-$ANON_KEY}"
+            echo "SUPABASE_SECRET_KEY=${SECRET_KEY:-$SERVICE_ROLE_KEY}"
+            echo "NEXT_PUBLIC_APP_URL=http://localhost:3100"
+          } >> "$GITHUB_ENV"
+          echo "Exported: $(cut -d= -f1 "$RUNNER_TEMP/supabase.env" | tr '\n' ' ')"
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

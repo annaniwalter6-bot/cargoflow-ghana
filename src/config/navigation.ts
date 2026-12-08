@@ -179,6 +179,34 @@ export function getModuleForPath(pathname: string): AppModule | undefined {
   return first ? getModuleBySlug(first) : undefined;
 }
 
+/** Labels for pages that are not top-level modules (sub-pages and account pages). */
+const EXTRA_SEGMENT_LABELS: Record<string, string> = {
+  profile: "My profile",
+  new: "New",
+};
+
+export interface BreadcrumbEntry {
+  href: string;
+  label: string;
+}
+
+/**
+ * Breadcrumb trail for a pathname (excluding the root "CargoFlow" crumb), e.g.
+ * `/clients/new` → Clients & Bookings › New. Unknown segments (such as record
+ * ids) are skipped rather than echoed back into the UI.
+ */
+export function getBreadcrumbs(pathname: string): BreadcrumbEntry[] {
+  const segments = pathname.split("/").filter(Boolean);
+  const crumbs: BreadcrumbEntry[] = [];
+  let href = "";
+  segments.forEach((segment, i) => {
+    href += `/${segment}`;
+    const label = i === 0 ? (getModuleBySlug(segment)?.title ?? EXTRA_SEGMENT_LABELS[segment]) : EXTRA_SEGMENT_LABELS[segment];
+    if (label) crumbs.push({ href, label });
+  });
+  return crumbs;
+}
+
 /**
  * Permissions that unlock each module in the UI (any-of). Modules without an
  * entry are visible to every staff member. This only drives navigation and
@@ -195,7 +223,9 @@ export const MODULE_PERMISSIONS: Record<string, Permission[]> = {
   finance: ["finance.view"],
   invoices: ["invoices.view"],
   reports: ["reports.operational.view", "reports.financial.view"],
-  admin: ["members.view", "settings.view", "company.view"],
+  // Not `company.view`: every staff role holds that, but administration is for
+  // roles that manage members or settings (see docs/architecture.md §4).
+  admin: ["members.view", "settings.view"],
   audit: ["audit.view"],
 };
 

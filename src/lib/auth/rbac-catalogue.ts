@@ -3,7 +3,7 @@
  *
  * This file is the authoring source for the seed in
  * `supabase/migrations/*_rbac_catalogue.sql`. PostgreSQL (RLS) is the
- * authority at runtime; `src/lib/auth/permissions.test.ts` fails if this file
+ * authority at runtime; `src/lib/auth/rbac-catalogue.test.ts` fails if this file
  * and the SQL seed ever drift apart.
  *
  * NOTE: keep this file free of imports and of non-erasable TypeScript syntax

@@ -94,22 +94,37 @@ export const getAuthContext = cache(async (): Promise<AuthContext> => {
     };
   }
 
-  // Client portal link.
+  // Client portal link. `client_portal_users` only has a composite FK to
+  // `clients(id, company_id)` (no direct FK to `companies`), so PostgREST can't
+  // embed `companies` here; look the company up separately. RLS lets a portal
+  // user read their own company row via `app.is_portal_user_of_company`.
   const { data: portal } = await supabase
     .from("client_portal_users")
-    .select("company_id, client_id, companies(id, name)")
+    .select("company_id, client_id")
     .eq("user_id", userId)
-    .eq("status", "active");
+    .eq("status", "active")
+    .order("created_at", { ascending: true });
 
   const first = portal?.[0];
-  if (first?.companies) {
-    return {
-      status: "client",
-      userId,
-      profile,
-      company: { id: first.companies.id, name: first.companies.name },
-      clientIds: (portal ?? []).map((p) => p.client_id),
-    };
+  if (first) {
+    const { data: company } = await supabase
+      .from("companies")
+      .select("id, name")
+      .eq("id", first.company_id)
+      .maybeSingle();
+
+    if (company) {
+      return {
+        status: "client",
+        userId,
+        profile,
+        company: { id: company.id, name: company.name },
+        // A portal user is scoped to one company; never mix in other tenants' links.
+        clientIds: (portal ?? [])
+          .filter((p) => p.company_id === first.company_id)
+          .map((p) => p.client_id),
+      };
+    }
   }
 
   return { status: "no_access", userId, profile };

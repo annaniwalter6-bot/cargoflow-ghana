@@ -7,6 +7,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import type { ActionState } from "@/lib/forms";
 import { cn } from "@/lib/utils";
 
@@ -61,6 +62,29 @@ export function TextField({ name, label, error, hint, required, wrapperClassName
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${name}-error` : hint ? `${name}-hint` : undefined}
         className={cn("h-9", className)}
+        {...props}
+      />
+    </FieldShell>
+  );
+}
+
+interface TextareaFieldProps extends Omit<ComponentProps<typeof Textarea>, "id" | "name"> {
+  name: string;
+  label: string;
+  error?: string;
+  hint?: ReactNode;
+  wrapperClassName?: string;
+}
+
+export function TextareaField({ name, label, error, hint, required, wrapperClassName, ...props }: TextareaFieldProps) {
+  return (
+    <FieldShell id={name} label={label} error={error} hint={hint} required={required} className={wrapperClassName}>
+      <Textarea
+        id={name}
+        name={name}
+        required={required}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${name}-error` : hint ? `${name}-hint` : undefined}
         {...props}
       />
     </FieldShell>

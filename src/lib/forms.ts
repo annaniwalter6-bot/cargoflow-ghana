@@ -6,12 +6,27 @@ export type ActionState = {
   message?: string;
   /** Field name → first error message. */
   fieldErrors?: Record<string, string>;
+  /**
+   * Submitted (non-secret) values echoed back on error. React 19 resets
+   * uncontrolled forms after an action, so forms use these as defaultValue to
+   * keep the user's input. Never include passwords.
+   */
+  values?: Record<string, string>;
 };
 
 export const idleState: ActionState = { status: "idle" };
 
-export function errorState(message: string, fieldErrors?: Record<string, string>): ActionState {
-  return { status: "error", message, fieldErrors };
+export function errorState(
+  message: string,
+  fieldErrors?: Record<string, string>,
+  values?: Record<string, string>,
+): ActionState {
+  return values ? { status: "error", message, fieldErrors, values } : { status: "error", message, fieldErrors };
+}
+
+/** Reads the given FormData keys as trimmed strings (for echoing back on error). */
+export function formValues(formData: FormData, keys: readonly string[]): Record<string, string> {
+  return Object.fromEntries(keys.map((k) => [k, formString(formData, k)]));
 }
 
 export function successState(message?: string): ActionState {

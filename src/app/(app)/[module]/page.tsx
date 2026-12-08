@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 
 import { EmptyState } from "@/components/data/empty-state";
 import { StatusBadge } from "@/components/data/status-badge";
+import { AccessDenied } from "@/components/layout/access-denied";
 import { PageHeader } from "@/components/layout/page-header";
-import { ALL_MODULES, getModuleBySlug } from "@/config/navigation";
+import { ALL_MODULES, canAccessModule, getModuleBySlug } from "@/config/navigation";
+import { requireStaff } from "@/lib/auth/guards";
 
 /**
  * Temporary route for modules that are not implemented yet. Each module gets
@@ -13,8 +15,11 @@ import { ALL_MODULES, getModuleBySlug } from "@/config/navigation";
  */
 export const dynamicParams = false;
 
+/** Modules that already have their own route. */
+const BUILT_MODULES = new Set(["dashboard", "clients", "admin", "audit"]);
+
 export function generateStaticParams() {
-  return ALL_MODULES.filter((m) => m.slug !== "dashboard").map((m) => ({ module: m.slug }));
+  return ALL_MODULES.filter((m) => !BUILT_MODULES.has(m.slug)).map((m) => ({ module: m.slug }));
 }
 
 type Props = { params: Promise<{ module: string }> };
@@ -29,6 +34,10 @@ export default async function ModulePlaceholderPage({ params }: Props) {
   const { module: slug } = await params;
   const mod = getModuleBySlug(slug);
   if (!mod) notFound();
+
+  // Page-level guard (layouts do not protect pages on their own).
+  const ctx = await requireStaff();
+  if (!canAccessModule(mod.slug, ctx.permissions)) return <AccessDenied />;
 
   return (
     <div className="space-y-6">

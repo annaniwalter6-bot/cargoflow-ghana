@@ -5,7 +5,16 @@ import { redirect } from "next/navigation";
 import type { Permission } from "@/lib/auth/permissions";
 import { hasAnyPermission } from "@/lib/auth/permissions";
 
-import { getAuthContext, type StaffContext } from "./context";
+import { getAuthContext, type ClientContext, type StaffContext } from "./context";
+
+/** Requires a signed-in client portal user; staff are sent to the staff app. */
+export async function requireClient(): Promise<ClientContext> {
+  const ctx = await getAuthContext();
+  if (ctx.status === "anonymous") redirect("/login");
+  if (ctx.status === "staff") redirect("/dashboard");
+  if (ctx.status === "no_access") redirect("/no-access");
+  return ctx;
+}
 
 /** Requires a signed-in staff member; redirects everyone else appropriately. */
 export async function requireStaff(): Promise<StaffContext> {

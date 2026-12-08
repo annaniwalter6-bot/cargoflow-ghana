@@ -18,15 +18,26 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { NAV_GROUPS } from "@/config/navigation";
+import { getVisibleGroups } from "@/config/navigation";
 
 function isActivePath(pathname: string, slug: string) {
   return pathname === `/${slug}` || pathname.startsWith(`/${slug}/`);
 }
 
-export function AppSidebar() {
+interface AppSidebarProps {
+  /**
+   * Permission keys granted to the signed-in member. Only used to hide links the
+   * user cannot open; every page re-checks on the server and RLS is the authority.
+   * (Plain strings, because icon components cannot cross the server/client boundary.)
+   */
+  permissions: readonly string[];
+  companyName: string;
+}
+
+export function AppSidebar({ permissions, companyName }: AppSidebarProps) {
   const pathname = usePathname();
   const { isMobile, setOpenMobile } = useSidebar();
+  const groups = getVisibleGroups(permissions);
 
   return (
     <Sidebar collapsible="icon" aria-label="Primary navigation">
@@ -42,7 +53,7 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent className="gap-0 py-2">
-        {NAV_GROUPS.map((group) => (
+        {groups.map((group) => (
           <SidebarGroup key={group.label} className="py-1.5">
             <SidebarGroupLabel className="text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-sidebar-foreground/50">
               {group.label}
@@ -80,6 +91,9 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="border-t border-sidebar-border px-3 py-3 group-data-[collapsible=icon]:hidden">
+        <p className="truncate text-[0.8125rem] font-medium text-sidebar-foreground" title={companyName}>
+          {companyName}
+        </p>
         <p className="text-[0.6875rem] leading-relaxed text-sidebar-foreground/55">
           Freight forwarding &amp; shipment management
         </p>

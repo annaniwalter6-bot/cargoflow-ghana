@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppTopbar } from "@/components/layout/app-topbar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { requireStaff } from "@/lib/auth/guards";
 
 function environmentLabel(): string | undefined {
   const vercelEnv = process.env.VERCEL_ENV;
@@ -12,7 +13,18 @@ function environmentLabel(): string | undefined {
   return undefined;
 }
 
+/**
+ * Staff application shell. `requireStaff()` redirects anonymous users to
+ * /login, client portal users to /portal and users without an active
+ * membership to /no-access.
+ *
+ * NOTE: layouts and pages render independently in the App Router, so every
+ * page under this layout ALSO calls `requireStaff()` / `checkPermission()`
+ * itself (cached per request). RLS remains the final authority on data.
+ */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const ctx = await requireStaff();
+
   // Persist the collapsed/expanded state across reloads (cookie set by SidebarProvider).
   const cookieStore = await cookies();
   const sidebarCookie = cookieStore.get("sidebar_state")?.value;
@@ -20,12 +32,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
-      <AppSidebar />
+      <AppSidebar permissions={ctx.permissions} companyName={ctx.company.name} />
       <SidebarInset className="min-w-0 bg-background">
-        <AppTopbar environmentLabel={environmentLabel()} />
-        <div className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          {children}
-        </div>
+        <AppTopbar
+          environmentLabel={environmentLabel()}
+          user={{ fullName: ctx.profile.fullName, email: ctx.profile.email, roleName: ctx.role.name }}
+        />
+        <div className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   );
