@@ -1,0 +1,132 @@
+"use client";
+
+import { useFormStatus } from "react-dom";
+import { Loader2 } from "lucide-react";
+import type { ComponentProps, ReactNode } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import type { ActionState } from "@/lib/forms";
+import { cn } from "@/lib/utils";
+
+interface FieldShellProps {
+  id: string;
+  label: string;
+  error?: string;
+  hint?: ReactNode;
+  required?: boolean;
+  className?: string;
+  children: ReactNode;
+}
+
+/** Label + control + hint + inline error, wired for accessibility. */
+export function FieldShell({ id, label, error, hint, required, className, children }: FieldShellProps) {
+  return (
+    <div className={cn("space-y-1.5", className)}>
+      <Label htmlFor={id} className="text-[0.8125rem] font-medium">
+        {label}
+        {required && <span className="ml-0.5 text-danger" aria-hidden="true">*</span>}
+      </Label>
+      {children}
+      {hint && !error && (
+        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={`${id}-error`} role="alert" className="text-xs font-medium text-danger">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+interface TextFieldProps extends Omit<ComponentProps<typeof Input>, "id" | "name"> {
+  name: string;
+  label: string;
+  error?: string;
+  hint?: ReactNode;
+  wrapperClassName?: string;
+}
+
+export function TextField({ name, label, error, hint, required, wrapperClassName, className, ...props }: TextFieldProps) {
+  return (
+    <FieldShell id={name} label={label} error={error} hint={hint} required={required} className={wrapperClassName}>
+      <Input
+        id={name}
+        name={name}
+        required={required}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${name}-error` : hint ? `${name}-hint` : undefined}
+        className={cn("h-9", className)}
+        {...props}
+      />
+    </FieldShell>
+  );
+}
+
+interface NativeSelectProps extends Omit<ComponentProps<"select">, "id" | "name"> {
+  name: string;
+  label: string;
+  options: { value: string; label: string }[];
+  error?: string;
+  wrapperClassName?: string;
+}
+
+/** Native <select>: robust with server actions, keyboard and mobile friendly. */
+export function SelectField({ name, label, options, error, required, wrapperClassName, className, ...props }: NativeSelectProps) {
+  return (
+    <FieldShell id={name} label={label} error={error} required={required} className={wrapperClassName}>
+      <select
+        id={name}
+        name={name}
+        required={required}
+        aria-invalid={error ? true : undefined}
+        className={cn(
+          "h-9 w-full rounded-md border border-input bg-card px-2.5 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30 aria-invalid:border-danger",
+          className,
+        )}
+        {...props}
+      >
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </FieldShell>
+  );
+}
+
+interface SubmitButtonProps extends Omit<ComponentProps<typeof Button>, "type"> {
+  pendingLabel?: string;
+}
+
+export function SubmitButton({ children, pendingLabel, className, ...props }: SubmitButtonProps) {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" disabled={pending} aria-disabled={pending} className={cn("h-9", className)} {...props}>
+      {pending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
+      {pending ? (pendingLabel ?? children) : children}
+    </Button>
+  );
+}
+
+/** Form-level feedback (success / error), announced to assistive tech. */
+export function FormMessage({ state }: { state: ActionState }) {
+  if (state.status === "idle" || !state.message) return null;
+  const isError = state.status === "error";
+  return (
+    <div
+      role={isError ? "alert" : "status"}
+      className={cn(
+        "rounded-md border px-3 py-2 text-sm",
+        isError ? "border-danger/20 bg-danger-soft text-danger" : "border-success/20 bg-success-soft text-success",
+      )}
+    >
+      {state.message}
+    </div>
+  );
+}

@@ -1,4 +1,6 @@
 import type { LucideIcon } from "lucide-react";
+
+import { hasAnyPermission, type Permission } from "@/lib/auth/permissions";
 import {
   CalendarClock,
   ChartColumn,
@@ -175,4 +177,36 @@ export function getModuleBySlug(slug: string): AppModule | undefined {
 export function getModuleForPath(pathname: string): AppModule | undefined {
   const [first] = pathname.split("/").filter(Boolean);
   return first ? getModuleBySlug(first) : undefined;
+}
+
+/**
+ * Permissions that unlock each module in the UI (any-of). Modules without an
+ * entry are visible to every staff member. This only drives navigation and
+ * page-level messaging — the database enforces the real access rules.
+ */
+export const MODULE_PERMISSIONS: Record<string, Permission[]> = {
+  shipments: ["shipments.view"],
+  clients: ["clients.view"],
+  containers: ["shipments.view"],
+  vessels: ["shipments.view"],
+  documents: ["documents.view"],
+  tasks: ["tasks.view"],
+  compliance: ["shipments.view"],
+  finance: ["finance.view"],
+  invoices: ["invoices.view"],
+  reports: ["reports.operational.view", "reports.financial.view"],
+  admin: ["members.view", "settings.view", "company.view"],
+  audit: ["audit.view"],
+};
+
+export function canAccessModule(slug: string, granted: readonly string[]): boolean {
+  return hasAnyPermission(granted, MODULE_PERMISSIONS[slug]);
+}
+
+/** Navigation groups containing only the modules the user may open. */
+export function getVisibleGroups(granted: readonly string[]): NavGroup[] {
+  return NAV_GROUPS.map((g) => ({
+    ...g,
+    modules: g.modules.filter((m) => canAccessModule(m.slug, granted)),
+  })).filter((g) => g.modules.length > 0);
 }

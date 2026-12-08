@@ -1,0 +1,135 @@
+import "server-only";
+
+import { cache } from "react";
+
+import type { RoleKey } from "@/lib/auth/permissions";
+import { createClient } from "@/lib/supabase/server";
+
+export type AuthProfile = {
+  id: string;
+  email: string;
+  fullName: string;
+  phone: string | null;
+  isActive: boolean;
+};
+
+export type StaffContext = {
+  status: "staff";
+  userId: string;
+  profile: AuthProfile;
+  company: { id: string; name: string };
+  role: { key: RoleKey; name: string };
+  permissions: string[];
+};
+
+export type ClientContext = {
+  status: "client";
+  userId: string;
+  profile: AuthProfile;
+  company: { id: string; name: string };
+  clientIds: string[];
+};
+
+export type AuthContext =
+  | { status: "anonymous" }
+  /** Signed in but has no active staff membership or portal link (or is deactivated). */
+  | { status: "no_access"; userId: string; profile: AuthProfile | null }
+  | StaffContext
+  | ClientContext;
+
+/**
+ * Resolves who the caller is and what they may do. Runs once per request.
+ *
+ * Identity comes from `auth.getUser()` (validated by the Auth server — not the
+ * unverified cookie). All lookups run with the user's own JWT, so they are
+ * themselves subject to RLS.
+ */
+export const getAuthContext = cache(async (): Promise<AuthContext> => {
+  const supabase = await createClient();
+  const { data: userData, error } = await supabase.auth.getUser();
+  if (error || !userData.user) return { status: "anonymous" };
+  const userId = userData.user.id;
+
+  const { data: profileRow } = await supabase
+    .from("profiles")
+    .select("id, email, full_name, phone, is_active")
+    .eq("id", userId)
+    .maybeSingle();
+
+  const profile: AuthProfile | null = profileRow
+    ? {
+        id: profileRow.id,
+        email: profileRow.email,
+        fullName: profileRow.full_name,
+        phone: profileRow.phone,
+        isActive: profileRow.is_active,
+      }
+    : null;
+
+  if (!profile || !profile.isActive) return { status: "no_access", userId, profile };
+
+  // Staff membership (first active one; multi-company switching comes later).
+  const { data: membership } = await supabase
+    .from("company_members")
+    .select("company_id, role_id, companies(id, name), roles(key, name)")
+    .eq("user_id", userId)
+    .eq("status", "active")
+    .order("created_at", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+
+  if (membership?.companies && membership.roles) {
+    const { data: perms } = await supabase
+      .from("role_permissions")
+      .select("permission_key")
+      .eq("role_id", membership.role_id);
+
+    return {
+      status: "staff",
+      userId,
+      profile,
+      company: { id: membership.companies.id, name: membership.companies.name },
+      role: { key: membership.roles.key as RoleKey, name: membership.roles.name },
+      permissions: (perms ?? []).map((p) => p.permission_key),
+    };
+  }
+
+  // Client portal link.
+  const { data: portal } = await supabase
+    .from("client_portal_users")
+    .select("company_id, client_id, companies(id, name)")
+    .eq("user_id", userId)
+    .eq("status", "active");
+
+  const first = portal?.[0];
+  if (first?.companies) {
+    return {
+      status: "client",
+      userId,
+      profile,
+      company: { id: first.companies.id, name: first.companies.name },
+      clientIds: (portal ?? []).map((p) => p.client_id),
+    };
+  }
+
+  return { status: "no_access", userId, profile };
+});
+
+/** Fire-and-forget audit event for the current user's company (never throws). */
+export async function logAuditEvent(
+  companyId: string,
+  action: string,
+  metadata: Record<string, string | number | boolean | null> = {},
+): Promise<void> {
+  try {
+    const supabase = await createClient();
+    await supabase.rpc("log_audit_event", {
+      p_company_id: companyId,
+      p_action: action,
+      p_metadata: metadata,
+    });
+  } catch {
+    // Auditing must never break the user flow; failures surface in server logs.
+    console.error("audit event failed", action);
+  }
+}
