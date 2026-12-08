@@ -44,8 +44,14 @@ test("sidebar opens as a drawer on mobile", async ({ page, isMobile }) => {
   await expect(page.getByRole("link", { name: "Shipments" })).toBeVisible();
 });
 
-test("notifications show an honest empty state", async ({ page }) => {
+test("notifications show real alerts or an honest empty state", async ({ page }) => {
   await page.goto("/dashboard");
-  await page.getByRole("button", { name: "Notifications" }).click();
-  await expect(page.getByText("No notifications")).toBeVisible();
+  await page.getByRole("button", { name: /^Notifications/ }).click();
+  await expect(page.getByText("Alerts", { exact: true })).toBeVisible();
+  // Either the "nothing to report" state, or alert links into real records.
+  await expect(page.getByText("No notifications").or(page.getByRole("list", { name: "Alerts" }))).toBeVisible();
+  const items = page.getByRole("list", { name: "Alerts" }).getByRole("link");
+  for (const href of await items.evaluateAll((els) => els.map((e) => e.getAttribute("href")))) {
+    expect(href).toMatch(/^\/(tasks|containers|shipments)/);
+  }
 });
