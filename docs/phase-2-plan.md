@@ -1,58 +1,35 @@
-# Phase 2 — Clients & Shipments: plan
+# Phase 2 — Clients, Shipments & Logistics: plan
 
-**Status:** In progress on `phase-2-wip`. Owner decisions recorded 2026-12-08 (see "Decisions").
+**Source of truth:** the owner's prompt in `docs/phase-2-requirements.md`. This file records decisions and design.
+**Status:** In progress on `phase-2-wip` (draft PR #2 into `main`).
 
-## Decisions (owner-approved 2026-12-08)
+## Owner decisions (2026-12-08)
 
 | Topic | Decision |
 |---|---|
-| Transport modes | **Sea only**, load type **FCL** or **LCL**. Air/road can be added later as new `mode` values without breaking data. |
-| Bookings | A booking is a shipment in its first status, **Booked**. One record from booking to close. Clients cannot create bookings. |
-| References | Gap-free, per company, per direction, per year: **`IMP-2026-00001`**, **`EXP-2026-00001`**. Allocated inside the insert transaction; never reused. |
-| Officer scope | **Enforced by direction in the database.** Import officers create/edit only imports, export officers only exports. Both can view all shipments. |
+| References | Gap-free per company / direction / year: **`CFG-IMP-2026-00001`**, **`CFG-EXP-2026-00001`** (prompt wins over the earlier `IMP-…` answer). |
+| Operational status | **Booked → In progress ⇄ On hold → Completed**, or **Cancelled**. Completed and Cancelled are final. A note is required for On hold and Cancelled. Milestones carry the detail. |
+| Bookings | A booking is a shipment in status Booked. The "booking reference" field is the shipping line's booking number. Clients cannot create bookings. |
+| Transport | Sea freight (FCL / LCL); `mode` is extensible. |
+| Officer scope | Import officers create/edit imports only; export officers exports only (database-enforced). Both view everything. |
+| Excel import | **CSV now.** Excel (.xlsx) is added in a later session where package installs are allowed. |
 
-## Scope
+## Interpretation choices
 
-1. **Clients:** detail page, edit, activate/deactivate, contacts (add/edit/remove, one primary).
-2. **Shipments:** list (search, direction, status, client filters), create (= booking), detail, edit.
-3. **Status timeline:** controlled transitions per direction, each change recorded in an append-only `shipment_status_events` table with actor, time and optional note.
-4. **Containers:** per shipment; ISO 6346 container numbers with check-digit validation (TS and DB); size/type, seal, free days, discharge / gate-out / empty-return dates (demurrage maths comes in Phase 6).
-5. **Client portal (read-only):** RLS lets portal users read their own shipments, containers and status history now; a simple read-only list appears in the portal. Full portal work stays in Phase 7.
-6. **Dashboard:** "Active shipments" and "Containers at port" become live counts (no fabricated figures).
+- **Credit terms are financial information.** They live in a separate `client_credit_terms` table readable only with `finance.view` and editable only with `finance.manage` (Super Administrator, Managing Director, Accountant). Operational staff never receive them.
+- **Client kind:** each client is a **company** or an **individual**; both can have contacts.
+- **Milestones:** per-company templates for imports and exports (seeded with sensible defaults), editable by holders of `workflows.manage` (Super Administrator, Managing Director, Operations Manager). Each template milestone is *required* or *optional*. New shipments copy the active templates; optional milestones can be marked *Not applicable*; required ones cannot. Ad-hoc milestones can be added to a shipment. Every milestone change is written to an append-only history.
+- **Supporting documents:** private Supabase Storage bucket, path `company/shipment/…`; metadata in `shipment_documents`, optionally linked to a milestone. Uploads go straight from the browser under Storage RLS; the server then registers the file.
+- **Containers:** a company-wide **container master** (unique number, ISO 6346 check digit, size/type, shipping line). Shipments link containers with seal number and free days. **Movements** (empty collected, stuffed, gate-in, loaded, discharged, gate-out, empty returned) are append-only events; a wrong entry is voided with a reason, never edited.
+- **Demurrage & detention** are tracked as **days and deadlines only** (no money — finance is excluded):
+  - Import: demurrage = discharge → gate-out; detention = gate-out → empty return.
+  - Export: detention = empty collected → gate-in; demurrage = gate-in → loaded.
+  - Free days per shipment-container. Alerts: *due soon* (≤ 3 days) and *overdue*.
+- **Vessel schedules:** manual entry and CSV import, with append-only change history. IMO numbers validated (check digit). Provider adapter interface with **Manual** and **CSV** providers working; **MPS Ghana** and **ICUMS** providers are declared but report "not configured" until authorised access exists — no scraping, no invented endpoints.
+- **Tasks:** created/assigned by `tasks.manage` holders; assignees can progress/complete their own tasks. Overdue = past due and not done.
+- **Activity history:** the shipment page merges status changes, milestone history, container movements, documents, tasks and audit entries into one timeline.
+- **Dashboard (real data):** active imports, active exports, completed (last 30 days), containers in transit (loaded, not yet discharged), upcoming vessel arrivals (next 7 days), delayed shipments (active, ETA passed, no actual arrival), overdue tasks.
 
-Out of scope: documents and vessel schedules (Phase 3), anything financial (Phases 4–5), customs/port compliance and demurrage (Phase 6).
+## New permissions
 
-## Status workflow (proposed — tell me if your team uses different milestones)
-
-| Import | Export |
-|---|---|
-| Booked → In transit → Arrived at port → Customs clearance → Released → Delivered → Closed | Booked → Cargo received → Customs clearance → Loaded on vessel → In transit → Arrived at destination → Closed |
-
-- **Cancelled** is allowed from any status before the cargo moves (Import: Booked; Export: Booked, Cargo received).
-- One step back is allowed (to correct a mistake), with a required note. Closed and Cancelled are final.
-- Transitions are enforced by a database trigger, not only the UI.
-
-## Permissions (RBAC catalogue change)
-
-Replace `shipments.create` / `shipments.update` with direction-scoped permissions:
-
-| Permission | super_admin | managing_director | operations_manager | import_officer | export_officer | documentation_officer | operations_staff | accountant |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| `shipments.view` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `shipments.manage_import` | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
-| `shipments.manage_export` | ✅ | ✅ | ✅ | — | ✅ | — | — | — |
-
-"Manage" covers create, edit, status changes and containers for that direction. Client records keep their existing `clients.*` permissions.
-
-## Database
-
-- `shipments` (`company_id`, composite FK to `clients`, `reference` unique per company, `direction`, `mode`, `load_type`, `status`, Incoterm, ports, vessel/voyage, B/L number, ETD/ETA/ATA, cargo description, weight kg, volume m³, packages, assigned staff member, notes).
-- `shipment_reference_counters` (row-locked counter per company/direction/year).
-- `shipment_status_events` (append-only).
-- `containers` (composite FK to `shipments`, unique container number per shipment).
-- RLS on all; audit triggers on all; `company_id` immutable; client portal read policies.
-- pgTAP: tenant isolation, direction enforcement, transitions, reference allocation, append-only history, portal isolation.
-
-## Verification before asking for approval
-
-typecheck, lint, Vitest, build, `db:reset` + pgTAP, Playwright E2E — all green in CI, then a Phase 2 verification report.
+`workflows.manage` (SA, MD, OM), `vessels.view` (all staff), `vessels.manage` (SA, MD, OM, import & export officers). Shipment, document and task permissions as before.
