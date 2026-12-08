@@ -20,6 +20,7 @@ CargoFlow Ghana is a multi-tenant freight forwarding, import/export shipment man
 - **No Fabricated Data:** Never substitute hardcoded mock figures for real operational data. Placeholder KPIs must be explicitly labelled as awaiting operational data.
 - **Security Rules:** Enforce authorization in backend + PostgreSQL RLS (never frontend-only). Never expose `SUPABASE_SECRET_KEY` or server env modules to client components (ESLint enforces this for `src/components/**`). Maintain an append-only audit trail for sensitive actions.
 - **Design Direction:** Dark navy primary chrome, clean white/light-grey surfaces, restrained blue accents, compact readable tables, collapsible responsive sidebar, serious enterprise logistics aesthetic.
+- **Phase 2 shipment decisions (owner, 2026-12-08):** sea freight only (FCL/LCL) for now; a booking is a shipment in its first status "Booked" (no separate booking record; clients cannot create bookings); references are gap-free per company/direction/year as `IMP-2026-00001` / `EXP-2026-00001`; import officers may create/edit only imports and export officers only exports, enforced in the database (both can view all). Plan: `docs/phase-2-plan.md`.
 - **Workflow Rule:** Work in phases. Each phase must pass all security, unit and E2E tests and be approved by the owner before it is merged to `main` and the next phase starts. Phase 1 was approved on 2026-12-08; Phase 2 is in progress.
 
 ---
