@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "audit_logs": {
                   Row: {
-                    "action": string,"actor_id": string | null,"company_id": string | null,"created_at": string,"entity_id": string | null,"entity_type": string | null,"id": number,"metadata": NonNullable<Json>,"new_data": Json | null,"old_data": Json | null
+                    "action": string,"actor_id": string | null,"company_id": string | null,"created_at": string,"entity_id": string | null,"entity_type": string | null,"id": number,"is_financial": boolean | null,"metadata": NonNullable<Json>,"new_data": Json | null,"old_data": Json | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "action": string,"actor_id"?: string | null,"company_id"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type"?: string | null,"id"?: never,"metadata"?: NonNullable<Json>,"new_data"?: Json | null,"old_data"?: Json | null
+                    "action": string,"actor_id"?: string | null,"company_id"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type"?: string | null,"id"?: never,"is_financial"?: never,"metadata"?: NonNullable<Json>,"new_data"?: Json | null,"old_data"?: Json | null
                   }
                   Update: {
-                    "action"?: string,"actor_id"?: string | null,"company_id"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type"?: string | null,"id"?: never,"metadata"?: NonNullable<Json>,"new_data"?: Json | null,"old_data"?: Json | null
+                    "action"?: string,"actor_id"?: string | null,"company_id"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type"?: string | null,"id"?: never,"is_financial"?: never,"metadata"?: NonNullable<Json>,"new_data"?: Json | null,"old_data"?: Json | null
                   }
                   Relationships: [
                     
@@ -78,6 +78,68 @@ isOneToOne: false
     },{
       foreignKeyName: "client_credit_terms_updated_by_fkey"
       columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"client_payments": {
+                  Row: {
+                    "amount": number,"client_id": string,"company_id": string,"created_at": string,"created_by": string | null,"currency": string,"deposit_account_id": string,"exchange_rate": number | null,"id": string,"journal_entry_id": string | null,"method": string,"notes": string | null,"receipt_number": string,"received_on": string,"reference": string | null,"reversal_entry_id": string | null,"reversal_reason": string | null,"reversed_at": string | null,"reversed_by": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"client_id": string,"company_id": string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"deposit_account_id": string,"exchange_rate"?: number | null,"id"?: string,"journal_entry_id"?: string | null,"method": string,"notes"?: string | null,"receipt_number"?: string,"received_on": string,"reference"?: string | null,"reversal_entry_id"?: string | null,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"client_id"?: string,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"deposit_account_id"?: string,"exchange_rate"?: number | null,"id"?: string,"journal_entry_id"?: string | null,"method"?: string,"notes"?: string | null,"receipt_number"?: string,"received_on"?: string,"reference"?: string | null,"reversal_entry_id"?: string | null,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "client_payments_client_id_company_id_fkey"
+      columns: ["client_id","company_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "client_payments_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "client_payments_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "client_payments_currency_fkey"
+      columns: ["currency"]
+isOneToOne: false
+      referencedRelation: "currencies"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "client_payments_deposit_account_id_company_id_fkey"
+      columns: ["deposit_account_id","company_id"]
+isOneToOne: false
+      referencedRelation: "ledger_accounts"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "client_payments_journal_entry_id_company_id_fkey"
+      columns: ["journal_entry_id","company_id"]
+isOneToOne: false
+      referencedRelation: "journal_entries"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "client_payments_reversal_entry_id_company_id_fkey"
+      columns: ["reversal_entry_id","company_id"]
+isOneToOne: false
+      referencedRelation: "journal_entries"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "client_payments_reversed_by_fkey"
+      columns: ["reversed_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -269,6 +331,410 @@ isOneToOne: false
       referencedColumns: ["id","company_id"]
     }
                   ]
+                },"currencies": {
+                  Row: {
+                    "code": string,"is_active": boolean,"minor_units": number,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"is_active"?: boolean,"minor_units"?: number,"name": string
+                  }
+                  Update: {
+                    "code"?: string,"is_active"?: boolean,"minor_units"?: number,"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"document_sequences": {
+                  Row: {
+                    "company_id": string,"doc_type": string,"last_value": number,"year": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"doc_type": string,"last_value"?: number,"year": number
+                  }
+                  Update: {
+                    "company_id"?: string,"doc_type"?: string,"last_value"?: number,"year"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "document_sequences_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"exchange_rates": {
+                  Row: {
+                    "company_id": string,"created_at": string,"created_by": string | null,"effective_on": string,"from_currency": string,"id": number,"notes": string | null,"rate": number,"source": string,"to_currency": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"created_at"?: string,"created_by"?: string | null,"effective_on": string,"from_currency": string,"id"?: never,"notes"?: string | null,"rate": number,"source"?: string,"to_currency": string
+                  }
+                  Update: {
+                    "company_id"?: string,"created_at"?: string,"created_by"?: string | null,"effective_on"?: string,"from_currency"?: string,"id"?: never,"notes"?: string | null,"rate"?: number,"source"?: string,"to_currency"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "exchange_rates_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "exchange_rates_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "exchange_rates_from_currency_fkey"
+      columns: ["from_currency"]
+isOneToOne: false
+      referencedRelation: "currencies"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "exchange_rates_to_currency_fkey"
+      columns: ["to_currency"]
+isOneToOne: false
+      referencedRelation: "currencies"
+      referencedColumns: ["code"]
+    }
+                  ]
+                },"expense_categories": {
+                  Row: {
+                    "company_id": string,"created_at": string,"id": string,"is_active": boolean,"is_disbursement_default": boolean,"ledger_account_id": string,"name": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"is_disbursement_default"?: boolean,"ledger_account_id": string,"name": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "company_id"?: string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"is_disbursement_default"?: boolean,"ledger_account_id"?: string,"name"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "expense_categories_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expense_categories_ledger_account_id_company_id_fkey"
+      columns: ["ledger_account_id","company_id"]
+isOneToOne: false
+      referencedRelation: "ledger_accounts"
+      referencedColumns: ["id","company_id"]
+    }
+                  ]
+                },"expenses": {
+                  Row: {
+                    "amount": number,"category_id": string,"client_id": string | null,"company_id": string,"created_at": string,"created_by": string | null,"currency": string,"description": string,"exchange_rate": number | null,"expense_number": string,"id": string,"incurred_on": string,"is_disbursement": boolean,"journal_entry_id": string | null,"paid_from_account_id": string | null,"reference": string | null,"reversal_entry_id": string | null,"reversal_reason": string | null,"reversed_at": string | null,"reversed_by": string | null,"shipment_id": string | null,"status": string,"supplier_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"category_id": string,"client_id"?: string | null,"company_id": string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"description": string,"exchange_rate"?: number | null,"expense_number"?: string,"id"?: string,"incurred_on": string,"is_disbursement"?: boolean,"journal_entry_id"?: string | null,"paid_from_account_id"?: string | null,"reference"?: string | null,"reversal_entry_id"?: string | null,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"shipment_id"?: string | null,"status"?: string,"supplier_id"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number,"category_id"?: string,"client_id"?: string | null,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"description"?: string,"exchange_rate"?: number | null,"expense_number"?: string,"id"?: string,"incurred_on"?: string,"is_disbursement"?: boolean,"journal_entry_id"?: string | null,"paid_from_account_id"?: string | null,"reference"?: string | null,"reversal_entry_id"?: string | null,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"shipment_id"?: string | null,"status"?: string,"supplier_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "expenses_category_id_company_id_fkey"
+      columns: ["category_id","company_id"]
+isOneToOne: false
+      referencedRelation: "expense_categories"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "expenses_client_id_company_id_fkey"
+      columns: ["client_id","company_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "expenses_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expenses_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expenses_currency_fkey"
+      columns: ["currency"]
+isOneToOne: false
+      referencedRelation: "currencies"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "expenses_journal_entry_id_company_id_fkey"
+      columns: ["journal_entry_id","company_id"]
+isOneToOne: false
+      referencedRelation: "journal_entries"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "expenses_paid_from_account_id_company_id_fkey"
+      columns: ["paid_from_account_id","company_id"]
+isOneToOne: false
+      referencedRelation: "ledger_accounts"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "expenses_reversal_entry_id_company_id_fkey"
+      columns: ["reversal_entry_id","company_id"]
+isOneToOne: false
+      referencedRelation: "journal_entries"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "expenses_reversed_by_fkey"
+      columns: ["reversed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expenses_shipment_id_company_id_fkey"
+      columns: ["shipment_id","company_id"]
+isOneToOne: false
+      referencedRelation: "shipments"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "expenses_supplier_id_company_id_fkey"
+      columns: ["supplier_id","company_id"]
+isOneToOne: false
+      referencedRelation: "suppliers"
+      referencedColumns: ["id","company_id"]
+    }
+                  ]
+                },"invoice_items": {
+                  Row: {
+                    "account_id": string,"amount": number | null,"company_id": string,"created_at": string,"description": string,"id": string,"invoice_id": string,"item_type": string,"quantity": number,"sort_order": number,"tax_amount": number | null,"tax_rate": number,"unit_price": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"amount"?: never,"company_id": string,"created_at"?: string,"description": string,"id"?: string,"invoice_id": string,"item_type": string,"quantity"?: number,"sort_order"?: number,"tax_amount"?: never,"tax_rate"?: number,"unit_price": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "account_id"?: string,"amount"?: never,"company_id"?: string,"created_at"?: string,"description"?: string,"id"?: string,"invoice_id"?: string,"item_type"?: string,"quantity"?: number,"sort_order"?: number,"tax_amount"?: never,"tax_rate"?: number,"unit_price"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invoice_items_account_id_company_id_fkey"
+      columns: ["account_id","company_id"]
+isOneToOne: false
+      referencedRelation: "ledger_accounts"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "invoice_items_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invoice_items_invoice_id_company_id_fkey"
+      columns: ["invoice_id","company_id"]
+isOneToOne: false
+      referencedRelation: "invoices"
+      referencedColumns: ["id","company_id"]
+    }
+                  ]
+                },"invoices": {
+                  Row: {
+                    "amount_paid": number,"approved_at": string | null,"approved_by": string | null,"balance_due": number | null,"client_id": string,"company_id": string,"created_at": string,"currency": string,"drafted_by": string | null,"due_date": string | null,"exchange_rate": number | null,"id": string,"invoice_number": string | null,"issue_date": string | null,"issued_at": string | null,"issued_by": string | null,"journal_entry_id": string | null,"notes": string | null,"rejection_reason": string | null,"shipment_id": string | null,"status": string,"submitted_at": string | null,"subtotal_disbursements": number,"subtotal_services": number,"tax_total": number,"total": number,"updated_at": string,"void_journal_entry_id": string | null,"void_reason": string | null,"voided_at": string | null,"voided_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paid"?: number,"approved_at"?: string | null,"approved_by"?: string | null,"balance_due"?: never,"client_id": string,"company_id": string,"created_at"?: string,"currency"?: string,"drafted_by"?: string | null,"due_date"?: string | null,"exchange_rate"?: number | null,"id"?: string,"invoice_number"?: string | null,"issue_date"?: string | null,"issued_at"?: string | null,"issued_by"?: string | null,"journal_entry_id"?: string | null,"notes"?: string | null,"rejection_reason"?: string | null,"shipment_id"?: string | null,"status"?: string,"submitted_at"?: string | null,"subtotal_disbursements"?: number,"subtotal_services"?: number,"tax_total"?: number,"total"?: number,"updated_at"?: string,"void_journal_entry_id"?: string | null,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
+                  }
+                  Update: {
+                    "amount_paid"?: number,"approved_at"?: string | null,"approved_by"?: string | null,"balance_due"?: never,"client_id"?: string,"company_id"?: string,"created_at"?: string,"currency"?: string,"drafted_by"?: string | null,"due_date"?: string | null,"exchange_rate"?: number | null,"id"?: string,"invoice_number"?: string | null,"issue_date"?: string | null,"issued_at"?: string | null,"issued_by"?: string | null,"journal_entry_id"?: string | null,"notes"?: string | null,"rejection_reason"?: string | null,"shipment_id"?: string | null,"status"?: string,"submitted_at"?: string | null,"subtotal_disbursements"?: number,"subtotal_services"?: number,"tax_total"?: number,"total"?: number,"updated_at"?: string,"void_journal_entry_id"?: string | null,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invoices_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invoices_client_id_company_id_fkey"
+      columns: ["client_id","company_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "invoices_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invoices_currency_fkey"
+      columns: ["currency"]
+isOneToOne: false
+      referencedRelation: "currencies"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "invoices_drafted_by_fkey"
+      columns: ["drafted_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invoices_issued_by_fkey"
+      columns: ["issued_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invoices_journal_entry_id_company_id_fkey"
+      columns: ["journal_entry_id","company_id"]
+isOneToOne: false
+      referencedRelation: "journal_entries"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "invoices_shipment_id_company_id_fkey"
+      columns: ["shipment_id","company_id"]
+isOneToOne: false
+      referencedRelation: "shipments"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "invoices_void_journal_entry_id_company_id_fkey"
+      columns: ["void_journal_entry_id","company_id"]
+isOneToOne: false
+      referencedRelation: "journal_entries"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "invoices_voided_by_fkey"
+      columns: ["voided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"journal_entries": {
+                  Row: {
+                    "company_id": string,"created_at": string,"created_by": string | null,"currency": string,"description": string,"entry_date": string,"entry_number": string | null,"exchange_rate": number,"id": string,"posted_at": string | null,"posted_by": string | null,"reversal_of_id": string | null,"reversed_by_entry_id": string | null,"source_id": string | null,"source_type": string,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"created_at"?: string,"created_by"?: string | null,"currency": string,"description": string,"entry_date": string,"entry_number"?: string | null,"exchange_rate"?: number,"id"?: string,"posted_at"?: string | null,"posted_by"?: string | null,"reversal_of_id"?: string | null,"reversed_by_entry_id"?: string | null,"source_id"?: string | null,"source_type"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "company_id"?: string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"description"?: string,"entry_date"?: string,"entry_number"?: string | null,"exchange_rate"?: number,"id"?: string,"posted_at"?: string | null,"posted_by"?: string | null,"reversal_of_id"?: string | null,"reversed_by_entry_id"?: string | null,"source_id"?: string | null,"source_type"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "journal_entries_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "journal_entries_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "journal_entries_currency_fkey"
+      columns: ["currency"]
+isOneToOne: false
+      referencedRelation: "currencies"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "journal_entries_posted_by_fkey"
+      columns: ["posted_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "journal_entries_reversal_of_id_company_id_fkey"
+      columns: ["reversal_of_id","company_id"]
+isOneToOne: false
+      referencedRelation: "journal_entries"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "journal_entries_reversed_by_entry_id_company_id_fkey"
+      columns: ["reversed_by_entry_id","company_id"]
+isOneToOne: false
+      referencedRelation: "journal_entries"
+      referencedColumns: ["id","company_id"]
+    }
+                  ]
+                },"journal_lines": {
+                  Row: {
+                    "account_id": string,"client_id": string | null,"company_id": string,"credit": number,"debit": number,"description": string | null,"entry_id": string,"id": number,"shipment_id": string | null,"supplier_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"client_id"?: string | null,"company_id": string,"credit"?: number,"debit"?: number,"description"?: string | null,"entry_id": string,"id"?: never,"shipment_id"?: string | null,"supplier_id"?: string | null
+                  }
+                  Update: {
+                    "account_id"?: string,"client_id"?: string | null,"company_id"?: string,"credit"?: number,"debit"?: number,"description"?: string | null,"entry_id"?: string,"id"?: never,"shipment_id"?: string | null,"supplier_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "journal_lines_account_id_company_id_fkey"
+      columns: ["account_id","company_id"]
+isOneToOne: false
+      referencedRelation: "ledger_accounts"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "journal_lines_client_id_company_id_fkey"
+      columns: ["client_id","company_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "journal_lines_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "journal_lines_entry_id_company_id_fkey"
+      columns: ["entry_id","company_id"]
+isOneToOne: false
+      referencedRelation: "journal_entries"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "journal_lines_shipment_id_company_id_fkey"
+      columns: ["shipment_id","company_id"]
+isOneToOne: false
+      referencedRelation: "shipments"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "journal_lines_supplier_id_company_id_fkey"
+      columns: ["supplier_id","company_id"]
+isOneToOne: false
+      referencedRelation: "suppliers"
+      referencedColumns: ["id","company_id"]
+    }
+                  ]
+                },"ledger_accounts": {
+                  Row: {
+                    "account_type": string,"code": string,"company_id": string,"created_at": string,"description": string | null,"id": string,"is_active": boolean,"name": string,"system_key": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_type": string,"code": string,"company_id": string,"created_at"?: string,"description"?: string | null,"id"?: string,"is_active"?: boolean,"name": string,"system_key"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "account_type"?: string,"code"?: string,"company_id"?: string,"created_at"?: string,"description"?: string | null,"id"?: string,"is_active"?: boolean,"name"?: string,"system_key"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ledger_accounts_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"milestone_templates": {
                   Row: {
                     "company_id": string,"created_at": string,"description": string | null,"direction": string,"id": string,"is_active": boolean,"is_required": boolean,"name": string,"sort_order": number,"updated_at": string
@@ -287,6 +753,50 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"payment_allocations": {
+                  Row: {
+                    "amount": number,"company_id": string,"created_at": string,"created_by": string | null,"fx_journal_entry_id": string | null,"id": string,"invoice_id": string,"payment_id": string,"reversed_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"company_id": string,"created_at"?: string,"created_by"?: string | null,"fx_journal_entry_id"?: string | null,"id"?: string,"invoice_id": string,"payment_id": string,"reversed_at"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"fx_journal_entry_id"?: string | null,"id"?: string,"invoice_id"?: string,"payment_id"?: string,"reversed_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payment_allocations_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payment_allocations_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payment_allocations_fx_journal_entry_id_company_id_fkey"
+      columns: ["fx_journal_entry_id","company_id"]
+isOneToOne: false
+      referencedRelation: "journal_entries"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "payment_allocations_invoice_id_company_id_fkey"
+      columns: ["invoice_id","company_id"]
+isOneToOne: false
+      referencedRelation: "invoices"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "payment_allocations_payment_id_company_id_fkey"
+      columns: ["payment_id","company_id"]
+isOneToOne: false
+      referencedRelation: "client_payments"
+      referencedColumns: ["id","company_id"]
     }
                   ]
                 },"permissions": {
@@ -601,6 +1111,100 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"supplier_payments": {
+                  Row: {
+                    "amount": number,"company_id": string,"created_at": string,"created_by": string | null,"currency": string,"exchange_rate": number | null,"id": string,"journal_entry_id": string | null,"method": string,"notes": string | null,"paid_from_account_id": string,"paid_on": string,"payment_number": string,"reference": string | null,"reversal_entry_id": string | null,"reversal_reason": string | null,"reversed_at": string | null,"reversed_by": string | null,"status": string,"supplier_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"company_id": string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"exchange_rate"?: number | null,"id"?: string,"journal_entry_id"?: string | null,"method": string,"notes"?: string | null,"paid_from_account_id": string,"paid_on": string,"payment_number"?: string,"reference"?: string | null,"reversal_entry_id"?: string | null,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"status"?: string,"supplier_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"exchange_rate"?: number | null,"id"?: string,"journal_entry_id"?: string | null,"method"?: string,"notes"?: string | null,"paid_from_account_id"?: string,"paid_on"?: string,"payment_number"?: string,"reference"?: string | null,"reversal_entry_id"?: string | null,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"status"?: string,"supplier_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "supplier_payments_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "supplier_payments_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "supplier_payments_currency_fkey"
+      columns: ["currency"]
+isOneToOne: false
+      referencedRelation: "currencies"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "supplier_payments_journal_entry_id_company_id_fkey"
+      columns: ["journal_entry_id","company_id"]
+isOneToOne: false
+      referencedRelation: "journal_entries"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "supplier_payments_paid_from_account_id_company_id_fkey"
+      columns: ["paid_from_account_id","company_id"]
+isOneToOne: false
+      referencedRelation: "ledger_accounts"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "supplier_payments_reversal_entry_id_company_id_fkey"
+      columns: ["reversal_entry_id","company_id"]
+isOneToOne: false
+      referencedRelation: "journal_entries"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "supplier_payments_reversed_by_fkey"
+      columns: ["reversed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "supplier_payments_supplier_id_company_id_fkey"
+      columns: ["supplier_id","company_id"]
+isOneToOne: false
+      referencedRelation: "suppliers"
+      referencedColumns: ["id","company_id"]
+    }
+                  ]
+                },"suppliers": {
+                  Row: {
+                    "address": string | null,"company_id": string,"created_at": string,"created_by": string | null,"email": string | null,"id": string,"is_active": boolean,"name": string,"notes": string | null,"payment_terms_days": number | null,"phone": string | null,"shipping_line_id": string | null,"supplier_type": string,"tin": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"company_id": string,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"is_active"?: boolean,"name": string,"notes"?: string | null,"payment_terms_days"?: number | null,"phone"?: string | null,"shipping_line_id"?: string | null,"supplier_type"?: string,"tin"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "address"?: string | null,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"is_active"?: boolean,"name"?: string,"notes"?: string | null,"payment_terms_days"?: number | null,"phone"?: string | null,"shipping_line_id"?: string | null,"supplier_type"?: string,"tin"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "suppliers_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "suppliers_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "suppliers_shipping_line_id_company_id_fkey"
+      columns: ["shipping_line_id","company_id"]
+isOneToOne: false
+      referencedRelation: "shipping_lines"
+      referencedColumns: ["id","company_id"]
+    }
+                  ]
                 },"system_settings": {
                   Row: {
                     "company_id": string,"created_at": string,"id": string,"key": string,"updated_at": string,"updated_by": string | null,"value": NonNullable<Json>
@@ -755,13 +1359,19 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "change_shipment_status":
+            "approve_invoice":
+{ Args: { "p_invoice_id": string }; Returns: undefined
+                           },
+"change_shipment_status":
 { Args: { "p_note"?: string,"p_shipment_id": string,"p_to_status": string }; Returns: undefined
                            },
 "import_vessel_schedules":
 { Args: { "p_company_id": string,"p_rows": Json }; Returns: {
               "inserted": number,"updated": number
             }[]
+                           },
+"issue_invoice":
+{ Args: { "p_exchange_rate"?: number,"p_invoice_id": string,"p_issue_date"?: string }; Returns: string
                            },
 "log_audit_event":
 { Args: { "p_action": string,"p_company_id": string,"p_entity_id"?: string,"p_entity_type"?: string,"p_metadata"?: Json }; Returns: undefined
@@ -770,6 +1380,30 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "ata": string,"booking_reference": string,"client_id": string,"commodity": string,"container_count": number,"direction": string,"eta": string,"etd": string,"final_destination": string,"id": string,"load_type": string,"milestones_completed": number,"milestones_total": number,"port_of_discharge": string,"port_of_loading": string,"quantity": number,"quantity_unit": string,"reference": string,"shipment_date": string,"status": string,"updated_at": string,"vessel_name": string,"voyage_number": string
             }[]
+                           },
+"post_journal_entry":
+{ Args: { "p_entry_id": string }; Returns: string
+                           },
+"reject_invoice":
+{ Args: { "p_invoice_id": string,"p_reason": string }; Returns: undefined
+                           },
+"reverse_client_payment":
+{ Args: { "p_payment_id": string,"p_reason": string }; Returns: undefined
+                           },
+"reverse_expense":
+{ Args: { "p_expense_id": string,"p_reason": string }; Returns: undefined
+                           },
+"reverse_journal_entry":
+{ Args: { "p_entry_id": string,"p_reason": string }; Returns: string
+                           },
+"reverse_supplier_payment":
+{ Args: { "p_payment_id": string,"p_reason": string }; Returns: undefined
+                           },
+"submit_invoice":
+{ Args: { "p_invoice_id": string }; Returns: undefined
+                           },
+"void_invoice":
+{ Args: { "p_invoice_id": string,"p_reason": string }; Returns: undefined
                            }
           }
           Enums: {
