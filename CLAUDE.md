@@ -27,7 +27,7 @@ CargoFlow Ghana is a multi-tenant freight forwarding, import/export shipment man
 
 ## 2. Current Git State
 
-- **`main`:** Phases 0–4 and Phase 5 steps 1–3 approved (Phase 4 merged via PRs #5–#9, Phase 5 steps 1–3 via PR #10 on 2026-12-09). CI: typecheck, lint, 230 Vitest, build, 663 pgTAP, Playwright E2E (133 passed). Staging DB has all migrations through `20261210110000` (schema fingerprint matches a local build).
+- **`main`:** Phases 0–4 and Phase 5 steps 1–3 approved (Phase 4 merged via PRs #5–#9, Phase 5 steps 1–3 via PR #10 on 2026-12-09). CI: typecheck, lint, 230 Vitest, build, 663 pgTAP, Playwright E2E (133 passed). Staging DB has all migrations through `20261210120000` (schema fingerprint matches a local build).
 - **Staging:** Supabase `cargoflow-ghana-staging` (ref `ignkuyowcpdpazimsbvc`, London) + Vercel project `cargoflow-ghana` (team `mr-ami-groupe`, functions in `lhr1`). Migrations are applied with the Supabase connector and the migration history is kept aligned to repo versions. All Vercel environments currently point at the STAGING database; create a separate production project before real use. Details: project doc `staging-environment.md`.
 - CI runs on pushes to `main` and `phase-2-wip`, and on every pull request. Open a draft PR from the work branch into `main` to run CI (never merge it without approval).
 
@@ -161,7 +161,7 @@ Shared MPS schedule (ADR 0013, merged PR #14 and live on staging 2026-12-09): mi
 
 Documents register (ADR 0014, merged PR #15 and live on staging 2026-12-09, no migration): `/documents` (all company documents, search incl. shipment ref/booking/commodity/client, type / direction / period filters, upload to any open shipment via `QuickDocumentUpload` → existing `DocumentUploadForm`); `src/features/documents/`; E2E `tests/e2e/documents.spec.ts` (first browser upload/download test). The shell placeholder test now uses `/compliance`.
 
-Customs & Port (ADR 0015, branch `customs-port`, in review): RBAC sync `20261210115900_rbac_catalogue_sync_compliance.sql` (`compliance.view` all staff, `compliance.manage` documentation officer / MD / super admin — owner decision), migration `20261210120000_customs_port.sql` (`customs_declarations`, `shipment_permits`, `shipment_clearance`, function `shipment_compliance(company_id)`; no money columns); pgTAP `120_customs_port.test.sql` (44). `src/features/compliance/`, case file tab `?tab=customs`, `/compliance`. E2E `tests/e2e/customs.spec.ts`. Shell placeholder test now uses `/reports`.
+Customs & Port (ADR 0015, merged PR #16 and live on staging 2026-12-09): RBAC sync `20261210115900_rbac_catalogue_sync_compliance.sql` (`compliance.view` all staff, `compliance.manage` documentation officer / MD / super admin — owner decision), migration `20261210120000_customs_port.sql` (`customs_declarations`, `shipment_permits`, `shipment_clearance`, function `shipment_compliance(company_id)`; no money columns); pgTAP `120_customs_port.test.sql` (44). `src/features/compliance/`, case file tab `?tab=customs`, `/compliance`. E2E `tests/e2e/customs.spec.ts`. Shell placeholder test now uses `/reports`.
 
 ## 4k. Phase 6 — Self-service companies (approved; merged PR #13 and live on staging 2026-12-09)
 
