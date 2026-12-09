@@ -143,12 +143,16 @@ Design: `docs/adr/0007-phase-4-client-payments.md`. Migration `20261209110000_fi
 
 Design: `docs/adr/0008-phase-4-portal-invoices.md`. Migration `20261209120000_portal_invoices.sql` (client-safe SECURITY DEFINER `portal_*` functions; no RLS on finance tables for portal users); pgTAP `060_portal_invoices.test.sql`. `src/features/portal/`, `/portal/invoices` (+`[id]`), `/portal/payments`, `GET /api/portal/invoices/[id]/pdf`, portal tabs. E2E: `tests/e2e/portal-invoices.spec.ts` with fixtures in `tests/e2e/portal-fixtures.ts`.
 
+## 4h. Phase 4 Task 6 — Financial dashboard & validation (branch `phase-4-dashboard`, stacked on `phase-4-portal-invoices`; awaiting owner approval)
+
+Design: `docs/adr/0009-phase-4-financial-dashboard.md`. Migration `20261209130000_finance_dashboard.sql` (`finance_dashboard()` aggregate, finance.view only); pgTAP `070_finance_dashboard.test.sql`. `src/features/finance-dashboard/`, `/dashboard/finance`, live finance cards on `/dashboard`. E2E: `tests/e2e/finance-workflow.spec.ts` (full workflow + dashboard security). No expense UI yet (no Task 4 prompt).
+
 ## 5. Useful Commands
 
 ```bash
 npm run db:start        # Start local Supabase (API :54321, Mailpit :54324)
 npm run db:reset        # Reapply all migrations cleanly
-npm run db:test         # Run pgTAP security & schema tests (566 incl. finance, tax, payments and portal)
+npm run db:test         # Run pgTAP security & schema tests (589 incl. finance, tax, payments, portal and dashboard)
 npm run db:types        # Regenerate src/types/database.ts from local DB
 node scripts/gen-rbac-sql.mjs  # Sync RBAC SQL migration from src/lib/auth/rbac-catalogue.ts
 npm run typecheck       # tsc --noEmit

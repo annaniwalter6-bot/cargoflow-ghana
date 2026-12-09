@@ -10,6 +10,7 @@ import {
   Container,
   HandCoins,
   ListChecks,
+  Receipt,
   ReceiptText,
   Ship,
   TrendingUp,
@@ -20,7 +21,11 @@ import { KpiCard } from "@/components/data/kpi-card";
 import { StatusBadge } from "@/components/data/status-badge";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { getOperationalMetrics } from "@/features/dashboard/metrics";
+import { getOperationalMetrics, todayGh } from "@/features/dashboard/metrics";
+import { loadFinanceDashboard } from "@/features/finance-dashboard/data";
+import { presetRange } from "@/features/finance-dashboard/period";
+import { moneyString } from "@/features/invoices/constants";
+import { formatMoney } from "@/lib/money";
 import { requireStaff } from "@/lib/auth/guards";
 import { hasAnyPermission, hasPermission } from "@/lib/auth/permissions";
 import { checkSupabaseHealth, type SupabaseHealth } from "@/lib/supabase/health";
@@ -90,11 +95,16 @@ export default async function DashboardPage() {
   // Financial KPIs are only ever rendered for roles holding financial permissions.
   const canSeeFinance = hasAnyPermission(ctx.permissions, ["finance.view", "reports.financial.view"]);
 
-  const [health, activeClients, m] = await Promise.all([
+  // Finance figures need finance.view (the database function refuses everyone else).
+  const canSeeFinanceFigures = hasPermission(ctx.permissions, "finance.view");
+  const month = presetRange("this_month", todayGh());
+  const [health, activeClients, m, fin] = await Promise.all([
     checkSupabaseHealth(),
     canSeeClients ? countActiveClients(ctx.company.id) : Promise.resolve(undefined),
     getOperationalMetrics(ctx),
+    canSeeFinanceFigures ? createClient().then((db) => loadFinanceDashboard(db, ctx.company.id, month.from, month.to)) : Promise.resolve(null),
   ]);
+  const ghs = (v: number | undefined) => (v === undefined ? undefined : formatMoney(moneyString(v), "GHS"));
 
   return (
     <div className="space-y-6">
@@ -147,13 +157,49 @@ export default async function DashboardPage() {
 
       {canSeeFinance && (
         <section aria-labelledby="finance-kpis" className="space-y-3">
-          <h2 id="finance-kpis" className="text-sm font-semibold">
-            Finance
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            <KpiCard title="Forwarding revenue (month)" icon={TrendingUp} financial source="Delivered with the finance module (later phase)" />
-            <KpiCard title="Outstanding receivables" icon={ReceiptText} financial source="Delivered with invoicing (later phase)" />
-            <KpiCard title="Recoverable disbursements" icon={HandCoins} financial source="Delivered with the finance module (later phase)" />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="finance-kpis" className="text-sm font-semibold">
+              Finance <span className="font-normal text-muted-foreground">· this month, in GHS</span>
+            </h2>
+            {canSeeFinanceFigures && (
+              <Link href="/dashboard/finance" className="text-sm font-medium text-primary hover:underline">
+                Open financial dashboard
+              </Link>
+            )}
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <KpiCard
+              title="Forwarding revenue (month)"
+              icon={TrendingUp}
+              financial
+              value={ghs(fin?.invoiced.services_base)}
+              caption="Service lines of invoices issued this month"
+              source="Requires finance access"
+            />
+            <KpiCard
+              title="Payments received (month)"
+              icon={Receipt}
+              financial
+              value={ghs(fin?.received.total_base)}
+              caption={fin ? `${n(fin.received.count)} client payment(s) this month` : undefined}
+              source="Requires finance access"
+            />
+            <KpiCard
+              title="Outstanding receivables"
+              icon={ReceiptText}
+              financial
+              value={ghs(fin?.receivables.total_base)}
+              caption={fin ? `${n(fin.receivables.count)} open invoice(s), ${n(fin.overdue.count)} overdue` : undefined}
+              source="Requires finance access"
+            />
+            <KpiCard
+              title="Recoverable disbursements (month)"
+              icon={HandCoins}
+              financial
+              value={ghs(fin?.expenses.disbursement_base)}
+              caption="Paid on clients' behalf this month"
+              source="Requires finance access"
+            />
           </div>
         </section>
       )}
@@ -172,11 +218,11 @@ export default async function DashboardPage() {
         <Card className="shadow-surface lg:col-span-2">
           <CardHeader>
             <CardTitle className="text-sm">Delivery status</CardTitle>
-            <CardDescription>Phase 2 — clients, shipments and logistics</CardDescription>
+            <CardDescription>Phase 4 — finance screens (awaiting acceptance)</CardDescription>
           </CardHeader>
           <CardContent className="text-sm leading-relaxed text-muted-foreground">
-            Shipments, milestone workflows, containers, vessel schedules and tasks are live. Finance and
-            invoicing figures stay empty until those modules are delivered.
+            Shipments, milestone workflows, containers, vessel schedules and tasks are live. Invoicing,
+            approvals, client payments and the financial dashboard use the recorded finance data.
           </CardContent>
         </Card>
       </div>
