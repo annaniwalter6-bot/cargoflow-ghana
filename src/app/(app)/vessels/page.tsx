@@ -8,7 +8,18 @@ import { StatusBadge } from "@/components/data/status-badge";
 import { AccessDenied } from "@/components/layout/access-denied";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
-import { sanitizeSearch } from "@/features/shipments/schemas";
+import { shippingLineOptions } from "@/features/shipments/queries";
+import {
+  BERTHING_FILTERS,
+  VESSEL_VIEWS,
+  andOfOrs,
+  departedFilter,
+  notDepartedFilter,
+  parseVesselListParams,
+  searchGroup,
+  vesselListHref,
+  vesselWindow,
+} from "@/features/vessels/list-params";
 import { BERTHING_STATUS_LABELS, BERTHING_STATUS_TONES } from "@/features/vessels/mps-berthing";
 import { SOURCE_LABELS, type ScheduleSourceId } from "@/features/vessels/providers";
 import { checkPermission } from "@/lib/auth/guards";
@@ -17,10 +28,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Vessel Schedules" };
 
-type Props = { searchParams: Promise<{ q?: string; when?: string; port?: string }> };
-
-const WHEN = { upcoming: "Arriving next 14 days", in_port: "In port / arrived, not departed", past: "Departed", all: "All" } as const;
-type When = keyof typeof WHEN;
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 type Row = {
   id: string;
@@ -49,27 +57,45 @@ export default async function VesselsPage({ searchParams }: Props) {
   const guard = await checkPermission("vessels.view");
   if (!guard.allowed) return <AccessDenied title="Vessel Schedules" />;
   const { ctx } = guard;
-  const sp = await searchParams;
-  const q = sanitizeSearch(sp.q ?? "");
-  const port = sanitizeSearch(sp.port ?? "");
-  const when: When = sp.when && sp.when in WHEN ? (sp.when as When) : "upcoming";
+  const p = parseVesselListParams(await searchParams);
   const canManage = hasPermission(ctx.permissions, "vessels.manage");
+  const w = vesselWindow(new Date());
 
   const db = await createClient();
+  const lines = await shippingLineOptions(db, ctx.company.id);
+  // Typing a line's name ("Maersk", "Hapag") also finds every vessel that line operates.
+  const qLower = p.q.toLowerCase();
+  const matchingLineIds = p.q ? lines.filter((l) => l.label.toLowerCase().includes(qLower)).map((l) => l.value) : [];
+
   let query = db
     .from("vessel_schedules")
     .select(
       "id, vessel_name, voyage_number, voyage_out, port, terminal, eta, etd, ata, atd, source, last_verified_at, berth, berthing_status, booking_cutoff, gate_closes, shipping_lines(name)",
     )
     .eq("company_id", ctx.company.id);
-  const now = new Date();
-  if (when === "upcoming") query = query.is("ata", null).gte("eta", new Date(now.getTime() - 86_400_000).toISOString()).lte("eta", new Date(now.getTime() + 14 * 86_400_000).toISOString());
-  if (when === "in_port") query = query.not("ata", "is", null).is("atd", null);
-  if (when === "past") query = query.not("atd", "is", null);
-  if (q) query = query.or(`vessel_name.ilike.%${q}%,voyage_number.ilike.%${q}%,imo_number.ilike.%${q}%,manifest_reference.ilike.%${q}%`);
-  if (port) query = query.ilike("port", `%${port}%`);
+  const groups: string[] = [searchGroup(p.q, matchingLineIds)];
+  if (p.view === "current") {
+    query = query.is("atd", null);
+    groups.push(notDepartedFilter(w.departedBefore));
+  }
+  if (p.view === "upcoming") query = query.is("ata", null).gte("eta", w.upcomingFrom).lte("eta", w.upcomingTo);
+  if (p.view === "in_port") {
+    query = query.not("ata", "is", null).is("atd", null);
+    groups.push(notDepartedFilter(w.departedBefore));
+  }
+  if (p.view === "past") groups.push(departedFilter(w.departedBefore));
+  const or = andOfOrs(groups);
+  if (or) query = query.or(or);
+  if (p.port) query = query.ilike("port", `%${p.port}%`);
+  if (p.lineId) query = query.eq("shipping_line_id", p.lineId);
+  if (p.status) query = query.eq("berthing_status", p.status);
+  if (p.gateSoon) query = query.gte("gate_closes", w.now).lte("gate_closes", w.gateTo);
+  query = p.gateSoon
+    ? query.order("gate_closes", { ascending: true })
+    : query.order("eta", { ascending: p.view !== "past", nullsFirst: false });
+
   const [{ data }, { data: runs }] = await Promise.all([
-    query.order("eta", { ascending: when !== "past", nullsFirst: false }).limit(300),
+    query.limit(300),
     db
       .from("schedule_import_runs")
       .select("status, generated_at, email_received_at, message, created_at")
@@ -81,6 +107,7 @@ export default async function VesselsPage({ searchParams }: Props) {
   const rows = (data ?? []) as Row[];
   const lastImported = (runs ?? []).find((r) => r.status === "imported");
   const lastRun = runs?.[0];
+  const filtered = Boolean(p.q || p.port || p.lineId || p.status || p.gateSoon || p.view !== "current");
 
   const columns: DataTableColumn<Row>[] = [
     {
@@ -190,19 +217,63 @@ export default async function VesselsPage({ searchParams }: Props) {
         </div>
       )}
 
-      <form method="get" role="search" className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <input name="q" defaultValue={q} maxLength={100} placeholder="Vessel, voyage, IMO, manifest" aria-label="Search schedules" className="h-9 rounded-md border border-input bg-card px-2.5 text-sm sm:w-72" />
-        <input name="port" defaultValue={port} maxLength={100} placeholder="Port" aria-label="Filter by port" className="h-9 rounded-md border border-input bg-card px-2.5 text-sm sm:w-40" />
-        <select name="when" defaultValue={when} aria-label="Time window" className="h-9 rounded-md border border-input bg-card px-2.5 text-sm">
-          {Object.entries(WHEN).map(([k, v]) => (
+      <form method="get" role="search" aria-label="Filter vessel schedules" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto]">
+        <input
+          name="q"
+          defaultValue={p.q}
+          maxLength={100}
+          placeholder="Vessel, voyage, IMO or shipping line"
+          aria-label="Search schedules"
+          className="h-9 rounded-md border border-input bg-card px-2.5 text-sm"
+        />
+        <select name="line" defaultValue={p.lineId ?? ""} aria-label="Shipping line" className="h-9 rounded-md border border-input bg-card px-2.5 text-sm">
+          <option value="">All shipping lines</option>
+          {lines.map((l) => (
+            <option key={l.value} value={l.value}>
+              {l.label}
+            </option>
+          ))}
+        </select>
+        <select name="status" defaultValue={p.status ?? ""} aria-label="Status at port" className="h-9 rounded-md border border-input bg-card px-2.5 text-sm">
+          <option value="">Any status</option>
+          {BERTHING_FILTERS.map((st) => (
+            <option key={st} value={st}>
+              {BERTHING_STATUS_LABELS[st]}
+            </option>
+          ))}
+        </select>
+        <select name="when" defaultValue={p.view} aria-label="Time window" className="h-9 rounded-md border border-input bg-card px-2.5 text-sm">
+          {Object.entries(VESSEL_VIEWS).map(([k, v]) => (
             <option key={k} value={k}>
               {v}
             </option>
           ))}
         </select>
-        <Button type="submit" variant="outline" className="h-9">
-          Apply
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button type="submit" variant="outline" className="h-9">
+            Apply
+          </Button>
+          {filtered && (
+            <Link href="/vessels" className="text-sm text-muted-foreground hover:text-foreground">
+              Clear
+            </Link>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:col-span-2 lg:col-span-5">
+          <label className="inline-flex items-center gap-2 text-sm">
+            <input type="checkbox" name="gate" value="48h" defaultChecked={p.gateSoon} className="size-4 rounded border-input" />
+            Gate closes within 48 hours
+          </label>
+          <input name="port" defaultValue={p.port} maxLength={100} placeholder="Port" aria-label="Filter by port" className="h-8 w-36 rounded-md border border-input bg-card px-2.5 text-sm" />
+          <span className="text-xs text-muted-foreground" data-testid="vessel-count">
+            {rows.length === 300 ? "Showing the first 300 vessels" : `${rows.length} vessel${rows.length === 1 ? "" : "s"}`}
+          </span>
+          {!p.gateSoon && (
+            <Link href={vesselListHref({ ...p, gateSoon: true })} className="text-xs font-medium text-primary hover:underline">
+              Show cut-offs in the next 48 hours
+            </Link>
+          )}
+        </div>
       </form>
 
       <DataTable
@@ -210,7 +281,13 @@ export default async function VesselsPage({ searchParams }: Props) {
         columns={columns}
         rows={rows}
         getRowKey={(r) => r.id}
-        empty={<EmptyState icon={CalendarClock} title="No schedules in this view" description={canManage ? "Add a schedule or import a CSV." : "Schedules entered by your colleagues will appear here."} />}
+        empty={
+          <EmptyState
+            icon={CalendarClock}
+            title={filtered ? "No vessels match these filters" : "No current vessel schedules"}
+            description={filtered ? "Try another shipping line, status or time window." : "Schedules from the MPS email, CSV imports and staff entries appear here."}
+          />
+        }
       />
     </div>
   );
