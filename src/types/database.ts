@@ -465,6 +465,44 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"customs_declarations": {
+                  Row: {
+                    "assessed_on": string | null,"company_id": string,"created_at": string,"created_by": string | null,"declaration_number": string | null,"declaration_type": string,"duty_paid_on": string | null,"duty_receipt_reference": string | null,"id": string,"lodged_on": string | null,"notes": string | null,"query_details": string | null,"released_on": string | null,"shipment_id": string,"status": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assessed_on"?: string | null,"company_id": string,"created_at"?: string,"created_by"?: string | null,"declaration_number"?: string | null,"declaration_type": string,"duty_paid_on"?: string | null,"duty_receipt_reference"?: string | null,"id"?: string,"lodged_on"?: string | null,"notes"?: string | null,"query_details"?: string | null,"released_on"?: string | null,"shipment_id": string,"status"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "assessed_on"?: string | null,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"declaration_number"?: string | null,"declaration_type"?: string,"duty_paid_on"?: string | null,"duty_receipt_reference"?: string | null,"id"?: string,"lodged_on"?: string | null,"notes"?: string | null,"query_details"?: string | null,"released_on"?: string | null,"shipment_id"?: string,"status"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "customs_declarations_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "customs_declarations_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "customs_declarations_shipment_id_company_id_fkey"
+      columns: ["shipment_id","company_id"]
+isOneToOne: false
+      referencedRelation: "shipments"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "customs_declarations_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"document_sequences": {
                   Row: {
                     "company_id": string,"doc_type": string,"last_value": number,"year": number
@@ -1073,6 +1111,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"shipment_clearance": {
+                  Row: {
+                    "company_id": string,"created_at": string,"customs_released_on": string | null,"delivery_order_on": string | null,"gate_in_on": string | null,"gate_out_on": string | null,"id": string,"loaded_on": string | null,"notes": string | null,"port_charges_paid_on": string | null,"shipment_id": string,"terminal_released_on": string | null,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"created_at"?: string,"customs_released_on"?: string | null,"delivery_order_on"?: string | null,"gate_in_on"?: string | null,"gate_out_on"?: string | null,"id"?: string,"loaded_on"?: string | null,"notes"?: string | null,"port_charges_paid_on"?: string | null,"shipment_id": string,"terminal_released_on"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "company_id"?: string,"created_at"?: string,"customs_released_on"?: string | null,"delivery_order_on"?: string | null,"gate_in_on"?: string | null,"gate_out_on"?: string | null,"id"?: string,"loaded_on"?: string | null,"notes"?: string | null,"port_charges_paid_on"?: string | null,"shipment_id"?: string,"terminal_released_on"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shipment_clearance_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shipment_clearance_shipment_id_company_id_fkey"
+      columns: ["shipment_id","company_id"]
+isOneToOne: false
+      referencedRelation: "shipments"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "shipment_clearance_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"shipment_containers": {
                   Row: {
                     "company_id": string,"container_id": string,"created_at": string,"created_by": string | null,"demurrage_free_days": number | null,"detention_free_days": number | null,"id": string,"seal_number": string | null,"shipment_id": string,"updated_at": string
@@ -1231,6 +1301,50 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "shipments"
       referencedColumns: ["id","company_id"]
+    }
+                  ]
+                },"shipment_permits": {
+                  Row: {
+                    "applied_on": string | null,"company_id": string,"created_at": string,"created_by": string | null,"description": string | null,"document_id": string | null,"expires_on": string | null,"id": string,"issued_on": string | null,"issuing_agency": string | null,"notes": string | null,"permit_number": string | null,"permit_type": string,"shipment_id": string,"status": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "applied_on"?: string | null,"company_id": string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"document_id"?: string | null,"expires_on"?: string | null,"id"?: string,"issued_on"?: string | null,"issuing_agency"?: string | null,"notes"?: string | null,"permit_number"?: string | null,"permit_type": string,"shipment_id": string,"status"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "applied_on"?: string | null,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"document_id"?: string | null,"expires_on"?: string | null,"id"?: string,"issued_on"?: string | null,"issuing_agency"?: string | null,"notes"?: string | null,"permit_number"?: string | null,"permit_type"?: string,"shipment_id"?: string,"status"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shipment_permits_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shipment_permits_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shipment_permits_document_id_fkey"
+      columns: ["document_id"]
+isOneToOne: false
+      referencedRelation: "shipment_documents"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shipment_permits_shipment_id_company_id_fkey"
+      columns: ["shipment_id","company_id"]
+isOneToOne: false
+      referencedRelation: "shipments"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "shipment_permits_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
     }
                   ]
                 },"shipment_reference_counters": {
@@ -1626,7 +1740,27 @@ isOneToOne: false
                 }
           }
           Views: {
-            "shipment_container_tracking": {
+            "shipment_compliance": {
+                  Row: {
+                    "client_id": string | null,"commodity": string | null,"company_id": string | null,"customs_released_on": string | null,"declaration_id": string | null,"declaration_number": string | null,"declaration_status": string | null,"delivery_order_on": string | null,"direction": string | null,"eta": string | null,"etd": string | null,"gate_in_on": string | null,"gate_out_on": string | null,"loaded_on": string | null,"lodged_on": string | null,"next_expiry": string | null,"permits_approved": number | null,"permits_pending": number | null,"permits_problem": number | null,"port_charges_paid_on": string | null,"reference": string | null,"shipment_id": string | null,"shipment_status": string | null,"stage": string | null,"terminal_released_on": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "shipments_client_id_company_id_fkey"
+      columns: ["client_id","company_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "shipments_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"shipment_container_tracking": {
                   Row: {
                     "company_id": string,"container_id": string,"container_number": string,"demurrage_days": number | null,"demurrage_free_days": number | null,"demurrage_free_until": string | null,"demurrage_state": string | null,"detention_days": number | null,"detention_free_days": number | null,"detention_free_until": string | null,"detention_state": string | null,"direction": string,"discharged_at": string | null,"empty_collected_at": string | null,"empty_returned_at": string | null,"gate_in_at": string | null,"gate_out_at": string | null,"last_event": string | null,"loaded_at": string | null,"reference": string,"seal_number": string | null,"shipment_container_id": string,"shipment_id": string,"shipment_status": string,"size_type": string,"stuffed_at": string | null
                   }

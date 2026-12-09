@@ -47,6 +47,8 @@ export const PERMISSION_DEFS = [
   { key: "tasks.view", description: "View tasks", category: "operations", financial: false },
   { key: "tasks.manage", description: "Create and assign tasks", category: "operations", financial: false },
   { key: "reports.operational.view", description: "View operational reports", category: "operations", financial: false },
+  { key: "compliance.view", description: "View customs declarations, permits and release status", category: "operations", financial: false },
+  { key: "compliance.manage", description: "Record customs declarations, permits and release status", category: "operations", financial: false },
 
   { key: "finance.view", description: "View the financial ledger and transactions", category: "finance", financial: true },
   { key: "finance.manage", description: "Record expenses, receipts and disbursements", category: "finance", financial: true },
@@ -95,6 +97,7 @@ const OPS_FULL: Permission[] = [
   "documents.view", "documents.manage",
   "tasks.view", "tasks.manage",
   "reports.operational.view",
+  "compliance.view",
 ];
 
 export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
@@ -104,6 +107,7 @@ export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     "clients.view", "clients.create", "clients.update",
     "settings.view", "audit.view",
     ...OPS_FULL,
+    "compliance.manage",
     "finance.view", "finance.manage",
     "invoices.view", "invoices.draft", "invoices.approve",
     "reports.financial.view",
@@ -111,7 +115,7 @@ export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
   accountant: [
     "company.view",
     "clients.view",
-    "vessels.view", "shipments.view", "documents.view",
+    "vessels.view", "shipments.view", "documents.view", "compliance.view",
     "reports.operational.view",
     "finance.view", "finance.manage",
     "invoices.view", "invoices.draft",
@@ -127,22 +131,24 @@ export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
   export_officer: [
     "company.view", "clients.view",
     "vessels.view", "vessels.manage", "shipments.view", "shipments.manage_export",
-    "documents.view", "documents.manage", "tasks.view",
+    "documents.view", "documents.manage", "tasks.view", "compliance.view",
   ],
   // Direction-scoped (owner decision 2026-12-08): import officers manage imports only.
   import_officer: [
     "company.view", "clients.view",
     "vessels.view", "vessels.manage", "shipments.view", "shipments.manage_import",
-    "documents.view", "documents.manage", "tasks.view",
+    "documents.view", "documents.manage", "tasks.view", "compliance.view",
   ],
+  // Customs & Port is kept by documentation officers (owner decision 2026-12-09).
   documentation_officer: [
     "company.view", "clients.view",
     "vessels.view", "shipments.view",
     "documents.view", "documents.manage", "tasks.view",
+    "compliance.view", "compliance.manage",
   ],
   operations_staff: [
     "company.view", "clients.view",
-    "vessels.view", "shipments.view", "documents.view", "tasks.view",
+    "vessels.view", "shipments.view", "documents.view", "tasks.view", "compliance.view",
   ],
   client: [],
 };
