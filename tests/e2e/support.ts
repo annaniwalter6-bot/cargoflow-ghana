@@ -91,3 +91,18 @@ export function randomContainerNumber(owner = "TES"): string {
   for (let i = 0; i < 10; i++) sum += (i < 4 ? ISO_LETTERS[base[i]!]! : Number(base[i])) * 2 ** i;
   return `${base}${(sum % 11) % 10}`;
 }
+
+/**
+ * Waits until React has revealed every streamed Suspense boundary. While a route
+ * with a loading state streams, the incoming content sits in a hidden `S:n`
+ * container next to the visible page (React 19 batches reveals), so locators can
+ * briefly match two copies.
+ */
+export async function settle(page: Page): Promise<void> {
+  await page.waitForFunction(() => !document.querySelector('[hidden][id^="S:"]'), undefined, { timeout: 15_000 });
+}
+
+export async function gotoSettled(page: Page, url: string): Promise<void> {
+  await page.goto(url);
+  await settle(page);
+}

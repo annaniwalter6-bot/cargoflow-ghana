@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
 import { apiIssuedInvoice, signedIn } from "./finance-helpers";
-import { CLIENT_BETA, COMPANY_A, USERS, storageStatePath } from "./support";
+import { CLIENT_BETA, COMPANY_A, USERS, gotoSettled, settle, storageStatePath } from "./support";
 
 /**
  * Phase 4, Task 3 — client payments and receipts. Recording goes through the
@@ -36,8 +36,10 @@ test.describe("recording payments", () => {
     const reference = unique();
 
     // Started from invoice A ("Record payment"): client and invoice are preselected.
-    await page.goto(`/invoices/${a.id}`);
+    await gotoSettled(page, `/invoices/${a.id}`);
     await page.getByRole("link", { name: "Record payment" }).click();
+    await page.waitForURL(/\/(payments|invoices)\//);
+    await settle(page);
     await expect(page.getByLabel(/^Client\*?$/)).toHaveValue(/.+/);
     await expect(page.getByRole("checkbox", { name: `Apply to ${a.number}` })).toBeChecked();
     await expect(page.getByRole("textbox", { name: `Amount to apply to ${a.number}` })).toHaveValue("100.00");
@@ -52,6 +54,7 @@ test.describe("recording payments", () => {
     await page.getByRole("button", { name: "Record payment" }).click();
 
     await expect(page).toHaveURL(/\/payments\/[0-9a-f-]{36}\?recorded=1$/);
+    await settle(page);
     await expect(page.getByTestId("payment-event")).toContainText("Payment recorded.");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(RECEIPT);
     const receipt = (await page.getByRole("heading", { level: 1 }).textContent())!.trim();
@@ -66,7 +69,7 @@ test.describe("recording payments", () => {
     await expect(page.getByTestId("payment-unallocated")).toContainText("0.00");
 
     // Payment history and updated balance on the invoice.
-    await page.goto(`/invoices/${b.id}`);
+    await gotoSettled(page, `/invoices/${b.id}`);
     await expect(page.getByTestId("invoice-status")).toHaveText("Partially paid");
     await expect(page.getByTestId("invoice-payments-balance")).toContainText("150.00");
     await expect(page.getByTestId("invoice-payment")).toHaveCount(1);
@@ -75,6 +78,8 @@ test.describe("recording payments", () => {
 
     // Receipt PDF.
     await page.getByTestId("invoice-payment").getByRole("link", { name: receipt }).click();
+    await page.waitForURL(/\/(payments|invoices)\//);
+    await settle(page);
     const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download receipt" }).click()]);
     expect(download.suggestedFilename()).toBe(`${receipt}.pdf`);
     const pdf = (await readFile((await download.path())!)).toString("latin1");
@@ -82,9 +87,9 @@ test.describe("recording payments", () => {
     for (const t of ["(PAYMENT RECEIPT)", `(${receipt})`, `(${a.number})`, `(${b.number})`, "(GHS 250.00)", `(${reference})`]) expect(pdf).toContain(t);
 
     // Listed and searchable.
-    await page.goto(`/payments?q=${encodeURIComponent(reference)}`);
+    await gotoSettled(page, `/payments?q=${encodeURIComponent(reference)}`);
     await expect(page.getByRole("link", { name: receipt })).toBeVisible();
-    await page.goto(`/payments?method=cash&q=${encodeURIComponent(reference)}`);
+    await gotoSettled(page, `/payments?method=cash&q=${encodeURIComponent(reference)}`);
     await expect(page.getByText("No payments match these filters")).toBeVisible();
   });
 
@@ -94,7 +99,7 @@ test.describe("recording payments", () => {
     const admin = await signedIn(USERS.admin);
     const c = await apiIssuedInvoice(accountant, admin, CLIENT_BETA, 200);
 
-    await page.goto("/payments/new");
+    await gotoSettled(page, "/payments/new");
     await page.getByLabel(/^Client\*?$/).selectOption({ label: BETA_LABEL });
     await fillPayment(page, { amount: "80", method: "Cash", reference: unique() });
     await expect(page.getByTestId("summary-credit")).toContainText("80.00");
@@ -122,7 +127,7 @@ test.describe("recording payments", () => {
     await expect(page.getByTestId("allocation-row")).toContainText("reversed");
     await expect(page.getByRole("button", { name: "Reverse payment…" })).toHaveCount(0);
 
-    await page.goto(`/invoices/${c.id}`);
+    await gotoSettled(page, `/invoices/${c.id}`);
     await expect(page.getByTestId("invoice-status")).toHaveText("Issued");
     await expect(page.getByTestId("invoice-payments-balance")).toContainText("200.00");
     await expect(page.getByTestId("invoice-payment")).toContainText("Reversed");
@@ -138,7 +143,7 @@ test.describe("recording payments", () => {
     const admin = await signedIn(USERS.admin);
     const u = await apiIssuedInvoice(accountant, admin, CLIENT_BETA, 100, "USD", 15);
 
-    await page.goto(`/payments/new?invoice=${u.id}`);
+    await gotoSettled(page, `/payments/new?invoice=${u.id}`);
     await expect(page.getByLabel(/^Currency\*?$/)).toHaveValue("USD");
     await expect(page.getByLabel(/^Deposited to\*?$/).locator("option:checked")).toContainText("Bank — USD");
     await fillPayment(page, { amount: "100", rate: "15.5", reference: unique() });
@@ -177,12 +182,13 @@ test.describe("recording payments", () => {
     expect(count).toBe(1);
 
     // A separate form entry with the same client, amount and reference is flagged before saving.
-    await page.goto("/payments/new");
+    await gotoSettled(page, "/payments/new");
     await page.getByLabel(/^Client\*?$/).selectOption({ label: BETA_LABEL });
     await fillPayment(page, { amount: "42", method: "Cash", reference });
     await page.getByRole("button", { name: "Record payment" }).click();
     await expect(page.getByText("This looks like a payment already recorded")).toBeVisible();
     await expect(page).toHaveURL(/\/payments\/new$/);
+    await settle(page);
     await page.getByLabel("This is a separate payment, not a duplicate. Record it anyway.").check();
     await page.getByRole("button", { name: "Record payment" }).click();
     await expect(page.getByTestId("payment-event")).toContainText("Payment recorded.");
@@ -193,7 +199,7 @@ test.describe("recording payments", () => {
     const accountant = await signedIn(USERS.accountant);
     const admin = await signedIn(USERS.admin);
     const d = await apiIssuedInvoice(accountant, admin, CLIENT_BETA, 90);
-    await page.goto(`/payments/new?invoice=${d.id}`);
+    await gotoSettled(page, `/payments/new?invoice=${d.id}`);
     await fillPayment(page, { amount: "50" });
     await page.getByRole("textbox", { name: `Amount to apply to ${d.number}` }).fill("90");
     await expect(page.getByTestId("summary-credit")).toContainText("40.00");
@@ -202,12 +208,13 @@ test.describe("recording payments", () => {
   });
 
   test("lists payments with filters", async ({ page }) => {
-    await page.goto("/payments");
+    await gotoSettled(page, "/payments");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Client payments");
     await expect(page.getByRole("link", { name: "Record payment" }).first()).toBeVisible();
     // While the route streams, a hidden copy of the page can briefly coexist with the visible one.
     await page.getByLabel("Filter by status").filter({ visible: true }).first().selectOption({ label: "Reversed" });
     await expect(page).toHaveURL(/status=reversed/);
+    await settle(page);
   });
 });
 
@@ -217,7 +224,7 @@ test.describe("permissions", () => {
 
     test("cannot see or record payments, or download receipts", async ({ page }) => {
       for (const path of ["/payments", "/payments/new", "/payments/00000000-0000-4000-8000-000000000000"]) {
-        await page.goto(path);
+        await gotoSettled(page, path);
         await expect(page.getByText(ACCESS_DENIED).filter({ visible: true }).first(), path).toBeVisible();
       }
       const res = await page.request.get("/api/payments/00000000-0000-4000-8000-000000000000/receipt");
@@ -244,8 +251,9 @@ test.describe("permissions", () => {
     test.use({ storageState: storageStatePath("client") });
 
     test("is kept out of payments and receipts", async ({ page }) => {
-      await page.goto("/payments");
+      await gotoSettled(page, "/payments");
       await expect(page).toHaveURL(/\/portal/);
+      await settle(page);
       const res = await page.request.get("/api/payments/00000000-0000-4000-8000-000000000000/receipt", { maxRedirects: 0 });
       expect(res.headers()["content-type"] ?? "").not.toContain("application/pdf");
     });
