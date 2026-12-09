@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
-import { Building2, Ship } from "lucide-react";
+import Link from "next/link";
+import { Building2, FileText, Ship } from "lucide-react";
 
 import { EmptyState } from "@/components/data/empty-state";
 import { StatusBadge } from "@/components/data/status-badge";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DIRECTION_LABELS, SHIPMENT_STATUS_LABELS, SHIPMENT_STATUS_TONES, type Direction, type ShipmentStatus } from "@/features/shipments/constants";
+import { todayGh } from "@/features/dashboard/metrics";
+import { portalPaymentStatus } from "@/features/portal/invoice-filters";
+import { listPortalInvoices } from "@/features/portal/invoices";
 import { requireClient } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 
@@ -30,6 +34,11 @@ export default async function PortalHomePage() {
   // Client-safe shipment summary (no internal notes or staff data).
   const { data: shipmentRows } = await supabase.rpc("portal_list_shipments");
   const shipments = shipmentRows ?? [];
+  // Issued invoices only (client-safe function); counts by the client-facing payment status.
+  const { rows: invoices } = await listPortalInvoices(supabase);
+  const today = todayGh();
+  const open = invoices.filter((i) => i.status === "issued" || i.status === "partially_paid");
+  const overdue = open.filter((i) => portalPaymentStatus(i, today).label === "Overdue");
 
   const { data: clients, error } = await supabase
     .from("clients")
@@ -134,7 +143,31 @@ export default async function PortalHomePage() {
             ))}
           </ul>
         )}
-        <p className="text-xs text-muted-foreground">Invoices will appear here once invoicing is delivered.</p>
+      </section>
+
+      <section aria-labelledby="invoices-heading" className="space-y-3">
+        <div className="flex items-center gap-2.5">
+          <FileText className="size-4 text-primary" aria-hidden="true" />
+          <h2 id="invoices-heading" className="text-sm font-semibold">
+            Your invoices
+          </h2>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border bg-card p-4 text-sm shadow-surface" data-testid="portal-invoice-summary">
+          <span>
+            <span className="tabular font-semibold">{open.length}</span> awaiting payment
+          </span>
+          {overdue.length > 0 && (
+            <span className="text-danger">
+              <span className="tabular font-semibold">{overdue.length}</span> overdue
+            </span>
+          )}
+          <span className="text-muted-foreground">
+            <span className="tabular">{invoices.length}</span> issued in total
+          </span>
+          <Link href="/portal/invoices" className="ml-auto font-medium text-primary hover:underline">
+            View invoices
+          </Link>
+        </div>
       </section>
     </div>
   );

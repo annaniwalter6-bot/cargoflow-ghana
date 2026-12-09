@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { BrandMark } from "@/components/layout/brand";
 import { Button } from "@/components/ui/button";
 import { logoutAction } from "@/features/auth/actions";
+import { PortalNav } from "@/features/portal/components/portal-nav";
 import { requireClient } from "@/lib/auth/guards";
 
 export const metadata: Metadata = { title: { default: "Client portal", template: "%s · Client portal" } };
@@ -40,6 +41,7 @@ export default async function PortalLayout({ children }: { children: React.React
           </div>
         </div>
       </header>
+      <PortalNav />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">{children}</main>
     </div>
   );
