@@ -1,5 +1,6 @@
 import "server-only";
 
+import { PARTY_ROLE_LABELS } from "@/features/bookings/constants";
 import type { createClient } from "@/lib/supabase/server";
 
 import {
@@ -70,7 +71,7 @@ export async function profileNames(db: Db, ids: (string | null | undefined)[]): 
 
 export interface ActivityItem {
   at: string;
-  kind: "status" | "milestone" | "container" | "document" | "task";
+  kind: "request" | "status" | "milestone" | "container" | "document" | "task" | "party";
   title: string;
   detail?: string;
   actorId: string | null;
@@ -81,7 +82,7 @@ export interface ActivityItem {
  * container movements, documents and tasks merged into one timeline.
  */
 export async function shipmentActivity(db: Db, shipmentId: string): Promise<ActivityItem[]> {
-  const [status, milestones, events, docs, tasks] = await Promise.all([
+  const [status, milestones, events, docs, tasks, request, parties] = await Promise.all([
     db.from("shipment_status_events").select("from_status, to_status, note, created_by, created_at").eq("shipment_id", shipmentId),
     db
       .from("shipment_milestone_events")
@@ -93,9 +94,24 @@ export async function shipmentActivity(db: Db, shipmentId: string): Promise<Acti
       .eq("shipment_id", shipmentId),
     db.from("shipment_documents").select("title, document_type, uploaded_by, created_at").eq("shipment_id", shipmentId),
     db.from("tasks").select("title, status, created_by, created_at, completed_at, completed_by").eq("shipment_id", shipmentId),
+    db
+      .from("booking_requests")
+      .select("request_number, submitted_by, submitted_at, handled_by, picked_up_at, decided_by, decided_at")
+      .eq("shipment_id", shipmentId)
+      .maybeSingle(),
+    db.from("shipment_parties").select("role, name, created_by, created_at").eq("shipment_id", shipmentId),
   ]);
 
   const items: ActivityItem[] = [];
+  const r = request.data;
+  if (r) {
+    items.push({ at: r.submitted_at, kind: "request", title: `Booking requested by the client (${r.request_number})`, actorId: r.submitted_by });
+    if (r.picked_up_at && r.picked_up_at !== r.decided_at) items.push({ at: r.picked_up_at, kind: "request", title: "Request picked up", actorId: r.handled_by });
+    if (r.decided_at) items.push({ at: r.decided_at, kind: "request", title: "Request accepted — case opened", actorId: r.decided_by });
+  }
+  for (const p of parties.data ?? []) {
+    items.push({ at: p.created_at, kind: "party", title: `Stakeholder added: ${p.name}`, detail: label(PARTY_ROLE_LABELS, p.role), actorId: p.created_by });
+  }
   for (const s of status.data ?? []) {
     items.push({
       at: s.created_at,

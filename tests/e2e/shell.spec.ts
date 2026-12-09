@@ -55,6 +55,6 @@ test("notifications show real alerts or an honest empty state", async ({ page })
   await expect(page.getByText("No notifications").or(page.getByRole("list", { name: "Alerts" }))).toBeVisible();
   const items = page.getByRole("list", { name: "Alerts" }).getByRole("link");
   for (const href of await items.evaluateAll((els) => els.map((e) => e.getAttribute("href")))) {
-    expect(href).toMatch(/^\/(tasks|containers|shipments)/);
+    expect(href).toMatch(/^\/(tasks|containers|shipments|bookings)/);
   }
 });

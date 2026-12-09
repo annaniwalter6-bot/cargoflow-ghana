@@ -34,7 +34,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
-      <AppSidebar permissions={ctx.permissions} companyName={ctx.company.name} />
+      <AppSidebar
+        permissions={ctx.permissions}
+        companyName={ctx.company.name}
+        badges={{ bookings: alerts.find((a) => a.id === "booking-requests")?.count ?? 0 }}
+      />
       <SidebarInset className="min-w-0 bg-background">
         <AppTopbar
           environmentLabel={environmentLabel()}

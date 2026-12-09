@@ -24,6 +24,12 @@ async function bookShipment(page: Page, opts: { direction?: "import" | "export";
   return page.url().split("/shipments/")[1]!.split("?")[0]!;
 }
 
+/** Opens a section of the case file (Overview, Milestones, Containers …). */
+async function openTab(page: Page, name: string) {
+  await page.getByRole("navigation", { name: "Case sections" }).getByRole("link", { name: new RegExp(`^${name}`) }).click();
+  await expect(page).toHaveURL(new RegExp(`tab=${name.toLowerCase()}`));
+}
+
 async function openSeeded(page: Page, commodity: string) {
   await page.goto(`/shipments?q=${encodeURIComponent(commodity.slice(4, 15))}`);
   await page.getByRole("row").filter({ hasText: commodity }).getByRole("link").first().click();
@@ -40,6 +46,7 @@ test.describe("import officer (direction-scoped)", () => {
     await bookShipment(page, { commodity: `E2E Generators ${Date.now()}` });
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(REF_IMPORT);
     await expect(page.getByTestId("shipment-status")).toHaveText("Booked");
+    await openTab(page, "Milestones");
     await expect(page.getByTestId("milestone")).toHaveCount(11);
     await expect(page.getByTestId("milestone").filter({ hasText: "Customs release obtained" })).toContainText("Required");
     await expect(page.getByTestId("milestone").filter({ hasText: "Duty assessed and paid" })).toContainText("Optional");
@@ -50,6 +57,7 @@ test.describe("import officer (direction-scoped)", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(REF_EXPORT);
     await expect(page.getByRole("link", { name: "Edit" })).toHaveCount(0);
     await expect(page.getByText("Only staff who manage export shipments can change the status.")).toBeVisible();
+    await openTab(page, "Containers");
     await expect(page.getByRole("button", { name: "Add container" })).toHaveCount(0);
   });
 });
@@ -95,6 +103,7 @@ test.describe("shipment lifecycle", () => {
     await expect(formAlert(page).filter({ hasText: "All required milestones must be completed first" })).toBeVisible();
 
     // Milestone completion with a note, recorded in the history.
+    await openTab(page, "Milestones");
     const booking = page.getByTestId("milestone").filter({ hasText: "Booking confirmed" });
     await booking.getByLabel("Status of Booking confirmed").selectOption("completed");
     await booking.getByLabel("Notes for Booking confirmed").fill("Confirmed with carrier");
@@ -116,6 +125,7 @@ test.describe("shipment lifecycle", () => {
     expect(await release.getByLabel("Status of Customs release obtained").locator("option").allTextContents()).not.toContain("Not applicable");
 
     // Containers: invalid number rejected, valid one added.
+    await openTab(page, "Containers");
     await page.getByLabel("Container number").fill("MSCU1234567");
     await page.getByRole("button", { name: "Add container" }).click();
     await expect(page.getByText("Not a valid ISO 6346 container number")).toBeVisible();
@@ -144,6 +154,7 @@ test.describe("shipment lifecycle", () => {
     // Activity history merges status, milestone and container events.
     await page.goto(`/shipments?q=${encodeURIComponent(commodity.slice(4))}`);
     await page.getByRole("row").filter({ hasText: commodity }).getByRole("link").first().click();
+    await openTab(page, "Activity");
     const history = page.getByRole("list", { name: "Activity history" });
     await expect(history).toContainText("Status: Booked → On hold");
     await expect(history).toContainText("Booking confirmed: Completed");

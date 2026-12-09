@@ -94,6 +94,8 @@ export interface TopbarAlert {
   label: string;
   href: string;
   tone: "danger" | "warning";
+  /** Number behind the alert (used for sidebar badges). */
+  count?: number;
 }
 
 /** Alerts for the notifications popover (only real, non-zero conditions). */
@@ -111,6 +113,20 @@ export async function getTopbarAlerts(ctx: StaffContext): Promise<TopbarAlert[]>
   if (myOverdue) alerts.push({ id: "my-overdue-tasks", label: `${myOverdue} overdue task${myOverdue === 1 ? "" : "s"} assigned to you`, href: "/tasks?view=mine", tone: "danger" });
 
   if (hasPermission(ctx.permissions, "shipments.view")) {
+    const { count: newRequests } = await db
+      .from("booking_requests")
+      .select("id", { count: "exact", head: true })
+      .eq("company_id", ctx.company.id)
+      .eq("status", "submitted");
+    if (newRequests) {
+      alerts.push({
+        id: "booking-requests",
+        label: `${newRequests} new booking request${newRequests === 1 ? "" : "s"} from clients`,
+        href: "/bookings",
+        tone: "warning",
+        count: newRequests,
+      });
+    }
     const base = () =>
       db.from("shipment_container_tracking").select("shipment_container_id", { count: "exact", head: true }).eq("company_id", ctx.company.id).in("shipment_status", ACTIVE);
     const [{ count: overdue }, { count: soon }] = await Promise.all([
