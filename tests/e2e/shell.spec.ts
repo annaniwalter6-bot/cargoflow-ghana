@@ -10,11 +10,14 @@ test("root redirects to the dashboard with a single h1", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Management Dashboard");
 });
 
-test("dashboard KPIs are honest about missing data", async ({ page }) => {
+test("dashboard KPIs are honest: a real figure or an explicit awaiting-data label", async ({ page }) => {
   await page.goto("/dashboard");
-  // Shipments are not built yet: no figure may be shown for them.
-  await expect(page.locator('[data-kpi="awaiting"]').first()).toBeVisible();
-  await expect(page.getByText("Awaiting operational data").first()).toBeVisible();
+  const kpis = page.locator("[data-kpi]");
+  await expect(kpis.first()).toBeVisible();
+  for (const kpi of await kpis.all()) {
+    if ((await kpi.getAttribute("data-kpi")) === "awaiting") await expect(kpi).toContainText("Awaiting operational data");
+    else await expect(kpi.locator("p.tabular")).not.toHaveText("—");
+  }
 });
 
 test("unbuilt modules show an honest empty state, not mock data", async ({ page }) => {

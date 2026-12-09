@@ -1452,6 +1452,9 @@ isOneToOne: false
 "change_shipment_status":
 { Args: { "p_note"?: string,"p_shipment_id": string,"p_to_status": string }; Returns: undefined
                            },
+"finance_dashboard":
+{ Args: { "p_company_id": string,"p_from": string,"p_to": string }; Returns: Json
+                           },
 "import_vessel_schedules":
 { Args: { "p_company_id": string,"p_rows": Json }; Returns: {
               "inserted": number,"updated": number
