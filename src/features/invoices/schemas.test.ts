@@ -6,10 +6,12 @@ import {
   invoiceHeaderSchema,
   invoiceLineSchema,
   invoiceListHref,
+  issueInvoiceSchema,
   issuePathErrors,
   newInvoiceLinesSchema,
   parseInvoiceListParams,
   parseLinesJson,
+  rejectInvoiceSchema,
   toInvoiceColumns,
   toLineColumns,
 } from "./schemas";
@@ -105,5 +107,23 @@ describe("invoice list params", () => {
   it("builds clean default links", () => {
     expect(invoiceListHref({})).toBe("/invoices");
     expect(endOfDayIso("2026-12-08")).toBe("2026-12-08T23:59:59.999Z");
+  });
+});
+
+describe("approval workflow inputs", () => {
+  it("requires a rejection reason of 3–500 characters", () => {
+    expect(rejectInvoiceSchema.safeParse({ reason: "  " }).success).toBe(false);
+    expect(rejectInvoiceSchema.safeParse({ reason: "no" }).success).toBe(false);
+    expect(rejectInvoiceSchema.safeParse({ reason: "x".repeat(501) }).success).toBe(false);
+    expect(rejectInvoiceSchema.parse({ reason: "  Wrong NHIL rate " }).reason).toBe("Wrong NHIL rate");
+  });
+
+  it("issue date and exchange rate are optional; the database applies its defaults", () => {
+    expect(issueInvoiceSchema.parse({ issueDate: "", exchangeRate: "" })).toEqual({ issueDate: null, exchangeRate: null });
+    expect(issueInvoiceSchema.parse({ issueDate: "2026-12-09", exchangeRate: "15.25" })).toEqual({ issueDate: "2026-12-09", exchangeRate: "15.25" });
+    for (const exchangeRate of ["0", "-1", "abc", "1.1234567"]) {
+      expect(issueInvoiceSchema.safeParse({ issueDate: "", exchangeRate }).success, exchangeRate).toBe(false);
+    }
+    expect(issueInvoiceSchema.safeParse({ issueDate: "2026-02-31x", exchangeRate: "" }).success).toBe(false);
   });
 });

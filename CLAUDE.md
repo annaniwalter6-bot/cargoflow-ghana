@@ -131,6 +131,10 @@ Design and decisions: `docs/adr/0004-phase-3-finance-foundation.md`.
 
 Design: `docs/adr/0005-phase-4-invoice-screens.md`. No migrations. `src/features/invoices/` (constants, schemas, queries, actions, components) and `/invoices` (list), `/invoices/new`, `/invoices/[id]`, `/invoices/[id]/edit` (drafts only), `/invoices/[id]/preview`. Totals/tax/numbers always come from the DB. No submit/approve UI yet (later task). E2E: `tests/e2e/invoices.spec.ts` (uses anon-key user clients to drive submit/approve/issue RPCs for the read-only test).
 
+## 4e. Phase 4 Task 2 — Approval & issuance (branch `phase-4-approval`, stacked on `phase-4-invoices`; awaiting owner approval)
+
+Design: `docs/adr/0006-phase-4-invoice-approval.md`. No migrations. `features/invoices/{workflow-actions,history,pdf}.ts`, `components/{invoice-workflow,invoice-approval}.tsx`, `/invoices/approvals`, `GET /api/invoices/[id]/pdf`, `src/lib/pdf/simple-pdf.ts` (no PDF dependency available). History comes from `audit_logs` (needs finance.view). E2E: `tests/e2e/invoice-approval.spec.ts`; shared API helpers in `tests/e2e/finance-helpers.ts`.
+
 ## 5. Useful Commands
 
 ```bash

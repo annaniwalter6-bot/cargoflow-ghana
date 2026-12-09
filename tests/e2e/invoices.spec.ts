@@ -1,17 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import {
   CLIENT_ALPHA,
   CLIENT_BETA,
   COMPANY_A,
-  E2E_PASSWORD,
   SEEDED_IMPORT_COMMODITY,
   USERS,
   formAlert,
-  loadLocalEnv,
   storageStatePath,
 } from "./support";
+import { apiDraft, signedIn } from "./finance-helpers";
 
 /**
  * Phase 4, Task 1 — invoice management screens (drafting only; approval,
@@ -25,32 +23,6 @@ const ALPHA_LABEL = `${CLIENT_ALPHA} (E2E-ALPHA)`;
 const BETA_LABEL = `${CLIENT_BETA} (E2E-BETA)`;
 const STD = "Standard rated (STD)";
 const ZERO = "Zero rated (ZERO)";
-
-loadLocalEnv();
-
-/** A Supabase client signed in as an E2E user (anon key + RLS — exactly what the browser could do). */
-async function signedIn(user: { email: string }): Promise<SupabaseClient> {
-  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { error } = await db.auth.signInWithPassword({ email: user.email, password: E2E_PASSWORD });
-  if (error) throw new Error(`sign in ${user.email}: ${error.message}`);
-  return db;
-}
-
-/** Drafts an invoice through the API as the accountant (for list/filter and lock tests). */
-async function apiDraft(db: SupabaseClient, clientName: string, line = { description: "E2E Handling", quantity: 1, unit_price: 100 }) {
-  const company = await db.from("companies").select("id").eq("name", COMPANY_A).single();
-  const client = await db.from("clients").select("id").eq("name", clientName).single();
-  if (company.error || client.error) throw new Error("lookup failed");
-  const inv = await db.from("invoices").insert({ company_id: company.data.id, client_id: client.data.id, currency: "GHS" }).select("id").single();
-  if (inv.error) throw new Error(`draft: ${inv.error.message}`);
-  const item = await db
-    .from("invoice_items")
-    .insert({ company_id: company.data.id, invoice_id: inv.data.id, item_type: "service", ...line });
-  if (item.error) throw new Error(`line: ${item.error.message}`);
-  return inv.data.id as string;
-}
 
 /** Resolves when the next server-action POST from the current page completes. */
 function actionResponse(page: Page) {
