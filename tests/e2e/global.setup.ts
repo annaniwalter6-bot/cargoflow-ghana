@@ -115,6 +115,13 @@ setup("seed E2E data and sign in each role", async ({ browser }) => {
 
   // Phase 2: one export and one import shipment for client Alpha (references
   // and milestones are assigned by database triggers).
+  const platformUser = must(
+    await admin.from("profiles").select("id").eq("email", USERS.platform.email).single(),
+    "platform admin profile",
+  );
+  const platform = await admin.from("platform_admins").insert({ user_id: platformUser.id });
+  if (platform.error) throw new Error(`platform admin: ${platform.error.message}`);
+
   const seeded = await admin.from("shipments").insert([
     { company_id: companyId.A, client_id: alphaId, direction: "export", load_type: "fcl", commodity: SEEDED_EXPORT_COMMODITY },
     { company_id: companyId.A, client_id: alphaId, direction: "import", load_type: "fcl", commodity: SEEDED_IMPORT_COMMODITY },

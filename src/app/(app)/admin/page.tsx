@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2, Users } from "lucide-react";
+import { Building2, UserPlus, Users } from "lucide-react";
 
 import { DataTable, type DataTableColumn } from "@/components/data/data-table";
 import { EmptyState } from "@/components/data/empty-state";
@@ -9,6 +9,7 @@ import { AccessDenied } from "@/components/layout/access-denied";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { InviteStaffForm, MemberControls, RevokeInvitationButton } from "@/features/accounts/components/account-forms";
 import { checkPermission } from "@/lib/auth/guards";
 import { hasPermission } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -22,6 +23,7 @@ type MemberRow = {
   name: string;
   email: string;
   roleName: string;
+  roleKey: string;
   isSelf: boolean;
 };
 
@@ -97,10 +99,11 @@ export default async function AdminPage() {
   if (!guard.allowed) return <AccessDenied title="System Administration" />;
   const { ctx } = guard;
   const canViewMembers = hasPermission(ctx.permissions, "members.view");
+  const canManageMembers = hasPermission(ctx.permissions, "members.manage");
 
   const supabase = await createClient();
 
-  const [companyResult, membersResult, rolesResult] = await Promise.all([
+  const [companyResult, membersResult, rolesResult, invitesResult] = await Promise.all([
     supabase
       .from("companies")
       .select("name, legal_name, tin, email, phone, address, base_currency")
@@ -109,7 +112,7 @@ export default async function AdminPage() {
     canViewMembers
       ? supabase
           .from("company_members")
-          .select("id, user_id, status, created_at, roles(name, sort_order), profiles!company_members_user_id_fkey(full_name, email)")
+          .select("id, user_id, status, created_at, roles(key, name, sort_order), profiles!company_members_user_id_fkey(full_name, email)")
           .eq("company_id", ctx.company.id)
           .order("created_at", { ascending: true })
       : Promise.resolve(null),
@@ -118,7 +121,19 @@ export default async function AdminPage() {
       .select("key, name, description, can_hold_financial, sort_order, role_permissions(count)")
       .eq("is_client", false)
       .order("sort_order", { ascending: true }),
+    canViewMembers
+      ? supabase
+          .from("company_invitations")
+          .select("id, email, created_at, expires_at, roles(name)")
+          .eq("company_id", ctx.company.id)
+          .eq("kind", "staff")
+          .is("accepted_at", null)
+          .is("revoked_at", null)
+          .gt("expires_at", new Date().toISOString())
+          .order("created_at", { ascending: false })
+      : Promise.resolve(null),
   ]);
+  const invitations = invitesResult?.data ?? [];
 
   const company = companyResult.data;
 
@@ -129,6 +144,7 @@ export default async function AdminPage() {
     name: m.profiles?.full_name ?? "",
     email: m.profiles?.email ?? "",
     roleName: m.roles?.name ?? "—",
+    roleKey: m.roles?.key ?? "",
     isSelf: m.user_id === ctx.userId,
   }));
 
@@ -145,7 +161,7 @@ export default async function AdminPage() {
       <PageHeader
         eyebrow="Administration"
         title="System Administration"
-        description="Company profile, staff members and the role catalogue. Read-only in this release; inviting staff and editing roles arrive in a later update."
+        description="Company profile, your team and the role catalogue."
         actions={
           hasPermission(ctx.permissions, "workflows.manage") ? (
             <Button asChild variant="outline" className="h-9">
@@ -180,6 +196,42 @@ export default async function AdminPage() {
         </CardContent>
       </Card>
 
+      {canManageMembers && (
+        <Card className="shadow-surface">
+          <CardHeader>
+            <div className="flex items-center gap-2.5">
+              <UserPlus className="size-4 text-primary" aria-hidden="true" />
+              <CardTitle className="text-sm">Invite a team member</CardTitle>
+            </div>
+            <CardDescription>
+              Create a one-time link for their email address and send it to them. They create their account from the link and
+              join with the role you choose.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <InviteStaffForm />
+            {invitations.length > 0 && (
+              <div className="space-y-2">
+                <h3 className="text-xs font-medium text-muted-foreground">Waiting to be accepted</h3>
+                <ul className="divide-y rounded-md border text-sm" aria-label="Pending invitations">
+                  {invitations.map((i) => (
+                    <li key={i.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
+                      <span className="font-medium">{i.email}</span>
+                      <span className="text-muted-foreground">
+                        {i.roles?.name ?? "—"} · expires {dateFormat.format(new Date(i.expires_at))}
+                      </span>
+                      <span className="ml-auto">
+                        <RevokeInvitationButton invitationId={i.id} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
       {canViewMembers && (
         <section aria-labelledby="members-heading" className="space-y-3">
           <h2 id="members-heading" className="text-sm font-semibold">
@@ -187,7 +239,23 @@ export default async function AdminPage() {
           </h2>
           <DataTable
             caption="Team members"
-            columns={MEMBER_COLUMNS}
+            columns={
+              canManageMembers
+                ? [
+                    ...MEMBER_COLUMNS.filter((c) => c.key !== "role"),
+                    {
+                      key: "manage",
+                      header: "Role and access",
+                      cell: (m: MemberRow) =>
+                        m.isSelf ? (
+                          <span className="text-sm">{m.roleName}</span>
+                        ) : (
+                          <MemberControls memberId={m.id} memberName={m.name || m.email} roleKey={m.roleKey} status={m.status} />
+                        ),
+                    },
+                  ]
+                : MEMBER_COLUMNS
+            }
             rows={members}
             getRowKey={(m) => m.id}
             empty={<EmptyState icon={Users} title="No team members found" />}

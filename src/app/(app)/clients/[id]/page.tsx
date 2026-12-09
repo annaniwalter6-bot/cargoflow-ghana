@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Landmark, Pencil, Plus, Ship, Users } from "lucide-react";
+import { KeyRound, Landmark, Pencil, Plus, Ship, Users } from "lucide-react";
 
 import { StatusBadge } from "@/components/data/status-badge";
 import { AccessDenied } from "@/components/layout/access-denied";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { InviteClientForm, PortalUserControls, RevokeInvitationButton } from "@/features/accounts/components/account-forms";
 import { deleteContactAction, setClientStatusAction } from "@/features/clients/actions";
 import { ContactForm, CreditTermsForm, EditContactToggle } from "@/features/clients/components/client-detail-forms";
 import { CLIENT_KIND_LABELS, CLIENT_TYPE_LABELS, type ClientKind, type ClientType } from "@/features/clients/schemas";
@@ -25,6 +26,9 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata: Metadata = { title: "Client" };
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> };
+
+type PortalAccount = { portal_user_id: string; email: string; full_name: string; status: string; created_at: string };
+type PortalInvite = { id: string; email: string; expires_at: string };
 
 const dFmt = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
 
@@ -50,19 +54,34 @@ export default async function ClientDetailPage({ params, searchParams }: Props) 
   const canSeeCredit = hasPermission(ctx.permissions, "finance.view");
   const canEditCredit = hasPermission(ctx.permissions, "finance.manage");
   const canSeeShipments = hasPermission(ctx.permissions, "shipments.view");
+  const canManagePortal = hasPermission(ctx.permissions, "clients.portal_manage");
   const canBook = hasAnyPermission(ctx.permissions, ["shipments.manage_import", "shipments.manage_export"]);
 
   const db = await createClient();
   const { data: c } = await db.from("clients").select("*").eq("id", id).eq("company_id", ctx.company.id).maybeSingle();
   if (!c) notFound();
 
-  const [contactsRes, creditRes, shipmentsRes] = await Promise.all([
+  const [contactsRes, creditRes, shipmentsRes, portalRes, portalInvitesRes] = await Promise.all([
     db.from("client_contacts").select("id, full_name, job_title, email, phone, is_primary").eq("client_id", id).order("is_primary", { ascending: false }).order("full_name"),
     canSeeCredit ? db.from("client_credit_terms").select("payment_terms_days, credit_limit, currency, notes, updated_at").eq("client_id", id).maybeSingle() : Promise.resolve({ data: null }),
     canSeeShipments
       ? db.from("shipments").select("id, reference, direction, status, commodity, eta, created_at", { count: "exact" }).eq("client_id", id).order("created_at", { ascending: false }).limit(50)
       : Promise.resolve({ data: [], count: 0 }),
+    canManagePortal ? db.rpc("client_portal_accounts", { p_client_id: id }) : Promise.resolve({ data: [] as PortalAccount[] }),
+    canManagePortal
+      ? db
+          .from("company_invitations")
+          .select("id, email, expires_at")
+          .eq("client_id", id)
+          .eq("kind", "client")
+          .is("accepted_at", null)
+          .is("revoked_at", null)
+          .gt("expires_at", new Date().toISOString())
+          .order("created_at", { ascending: false })
+      : Promise.resolve({ data: [] as PortalInvite[] }),
   ]);
+  const portalAccounts = portalRes.data ?? [];
+  const portalInvites = portalInvitesRes.data ?? [];
   const contacts = contactsRes.data ?? [];
   const credit = creditRes.data;
   const shipments = shipmentsRes.data ?? [];
@@ -154,6 +173,51 @@ export default async function ClientDetailPage({ params, searchParams }: Props) 
           {canEdit && <ContactForm clientId={id} />}
         </CardContent>
       </Card>
+
+      {canManagePortal && (
+        <Card className="shadow-surface" data-testid="portal-access">
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <KeyRound className="size-4 text-primary" aria-hidden="true" />
+              <CardTitle className="text-sm">Client portal access</CardTitle>
+            </div>
+            <CardDescription>
+              People at this client who can sign in to see their shipments and invoices and send booking requests.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {portalAccounts.length === 0 && portalInvites.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No one at this client has portal access yet.</p>
+            ) : (
+              <ul className="divide-y rounded-md border text-sm" aria-label="Portal accounts">
+                {portalAccounts.map((a) => (
+                  <li key={a.portal_user_id} className="flex flex-wrap items-center gap-2 px-3 py-2">
+                    <span className="font-medium">{a.full_name || a.email}</span>
+                    <span className="text-muted-foreground">{a.email}</span>
+                    <StatusBadge tone={a.status === "active" ? "success" : "warning"} label={a.status === "active" ? "Active" : "Suspended"} />
+                    <span className="ml-auto">
+                      <PortalUserControls clientId={id} portalUserId={a.portal_user_id} status={a.status} />
+                    </span>
+                  </li>
+                ))}
+                {portalInvites.map((i) => (
+                  <li key={i.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
+                    <span className="font-medium">{i.email}</span>
+                    <StatusBadge tone="neutral" label="Invited" />
+                    <span className="text-muted-foreground">expires {dFmt.format(new Date(i.expires_at))}</span>
+                    <span className="ml-auto">
+                      <RevokeInvitationButton invitationId={i.id} clientId={id} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {active && (
+              <InviteClientForm clientId={id} suggestedEmails={contacts.map((k) => k.email).filter((e): e is string => Boolean(e))} />
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {canSeeCredit && (
         <Card className="shadow-surface" data-testid="credit-terms">

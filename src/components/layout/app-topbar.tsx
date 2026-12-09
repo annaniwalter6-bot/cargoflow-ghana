@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useRef } from "react";
-import { Bell, LogOut, UserRound } from "lucide-react";
+import { Bell, Building2, LogOut, UserRound } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -34,6 +34,8 @@ export interface TopbarUser {
   fullName: string;
   email: string;
   roleName: string;
+  /** CargoFlow platform administrator (sees the platform console link). */
+  isPlatformAdmin?: boolean;
 }
 
 export interface TopbarAlert {
@@ -126,6 +128,14 @@ function UserMenu({ user }: { user: TopbarUser }) {
               My profile
             </Link>
           </DropdownMenuItem>
+          {user.isPlatformAdmin && (
+            <DropdownMenuItem asChild>
+              <Link href="/platform">
+                <Building2 aria-hidden="true" />
+                Platform console
+              </Link>
+            </DropdownMenuItem>
+          )}
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => formRef.current?.requestSubmit()}>
             <LogOut aria-hidden="true" />

@@ -1,10 +1,9 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
-import { getPublicEnv } from "@/lib/env/public";
+import { appOrigin } from "@/lib/app-origin";
 import { errorState, formString, successState, zodFieldErrors, type ActionState } from "@/lib/forms";
 import { sanitizeNext } from "@/lib/auth/routes";
 import { createClient } from "@/lib/supabase/server";
@@ -46,17 +45,6 @@ async function auditAuthEvent(supabase: ServerSupabase, userId: string, action: 
   } catch {
     console.error("audit event failed:", action);
   }
-}
-
-async function appOrigin(): Promise<string | null> {
-  const configured = getPublicEnv().NEXT_PUBLIC_APP_URL;
-  if (configured) return configured.replace(/\/$/, "");
-  // Without a configured URL, only trust the request host outside production
-  // (Host-header injection could otherwise poison password-reset links).
-  if (process.env.NODE_ENV === "production") return null;
-  const h = await headers();
-  const host = h.get("host");
-  return host ? `http://${host}` : null;
 }
 
 export async function loginAction(_prev: ActionState, formData: FormData): Promise<ActionState> {

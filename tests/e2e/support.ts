@@ -35,6 +35,8 @@ export const USERS = {
   reset: { key: "reset", email: email("reset"), fullName: "Efua Reset", role: "operations_staff", company: "A" },
   profile: { key: "profile", email: email("profile"), fullName: "Ato Profile", role: "operations_staff", company: "A" },
   otherAdmin: { key: "otherAdmin", email: email("other-admin"), fullName: "Other Admin", role: "super_admin", company: "B" },
+  /** CargoFlow platform administrator (also a member of company B, like the owner of their own company). */
+  platform: { key: "platform", email: email("platform"), fullName: "Nana Platform", role: "operations_staff", company: "B" },
   imp: { key: "imp", email: email("import-officer"), fullName: "Ama Imports", role: "import_officer", company: "A" },
   exp: { key: "exp", email: email("export-officer"), fullName: "Kojo Exports", role: "export_officer", company: "A" },
 } as const satisfies Record<string, SeedUser>;

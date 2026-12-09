@@ -4,6 +4,7 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppTopbar } from "@/components/layout/app-topbar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { getTopbarAlerts } from "@/features/dashboard/metrics";
+import { isPlatformAdmin } from "@/lib/auth/context";
 import { requireStaff } from "@/lib/auth/guards";
 
 function environmentLabel(): string | undefined {
@@ -25,7 +26,7 @@ function environmentLabel(): string | undefined {
  */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireStaff();
-  const alerts = await getTopbarAlerts(ctx);
+  const [alerts, platformAdmin] = await Promise.all([getTopbarAlerts(ctx), isPlatformAdmin()]);
 
   // Persist the collapsed/expanded state across reloads (cookie set by SidebarProvider).
   const cookieStore = await cookies();
@@ -42,7 +43,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <SidebarInset className="min-w-0 bg-background">
         <AppTopbar
           environmentLabel={environmentLabel()}
-          user={{ fullName: ctx.profile.fullName, email: ctx.profile.email, roleName: ctx.role.name }}
+          user={{ fullName: ctx.profile.fullName, email: ctx.profile.email, roleName: ctx.role.name, isPlatformAdmin: platformAdmin }}
           alerts={alerts}
         />
         <div className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</div>

@@ -30,10 +30,22 @@ export type ClientContext = {
   clientIds: string[];
 };
 
+/** A staff workspace that exists but is not usable yet (or any more). */
+export type InactiveWorkspace = {
+  companyName: string;
+  companyStatus: "pending" | "suspended" | "active";
+  membershipStatus: string;
+  reason: string | null;
+};
+
 export type AuthContext =
   | { status: "anonymous" }
-  /** Signed in but has no active staff membership or portal link (or is deactivated). */
-  | { status: "no_access"; userId: string; profile: AuthProfile | null }
+  /**
+   * Signed in but without an active staff membership or portal link (or the
+   * account is deactivated). `workspace` is set when the user belongs to a
+   * company that is awaiting approval or suspended, or was suspended from it.
+   */
+  | { status: "no_access"; userId: string; profile: AuthProfile | null; workspace: InactiveWorkspace | null }
   | StaffContext
   | ClientContext;
 
@@ -66,7 +78,7 @@ export const getAuthContext = cache(async (): Promise<AuthContext> => {
       }
     : null;
 
-  if (!profile || !profile.isActive) return { status: "no_access", userId, profile };
+  if (!profile || !profile.isActive) return { status: "no_access", userId, profile, workspace: null };
 
   // Staff membership (first active one; multi-company switching comes later).
   const { data: membership } = await supabase
@@ -127,7 +139,26 @@ export const getAuthContext = cache(async (): Promise<AuthContext> => {
     }
   }
 
-  return { status: "no_access", userId, profile };
+  // Companies that are pending approval or suspended grant nothing (RLS); this
+  // definer RPC tells the user which state they are in.
+  const { data: ws } = await supabase.rpc("my_workspace_status");
+  const row = ws?.[0];
+  const workspace: InactiveWorkspace | null = row
+    ? {
+        companyName: row.company_name,
+        companyStatus: row.company_status as InactiveWorkspace["companyStatus"],
+        membershipStatus: row.membership_status,
+        reason: row.status_reason ?? null,
+      }
+    : null;
+  return { status: "no_access", userId, profile, workspace };
+});
+
+/** Is the signed-in user a CargoFlow platform administrator? (DB-checked.) */
+export const isPlatformAdmin = cache(async (): Promise<boolean> => {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("am_i_platform_admin");
+  return data === true;
 });
 
 /** Fire-and-forget audit event for the current user's company (never throws). */
