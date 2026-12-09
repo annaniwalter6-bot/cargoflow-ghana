@@ -34,7 +34,8 @@ test.describe("customs & port", () => {
     await addDecl.locator("summary").click();
     await addDecl.getByLabel("Status").selectOption("lodged");
     await addDecl.getByRole("button", { name: "Add declaration" }).click();
-    await expect(addDecl.locator('[role="alert"]')).toContainText("correct the highlighted fields");
+    await expect(addDecl.getByText("Please correct the highlighted fields.")).toBeVisible();
+    await expect(addDecl.getByText("Enter the ICUMS declaration number once it is lodged")).toBeVisible();
     await addDecl.getByLabel("ICUMS declaration number").fill(number);
     await addDecl.getByRole("button", { name: "Add declaration" }).click();
     const decls = panel.getByRole("list", { name: "Customs declarations" });
