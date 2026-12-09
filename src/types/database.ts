@@ -969,6 +969,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"schedule_import_runs": {
+                  Row: {
+                    "company_id": string,"created_at": string,"email_received_at": string | null,"file_name": string | null,"generated_at": string | null,"id": number,"inserted": number,"issues": NonNullable<Json>,"message": string | null,"row_count": number,"shipments_updated": number,"source": string,"source_reference": string,"status": string,"unchanged": number,"updated": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"created_at"?: string,"email_received_at"?: string | null,"file_name"?: string | null,"generated_at"?: string | null,"id"?: never,"inserted"?: number,"issues"?: NonNullable<Json>,"message"?: string | null,"row_count"?: number,"shipments_updated"?: number,"source": string,"source_reference": string,"status": string,"unchanged"?: number,"updated"?: number
+                  }
+                  Update: {
+                    "company_id"?: string,"created_at"?: string,"email_received_at"?: string | null,"file_name"?: string | null,"generated_at"?: string | null,"id"?: never,"inserted"?: number,"issues"?: NonNullable<Json>,"message"?: string | null,"row_count"?: number,"shipments_updated"?: number,"source"?: string,"source_reference"?: string,"status"?: string,"unchanged"?: number,"updated"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "schedule_import_runs_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"shipment_containers": {
                   Row: {
                     "company_id": string,"container_id": string,"created_at": string,"created_by": string | null,"demurrage_free_days": number | null,"detention_free_days": number | null,"id": string,"seal_number": string | null,"shipment_id": string,"updated_at": string
@@ -1489,14 +1509,14 @@ isOneToOne: false
                   ]
                 },"vessel_schedules": {
                   Row: {
-                    "ata": string | null,"atd": string | null,"company_id": string,"created_at": string,"created_by": string | null,"eta": string | null,"etd": string | null,"id": string,"imo_number": string | null,"last_verified_at": string | null,"manifest_reference": string | null,"notes": string | null,"port": string,"shipping_line_id": string | null,"source": string,"source_reference": string | null,"terminal": string | null,"updated_at": string,"vessel_name": string,"voyage_number": string
+                    "ata": string | null,"atb": string | null,"atd": string | null,"berth": string | null,"berthing_status": string | null,"booking_cutoff": string | null,"company_id": string,"created_at": string,"created_by": string | null,"eta": string | null,"etb": string | null,"etd": string | null,"gate_closes": string | null,"id": string,"imo_number": string | null,"last_verified_at": string | null,"manifest_reference": string | null,"notes": string | null,"port": string,"service": string | null,"shipping_line_id": string | null,"source": string,"source_reference": string | null,"terminal": string | null,"updated_at": string,"vessel_name": string,"voyage_number": string,"voyage_out": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "ata"?: string | null,"atd"?: string | null,"company_id": string,"created_at"?: string,"created_by"?: string | null,"eta"?: string | null,"etd"?: string | null,"id"?: string,"imo_number"?: string | null,"last_verified_at"?: string | null,"manifest_reference"?: string | null,"notes"?: string | null,"port": string,"shipping_line_id"?: string | null,"source"?: string,"source_reference"?: string | null,"terminal"?: string | null,"updated_at"?: string,"vessel_name": string,"voyage_number": string
+                    "ata"?: string | null,"atb"?: string | null,"atd"?: string | null,"berth"?: string | null,"berthing_status"?: string | null,"booking_cutoff"?: string | null,"company_id": string,"created_at"?: string,"created_by"?: string | null,"eta"?: string | null,"etb"?: string | null,"etd"?: string | null,"gate_closes"?: string | null,"id"?: string,"imo_number"?: string | null,"last_verified_at"?: string | null,"manifest_reference"?: string | null,"notes"?: string | null,"port": string,"service"?: string | null,"shipping_line_id"?: string | null,"source"?: string,"source_reference"?: string | null,"terminal"?: string | null,"updated_at"?: string,"vessel_name": string,"voyage_number": string,"voyage_out"?: string | null
                   }
                   Update: {
-                    "ata"?: string | null,"atd"?: string | null,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"eta"?: string | null,"etd"?: string | null,"id"?: string,"imo_number"?: string | null,"last_verified_at"?: string | null,"manifest_reference"?: string | null,"notes"?: string | null,"port"?: string,"shipping_line_id"?: string | null,"source"?: string,"source_reference"?: string | null,"terminal"?: string | null,"updated_at"?: string,"vessel_name"?: string,"voyage_number"?: string
+                    "ata"?: string | null,"atb"?: string | null,"atd"?: string | null,"berth"?: string | null,"berthing_status"?: string | null,"booking_cutoff"?: string | null,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"eta"?: string | null,"etb"?: string | null,"etd"?: string | null,"gate_closes"?: string | null,"id"?: string,"imo_number"?: string | null,"last_verified_at"?: string | null,"manifest_reference"?: string | null,"notes"?: string | null,"port"?: string,"service"?: string | null,"shipping_line_id"?: string | null,"source"?: string,"source_reference"?: string | null,"terminal"?: string | null,"updated_at"?: string,"vessel_name"?: string,"voyage_number"?: string,"voyage_out"?: string | null
                   }
                   Relationships: [
                     {

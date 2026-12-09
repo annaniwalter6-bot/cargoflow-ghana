@@ -46,6 +46,7 @@ import {
 import { removePartyAction } from "@/features/bookings/actions";
 import { PartyForm } from "@/features/bookings/components/party-form";
 import { PARTY_ROLE_LABELS, type PartyRole } from "@/features/bookings/constants";
+import { BERTHING_STATUS_LABELS, BERTHING_STATUS_TONES } from "@/features/vessels/mps-berthing";
 import { profileNames, shipmentActivity, shippingLineOptions, staffOptions, type ActivityItem, type Option } from "@/features/shipments/queries";
 import { deleteDocumentAction, removeMilestoneAction } from "@/features/shipments/actions";
 import { TASK_STATUS_LABELS, isTaskOverdue, type TaskStatus } from "@/features/tasks/constants";
@@ -170,7 +171,7 @@ export default async function ShipmentDetailPage({ params, searchParams }: Props
   const db = await createClient();
   const { data: s } = await db
     .from("shipments")
-    .select("*, clients(id, name, client_code), shipping_lines(name), vessel_schedules(id, vessel_name, voyage_number, port, eta, ata)")
+    .select("*, clients(id, name, client_code), shipping_lines(name), vessel_schedules(id, vessel_name, voyage_number, port, eta, ata, etb, atb, etd, berth, berthing_status, booking_cutoff, gate_closes, last_verified_at)")
     .eq("id", id)
     .eq("company_id", ctx.company.id)
     .maybeSingle();
@@ -319,6 +320,30 @@ export default async function ShipmentDetailPage({ params, searchParams }: Props
                   <Field label="Actual arrival">{s.ata ? fmtDate(s.ata) : null}</Field>
                   <Field label="Shipment date">{s.shipment_date ? fmtDate(s.shipment_date) : null}</Field>
                 </dl>
+                {s.vessel_schedules?.berthing_status && (
+                  <dl className="grid gap-4 rounded-md border bg-muted/30 p-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="case-vessel-status">
+                    <Field label="Vessel at Tema">
+                      <StatusBadge
+                        tone={BERTHING_STATUS_TONES[s.vessel_schedules.berthing_status] ?? "neutral"}
+                        label={`${BERTHING_STATUS_LABELS[s.vessel_schedules.berthing_status] ?? s.vessel_schedules.berthing_status}${s.vessel_schedules.berth ? ` · ${s.vessel_schedules.berth}` : ""}`}
+                      />
+                    </Field>
+                    <Field label={s.vessel_schedules.atb ? "Berthed" : "Expected berthing"}>
+                      {s.vessel_schedules.atb ?? s.vessel_schedules.etb ? fmtDateTime(s.vessel_schedules.atb ?? s.vessel_schedules.etb) : null}
+                    </Field>
+                    {direction === "export" ? (
+                      <>
+                        <Field label="Booking cut-off">{s.vessel_schedules.booking_cutoff ? fmtDateTime(s.vessel_schedules.booking_cutoff) : null}</Field>
+                        <Field label="Gate closes">{s.vessel_schedules.gate_closes ? fmtDateTime(s.vessel_schedules.gate_closes) : null}</Field>
+                      </>
+                    ) : (
+                      <Field label="Vessel ETD">{s.vessel_schedules.etd ? fmtDateTime(s.vessel_schedules.etd) : null}</Field>
+                    )}
+                    <div className="text-xs text-muted-foreground sm:col-span-2 lg:col-span-4">
+                      From the MPS berthing schedule{s.vessel_schedules.last_verified_at ? `, checked ${fmtDateTime(s.vessel_schedules.last_verified_at)}` : ""}. Dates on this case follow the vessel automatically while the case is open.
+                    </div>
+                  </dl>
+                )}
                 <dl className="grid gap-4 border-t pt-4 sm:grid-cols-2 lg:grid-cols-4">
                   <Field label="Quantity">{s.quantity !== null ? `${num.format(s.quantity)} ${s.quantity_unit ?? ""}` : null}</Field>
                   <Field label="Gross weight">{s.gross_weight_kg !== null ? `${num.format(Number(s.gross_weight_kg))} kg` : null}</Field>

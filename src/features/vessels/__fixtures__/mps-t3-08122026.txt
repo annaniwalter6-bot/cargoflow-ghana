@@ -1,0 +1,112 @@
+                                                                                       MPS BERTHING SCHEDULE
+                                                                                                                                 BOOKING                                                      BERTHING
+          VESSEL        LINE OP.   BERTH      LOA       VOY. IN    VOY. OUT    DRAFT   SERVICE   ETA / ATA       ETB / ATB                       GATE CLOSES          ETD          STATUS
+                                                                                                                                  CUTOFF                                                       WINDOW
+         MH PERSEUS       COS      Berth 19   272.00     101W        101E      14.90    WAX3     05/12/26 1355   08/12/26 0518   01/12/26 0559    07/12/26 0559   09/12/26 0910   ALONGSIDE
+
+
+   MAERSK HANGZHOU        MAE      Berth 20   353.02     644W        649E      16.40    FEW3     04/12/26 1000   05/12/26 1128   29/11/26 0559    02/12/26 2359   09/12/26 1940   ALONGSIDE
+
+
+   MAERSK CAMEROUN        MAE      Berth17    249.00     646S        649N      14.40    WAF6     29/11/26 1214   08/12/26 0105   25/11/26 0559    29/11/26 0559   09/12/26 1910   ALONGSIDE
+
+
+        MSC TASMAN VI     MSC      Berth18    278.00    IW639A      IW639A     12.85     IAS     26/11/26 1500   07/12/26 2100   24/11/26 0559    26/11/26 0559   08/12/26 2350   ALONGSIDE
+
+
+       LIMARKO BREEZE     COS      Berth 19   175.41     630S        630N      10.80    MWAX     08/12/26 1800   17/12/26 1755   11/12/26 0559    13/12/26 0559   18/12/26 0620   ANCHORAGE
+
+
+       EXPRESS BRAZIL     CMA      Berth18    223.00   KOR0N0N19   KOR0N0N19   11.40    EUF5     07/12/26 0345   10/12/26 2355   07/12/26 1700    09/12/26 0559   12/12/26 0000   ANCHORAGE
+
+
+         MSC ORION        MSC      Berth 20   366.00    FY650R      FY650R     14.80    AFEX     06/12/26 2106   09/12/26 2200   03/12/26 0559    05/12/26 0559   12/12/26 0420   ANCHORAGE
+
+
+          VENETIA         HLC      Berth17    268.80     2647S       2647N     12.50    WWA      06/12/26 2020   12/12/26 1100   02/12/26 0559    08/12/26 0559   13/12/26 1020   ANCHORAGE
+
+
+       MSC CONAKRY IV     MSC      Berth18    260.00    UF644A      UF644A     11.70    USWA     06/12/26 2008   14/12/26 0710   11/12/26 0559    13/12/26 0559   15/12/26 0550   ANCHORAGE
+
+
+       MAERSK INCHEON     MAE      Berth18    231.00     643S        645N      13.30     23J     06/12/26 1732   09/12/26 0130   03/12/26 1759    05/12/26 1759   10/12/26 2120   ANCHORAGE
+
+
+        CMA CGM KRIBI     CMA      Berth17    255.00   0MSOHE1MA 0MSOHE1MA     11.00    MW1      05/12/26 1430   09/12/26 2155   02/12/26 0559    05/12/26 0559   11/12/26 0310   ANCHORAGE
+
+
+       MAERSK CUANZA      MAE      Berth 19   249.00     644W        649E      14.00    MW2      05/12/26 1320   12/12/26 1500   06/12/26 0559    08/12/26 0559   13/12/26 1530   ANCHORAGE
+
+
+       YOKOHAMA STAR      HLC      Berth18    260.00     2641W       2641E     11.60    MIAX     05/12/26 1200   12/12/26 0210   09/12/26 0559    11/12/26 0559   13/12/26 0230   ANCHORAGE
+
+
+  MAERSK REGENSBURG       MAE      Berth18    148.00     644S        644N       7.40    SPOT     04/12/26 0830   10/12/26 1340   06/12/26 0559    08/12/26 0559   11/12/26 1050   ANCHORAGE
+
+
+       SEASPAN LUMACO     HLC      Berth 19   260.00     2643S       2647N     10.50    WAX      04/12/26 0800   09/12/26 1110   02/12/26 0559    05/12/26 0559   10/12/26 1100   ANCHORAGE
+
+
+         LM HERMES        MAE      Berth 19   147.85     647N        648S       6.40     23N     03/12/26 1600   10/12/26 1500   07/12/26 0559    09/12/26 0559   11/12/26 0900   ANCHORAGE
+
+
+        KOTA SYDNEY       PIL      Berth17    272.00     0117W       0118E              SWS      08/12/26 1000   11/12/26 0600   08/12/26 0559    10/12/26 0559   12/12/26 0520   ESTIMATED
+
+
+        MSC SYDNEY VI     MSC      Berth 19   279.00    IW644A      IW644A              NWC      08/12/26 1800   11/12/26 1410   08/12/26 1700    10/12/26 0559   12/12/26 1220   ESTIMATED
+
+
+        MSC KRITTIKA      MSC      Berth 20   202.00    WV648R      WV651A              GGF      09/12/26 0600   12/12/26 0605   09/12/26 0559    11/12/26 0559   13/12/26 0240   ESTIMATED
+
+
+        MAERSK AVON       MAE      Berth 20   155.00     648N        649S                23N     09/12/26 1200   12/12/26 0820   09/12/26 0559    11/12/26 0559   13/12/26 0500   ESTIMATED
+
+
+        TEMA EXPRESS      HLC      Berth18    260.00     2644S       2648N              WAX      09/12/26 0400   13/12/26 0500   10/12/26 0559    12/12/26 0559   14/12/26 0500   ESTIMATED
+
+
+
+Page       1 of 2                                                                                                                                    MPS/GHTEM/TEMA/TEMA/user         08/12/26 16:02
+                                                                                                                                 BOOKING                                                      BERTHING
+          VESSEL        LINE OP.   BERTH      LOA       VOY. IN    VOY. OUT    DRAFT   SERVICE   ETA / ATA       ETB / ATB                       GATE CLOSES          ETD         STATUS
+                                                                                                                                  CUTOFF                                                       WINDOW
+       MAERSK HAMBURG     MAE      Berth 20   353.02     645W        650E               FEW3     12/12/26 0100   13/12/26 0700   10/12/26 0559    12/12/26 0559   16/12/26 0140   ESTIMATED
+
+
+        MAERSK CAIRO      MAE      Berth17    249.00     647S        650N               WAF6     12/12/26 1400   13/12/26 1250   10/12/26 0559    12/12/26 0559   15/12/26 0010   ESTIMATED
+
+
+            VELA          GSL      Berth 19   264.00     0644E       0644E              WAX3     10/12/26 1000   13/12/26 1810   10/12/26 0559    12/12/26 0559   14/12/26 1550   ESTIMATED
+
+
+  MSC FOLEGANDROS VI      MSC      Berth 19   278.94    IW641A      IW641A               IAS     09/12/26 1800   14/12/26 1820   11/12/26 0559    13/12/26 0559   15/12/26 1550   ESTIMATED
+
+
+           BOSTON         MAE      Berth17    247.00     645S        647N                23J     12/12/26 0648   15/12/26 0305   12/12/26 0559    14/12/26 0559   16/12/26 0810   ESTIMATED
+
+
+       MSC CAMEROON       MSC      Berth18    260.00    NY647A      NY651R              NWC      12/12/26 0600   15/12/26 0810   12/12/26 0559    14/12/26 0559   16/12/26 0750   ESTIMATED
+
+
+             LISA         MAE      Berth 19   261.10     645S        649N               WAF3     11/12/26 2000   15/12/26 1850   12/12/26 0559    14/12/26 0559   16/12/26 1120   ESTIMATED
+
+
+          MSC KATIE       MSC      Berth 20   365.88    FY643A      FY651R              AFEX     13/12/26 0600   16/12/26 0635   13/12/26 0559    15/12/26 0559   18/12/26 2310   ESTIMATED
+
+
+         MSC CADIZ VI     MSC      Berth18    270.00    ML650R      ML650R              WAM      11/12/26 0600   16/12/26 1130   13/12/26 0559    15/12/26 0559   17/12/26 1120   ESTIMATED
+
+
+        MAERSK FRIO       MAE      Berth17    265.00     645W        649E               MW1      14/12/26 1630   16/12/26 1140   13/12/26 0559    15/12/26 0559   17/12/26 2010   ESTIMATED
+
+
+         KOTA CABAR       PIL      Berth 19   299.97   KCBR0102W     0103E              SWS      15/12/26 0100   16/12/26 1440   13/12/26 0559    15/12/26 0559   17/12/26 1550   ESTIMATED
+
+
+   CMA CGM PREGOLIA       CMA      Berth18    195.00   KOR1H0N19   KOR1H0N19            EUF5     11/12/26 1000   17/12/26 1500   14/12/26 0559    16/12/26 0559   18/12/26 1020   ESTIMATED
+
+
+
+
+Page       2 of 2                                                                                                                                    MPS/GHTEM/TEMA/TEMA/user         08/12/26 16:02
+
