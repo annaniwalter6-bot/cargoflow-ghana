@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Download, Eye, ListOrdered, Lock, Pencil, ReceiptText } from "lucide-react";
+import { Download, Eye, ListOrdered, Lock, Pencil, ReceiptText, Wallet } from "lucide-react";
 
 import { EmptyState } from "@/components/data/empty-state";
 import { StatusBadge } from "@/components/data/status-badge";
@@ -15,6 +15,8 @@ import { invoiceDisplayNumber, invoiceStatusLabel, invoiceStatusTone, isEditable
 import { historyFromAudit } from "@/features/invoices/history";
 import { loadInvoice, loadInvoiceHistory } from "@/features/invoices/queries";
 import { todayGh } from "@/features/dashboard/metrics";
+import { InvoicePaymentHistory } from "@/features/payments/components/invoice-payments";
+import { invoicePayments } from "@/features/payments/queries";
 import { profileNames } from "@/features/shipments/queries";
 import { checkPermission } from "@/lib/auth/guards";
 import { hasPermission } from "@/lib/auth/permissions";
@@ -62,6 +64,9 @@ export default async function InvoicePage({ params, searchParams }: Props) {
   const draft = isEditable(invoice.status);
   const canEdit = draft && hasPermission(ctx.permissions, "invoices.draft");
   const canApprove = hasPermission(ctx.permissions, "invoices.approve");
+  const canSeePayments = hasPermission(ctx.permissions, "finance.view");
+  const canRecordPayment = hasPermission(ctx.permissions, "finance.manage") && (invoice.status === "issued" || invoice.status === "partially_paid");
+  const payments = canSeePayments && invoice.invoice_number ? await invoicePayments(db, invoice.id) : null;
   const auditRows = hasPermission(ctx.permissions, "finance.view") ? await loadInvoiceHistory(db, ctx.company.id, invoice.id) : null;
   const history = auditRows ? historyFromAudit(auditRows) : null;
   const names = await profileNames(db, [
@@ -99,6 +104,14 @@ export default async function InvoicePage({ params, searchParams }: Props) {
                 Download PDF
               </a>
             </Button>
+            {canRecordPayment && (
+              <Button asChild className="h-9">
+                <Link href={`/payments/new?invoice=${invoice.id}`}>
+                  <Wallet className="size-4" aria-hidden="true" />
+                  Record payment
+                </Link>
+              </Button>
+            )}
             {canEdit && (
               <Button asChild className="h-9">
                 <Link href={`/invoices/${invoice.id}/edit`}>
@@ -213,6 +226,8 @@ export default async function InvoicePage({ params, searchParams }: Props) {
           </div>
         </CardContent>
       </Card>
+
+      {canSeePayments && invoice.invoice_number && <InvoicePaymentHistory rows={payments} currency={currency} balanceDue={invoice.balance_due} />}
 
       <ApprovalHistory events={history} names={names} />
     </div>

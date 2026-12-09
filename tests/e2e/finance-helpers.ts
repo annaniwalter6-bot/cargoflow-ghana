@@ -44,3 +44,20 @@ export async function rpcOrThrow(db: SupabaseClient, fn: string, args: Record<st
   const { error } = await db.rpc(fn, args);
   if (error) throw new Error(`${fn}: ${error.message}`);
 }
+
+/** Drafts (accountant), approves and issues (administrator) a no-tax invoice; returns its id and number. */
+export async function apiIssuedInvoice(
+  accountant: SupabaseClient,
+  admin: SupabaseClient,
+  clientName: string,
+  amount: number,
+  currency: "GHS" | "USD" = "GHS",
+  rate?: number,
+): Promise<{ id: string; number: string }> {
+  const id = await apiDraft(accountant, clientName, { description: `E2E Fee ${amount}`, quantity: 1, unit_price: amount }, currency);
+  await rpcOrThrow(accountant, "submit_invoice", { p_invoice_id: id });
+  await rpcOrThrow(admin, "approve_invoice", { p_invoice_id: id });
+  const { data, error } = await admin.rpc("issue_invoice", { p_invoice_id: id, ...(rate ? { p_exchange_rate: rate } : {}) });
+  if (error) throw new Error(`issue_invoice: ${error.message}`);
+  return { id, number: data as string };
+}
