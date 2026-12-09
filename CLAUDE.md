@@ -21,15 +21,15 @@ CargoFlow Ghana is a multi-tenant freight forwarding, import/export shipment man
 - **Security Rules:** Enforce authorization in backend + PostgreSQL RLS (never frontend-only). Never expose `SUPABASE_SECRET_KEY` or server env modules to client components (ESLint enforces this for `src/components/**`). Maintain an append-only audit trail for sensitive actions.
 - **Design Direction:** Dark navy primary chrome, clean white/light-grey surfaces, restrained blue accents, compact readable tables, collapsible responsive sidebar, serious enterprise logistics aesthetic.
 - **Phase 2 scope & decisions (owner, 2026-12-08):** requirements are the owner's prompt in `docs/phase-2-requirements.md` (source of truth); design in `docs/phase-2-plan.md`. References `CFG-IMP-YYYY-NNNNN` / `CFG-EXP-YYYY-NNNNN` (gap-free per company/direction/year); operational status Booked / In progress / On hold / Completed / Cancelled (milestones carry detail); a booking is a shipment in status Booked; sea freight (FCL/LCL); import officers manage only imports, export officers only exports (DB-enforced); CSV schedule import now, Excel later; credit terms are financial data (finance roles only); demurrage/detention tracked as days/deadlines only (no money in Phase 2).
-- **Workflow Rule:** Work in phases. Each phase must pass all security, unit and E2E tests and be approved by the owner before it is merged to `main` and the next phase starts. Phases 1, 2, 3 and 3.1 (VAT/NHIL/GETFund split) were approved on 2026-12-08. Next: the owner's Phase 4 prompt (finance screens) — do not start it before the prompt arrives.
+- **Workflow Rule:** Work in phases. Each phase must pass all security, unit and E2E tests and be approved by the owner before it is merged to `main` and the next phase starts. Phases 1, 2, 3 and 3.1 (VAT/NHIL/GETFund split) were approved on 2026-12-08; Phase 4 (finance screens, Tasks 1, 2, 3, 5, 6; no Task 4 prompt was received) was approved, merged and deployed to staging on 2026-12-09. Next: wait for the owner's next prompt (open items: expense screens, portal receipts, void/credit notes).
 
 ---
 
 ## 2. Current Git State
 
-- **`main` (`cf9dd3d`):** Phases 0–3.1 approved by the owner on 2026-12-08 (Phase 1 `2c2a454`, Phase 2 `dc574fd`, Phase 3 finance DB foundation `2d7227a`, Phase 3.1 tax split `cf9dd3d`). CI: typecheck, lint, 171 Vitest, build, 507 pgTAP, Playwright E2E. Staging DB has all migrations through `20261209100300`.
+- **`main`:** Phases 0–4 approved (Phase 4 merged via PRs #5–#9 on 2026-12-09). CI: typecheck, lint, 221 Vitest, build, 589 pgTAP, Playwright E2E (127 passed). Staging DB has all migrations through `20261209130000` (schema fingerprint matches a local build).
 - **Staging:** Supabase `cargoflow-ghana-staging` (ref `ignkuyowcpdpazimsbvc`, London) + Vercel project `cargoflow-ghana` (team `mr-ami-groupe`, functions in `lhr1`). Migrations are applied with the Supabase connector and the migration history is kept aligned to repo versions. All Vercel environments currently point at the STAGING database; create a separate production project before real use. Details: project doc `staging-environment.md`.
-- CI runs on pushes to `main` and `phase-2-wip`, and on every pull request. Open a draft PR from `phase-2-wip` into `main` to run CI (never merge it without approval).
+- CI runs on pushes to `main` and `phase-2-wip`, and on every pull request. Open a draft PR from the work branch into `main` to run CI (never merge it without approval).
 
 ---
 
@@ -127,23 +127,23 @@ Design and decisions: `docs/adr/0004-phase-3-finance-foundation.md`.
 
 ---
 
-## 4d. Phase 4 Task 1 — Invoice screens (branch `phase-4-invoices`; awaiting owner approval)
+## 4d. Phase 4 Task 1 — Invoice screens (approved; merged to `main` 2026-12-09)
 
 Design: `docs/adr/0005-phase-4-invoice-screens.md`. No migrations. `src/features/invoices/` (constants, schemas, queries, actions, components) and `/invoices` (list), `/invoices/new`, `/invoices/[id]`, `/invoices/[id]/edit` (drafts only), `/invoices/[id]/preview`. Totals/tax/numbers always come from the DB. No submit/approve UI yet (later task). E2E: `tests/e2e/invoices.spec.ts` (uses anon-key user clients to drive submit/approve/issue RPCs for the read-only test).
 
-## 4e. Phase 4 Task 2 — Approval & issuance (branch `phase-4-approval`, stacked on `phase-4-invoices`; awaiting owner approval)
+## 4e. Phase 4 Task 2 — Approval & issuance (approved; merged to `main` 2026-12-09)
 
 Design: `docs/adr/0006-phase-4-invoice-approval.md`. No migrations. `features/invoices/{workflow-actions,history,pdf}.ts`, `components/{invoice-workflow,invoice-approval}.tsx`, `/invoices/approvals`, `GET /api/invoices/[id]/pdf`, `src/lib/pdf/simple-pdf.ts` (no PDF dependency available). History comes from `audit_logs` (needs finance.view). E2E: `tests/e2e/invoice-approval.spec.ts`; shared API helpers in `tests/e2e/finance-helpers.ts`.
 
-## 4f. Phase 4 Task 3 — Client payments & receipts (branch `phase-4-payments`, stacked on `phase-4-approval`; awaiting owner approval)
+## 4f. Phase 4 Task 3 — Client payments & receipts (approved; merged to `main` 2026-12-09)
 
 Design: `docs/adr/0007-phase-4-client-payments.md`. Migration `20261209110000_finance_payment_recording.sql` (`record_client_payment` atomic + idempotent via `client_payments.submission_id`, `allocate_client_payment`); pgTAP `050_payments.test.sql`. `src/features/payments/`, `/payments` (+`new`, `[id]`), `GET /api/payments/[id]/receipt`, invoice page payment history. E2E: `tests/e2e/payments.spec.ts`.
 
-## 4g. Phase 4 Task 5 — Client portal invoices (branch `phase-4-portal-invoices`, stacked on `phase-4-payments`; awaiting owner approval; no Task 4 prompt received)
+## 4g. Phase 4 Task 5 — Client portal invoices (approved; merged to `main` 2026-12-09)
 
 Design: `docs/adr/0008-phase-4-portal-invoices.md`. Migration `20261209120000_portal_invoices.sql` (client-safe SECURITY DEFINER `portal_*` functions; no RLS on finance tables for portal users); pgTAP `060_portal_invoices.test.sql`. `src/features/portal/`, `/portal/invoices` (+`[id]`), `/portal/payments`, `GET /api/portal/invoices/[id]/pdf`, portal tabs. E2E: `tests/e2e/portal-invoices.spec.ts` with fixtures in `tests/e2e/portal-fixtures.ts`.
 
-## 4h. Phase 4 Task 6 — Financial dashboard & validation (branch `phase-4-dashboard`, stacked on `phase-4-portal-invoices`; awaiting owner approval)
+## 4h. Phase 4 Task 6 — Financial dashboard & validation (approved; merged to `main` 2026-12-09)
 
 Design: `docs/adr/0009-phase-4-financial-dashboard.md`. Migration `20261209130000_finance_dashboard.sql` (`finance_dashboard()` aggregate, finance.view only); pgTAP `070_finance_dashboard.test.sql`. `src/features/finance-dashboard/`, `/dashboard/finance`, live finance cards on `/dashboard`. E2E: `tests/e2e/finance-workflow.spec.ts` (full workflow + dashboard security). No expense UI yet (no Task 4 prompt).
 
