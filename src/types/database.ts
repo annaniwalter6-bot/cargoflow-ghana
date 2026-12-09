@@ -37,6 +37,76 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"booking_request_counters": {
+                  Row: {
+                    "company_id": string,"last_value": number,"year": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"last_value": number,"year": number
+                  }
+                  Update: {
+                    "company_id"?: string,"last_value"?: number,"year"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "booking_request_counters_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"booking_requests": {
+                  Row: {
+                    "cancelled_at": string | null,"cargo_address": string | null,"client_id": string,"client_notes": string | null,"commodity": string,"company_id": string,"container_count": number | null,"container_size": string | null,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decline_reason": string | null,"direction": string,"final_destination": string | null,"gross_weight_kg": number | null,"handled_by": string | null,"id": string,"load_type": string,"picked_up_at": string | null,"port_of_discharge": string,"port_of_loading": string,"preferred_date": string | null,"request_number": string,"shipment_id": string | null,"status": string,"submission_id": string | null,"submitted_at": string,"submitted_by": string | null,"updated_at": string,"volume_cbm": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancelled_at"?: string | null,"cargo_address"?: string | null,"client_id": string,"client_notes"?: string | null,"commodity": string,"company_id": string,"container_count"?: number | null,"container_size"?: string | null,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decline_reason"?: string | null,"direction": string,"final_destination"?: string | null,"gross_weight_kg"?: number | null,"handled_by"?: string | null,"id"?: string,"load_type": string,"picked_up_at"?: string | null,"port_of_discharge": string,"port_of_loading": string,"preferred_date"?: string | null,"request_number"?: string,"shipment_id"?: string | null,"status"?: string,"submission_id"?: string | null,"submitted_at"?: string,"submitted_by"?: string | null,"updated_at"?: string,"volume_cbm"?: number | null
+                  }
+                  Update: {
+                    "cancelled_at"?: string | null,"cargo_address"?: string | null,"client_id"?: string,"client_notes"?: string | null,"commodity"?: string,"company_id"?: string,"container_count"?: number | null,"container_size"?: string | null,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decline_reason"?: string | null,"direction"?: string,"final_destination"?: string | null,"gross_weight_kg"?: number | null,"handled_by"?: string | null,"id"?: string,"load_type"?: string,"picked_up_at"?: string | null,"port_of_discharge"?: string,"port_of_loading"?: string,"preferred_date"?: string | null,"request_number"?: string,"shipment_id"?: string | null,"status"?: string,"submission_id"?: string | null,"submitted_at"?: string,"submitted_by"?: string | null,"updated_at"?: string,"volume_cbm"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "booking_requests_client_id_company_id_fkey"
+      columns: ["client_id","company_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "booking_requests_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "booking_requests_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "booking_requests_handled_by_fkey"
+      columns: ["handled_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "booking_requests_shipment_id_company_id_fkey"
+      columns: ["shipment_id","company_id"]
+isOneToOne: false
+      referencedRelation: "shipments"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "booking_requests_submitted_by_fkey"
+      columns: ["submitted_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"client_contacts": {
                   Row: {
                     "client_id": string,"company_id": string,"created_at": string,"email": string | null,"full_name": string,"id": string,"is_primary": boolean,"job_title": string | null,"phone": string | null,"updated_at": string
@@ -1027,6 +1097,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"shipment_parties": {
+                  Row: {
+                    "company_id": string,"contact_person": string | null,"created_at": string,"created_by": string | null,"email": string | null,"id": string,"name": string,"notes": string | null,"phone": string | null,"role": string,"shipment_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"contact_person"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"name": string,"notes"?: string | null,"phone"?: string | null,"role": string,"shipment_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "company_id"?: string,"contact_person"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"name"?: string,"notes"?: string | null,"phone"?: string | null,"role"?: string,"shipment_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shipment_parties_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shipment_parties_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shipment_parties_shipment_id_company_id_fkey"
+      columns: ["shipment_id","company_id"]
+isOneToOne: false
+      referencedRelation: "shipments"
+      referencedColumns: ["id","company_id"]
+    }
+                  ]
                 },"shipment_reference_counters": {
                   Row: {
                     "company_id": string,"direction": string,"last_value": number,"year": number
@@ -1443,7 +1545,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "allocate_client_payment":
+            "accept_booking_request":
+{ Args: { "p_assigned_to"?: string,"p_booking_reference"?: string,"p_request_id": string,"p_shipping_line_id"?: string }; Returns: string
+                           },
+"allocate_client_payment":
 { Args: { "p_allocations": Json,"p_payment_id": string }; Returns: undefined
                            },
 "approve_invoice":
@@ -1451,6 +1556,9 @@ isOneToOne: false
                            },
 "change_shipment_status":
 { Args: { "p_note"?: string,"p_shipment_id": string,"p_to_status": string }; Returns: undefined
+                           },
+"decline_booking_request":
+{ Args: { "p_reason": string,"p_request_id": string }; Returns: undefined
                            },
 "finance_dashboard":
 { Args: { "p_company_id": string,"p_from": string,"p_to": string }; Returns: Json
@@ -1465,6 +1573,12 @@ isOneToOne: false
                            },
 "log_audit_event":
 { Args: { "p_action": string,"p_company_id": string,"p_entity_id"?: string,"p_entity_type"?: string,"p_metadata"?: Json }; Returns: undefined
+                           },
+"pick_up_booking_request":
+{ Args: { "p_request_id": string }; Returns: undefined
+                           },
+"portal_cancel_booking_request":
+{ Args: { "p_request_id": string }; Returns: undefined
                            },
 "portal_get_invoice":
 { Args: { "p_invoice_id": string }; Returns: {
@@ -1486,6 +1600,11 @@ isOneToOne: false
               "amount": number,"component": string,"item_id": string,"rate": number
             }[]
                            },
+"portal_list_booking_requests":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "cancelled_at": string,"cargo_address": string,"client_id": string,"client_name": string,"client_notes": string,"commodity": string,"container_count": number,"container_size": string,"decided_at": string,"decline_reason": string,"direction": string,"final_destination": string,"gross_weight_kg": number,"id": string,"load_type": string,"port_of_discharge": string,"port_of_loading": string,"preferred_date": string,"request_number": string,"shipment_id": string,"shipment_reference": string,"status": string,"submitted_at": string,"volume_cbm": number
+            }[]
+                           },
 "portal_list_invoices":
 { Args: Record<PropertyKey, never>; Returns: {
               "amount_paid": number,"balance_due": number,"client_id": string,"client_name": string,"currency": string,"due_date": string,"id": string,"invoice_number": string,"issue_date": string,"shipment_id": string,"shipment_reference": string,"status": string,"subtotal_disbursements": number,"subtotal_services": number,"tax_total": number,"total": number
@@ -1499,6 +1618,11 @@ isOneToOne: false
 "portal_list_shipments":
 { Args: Record<PropertyKey, never>; Returns: {
               "ata": string,"booking_reference": string,"client_id": string,"commodity": string,"container_count": number,"direction": string,"eta": string,"etd": string,"final_destination": string,"id": string,"load_type": string,"milestones_completed": number,"milestones_total": number,"port_of_discharge": string,"port_of_loading": string,"quantity": number,"quantity_unit": string,"reference": string,"shipment_date": string,"status": string,"updated_at": string,"vessel_name": string,"voyage_number": string
+            }[]
+                           },
+"portal_submit_booking_request":
+{ Args: { "p_cargo_address"?: string,"p_client_id": string,"p_commodity": string,"p_container_count"?: number,"p_container_size"?: string,"p_direction": string,"p_final_destination"?: string,"p_gross_weight_kg"?: number,"p_load_type": string,"p_notes"?: string,"p_port_of_discharge": string,"p_port_of_loading": string,"p_preferred_date"?: string,"p_submission_id": string,"p_volume_cbm"?: number }; Returns: {
+              "id": string,"request_number": string
             }[]
                            },
 "post_journal_entry":

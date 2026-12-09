@@ -34,6 +34,7 @@ describe("navigation filtering", () => {
   it("shows operations staff only operational modules and the dashboard", () => {
     expect(slugsFor(ROLE_PERMISSIONS.operations_staff)).toEqual([
       "dashboard",
+      "bookings",
       "shipments",
       "clients",
       "containers",
@@ -71,16 +72,16 @@ describe("navigation filtering", () => {
 
 describe("getBreadcrumbs", () => {
   it("labels modules and known sub-pages", () => {
-    expect(getBreadcrumbs("/clients")).toEqual([{ href: "/clients", label: "Clients & Bookings" }]);
+    expect(getBreadcrumbs("/clients")).toEqual([{ href: "/clients", label: "Clients" }]);
     expect(getBreadcrumbs("/clients/new")).toEqual([
-      { href: "/clients", label: "Clients & Bookings" },
+      { href: "/clients", label: "Clients" },
       { href: "/clients/new", label: "New" },
     ]);
     expect(getBreadcrumbs("/profile")).toEqual([{ href: "/profile", label: "My profile" }]);
   });
 
   it("skips unknown segments such as record ids", () => {
-    expect(getBreadcrumbs("/clients/3f1c2a")).toEqual([{ href: "/clients", label: "Clients & Bookings" }]);
+    expect(getBreadcrumbs("/clients/3f1c2a")).toEqual([{ href: "/clients", label: "Clients" }]);
     expect(getBreadcrumbs("/")).toEqual([]);
   });
 });

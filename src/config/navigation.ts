@@ -7,6 +7,7 @@ import {
   Container,
   FileText,
   History,
+  Inbox,
   Landmark,
   LayoutDashboard,
   ListChecks,
@@ -59,6 +60,14 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Operations",
     modules: [
       {
+        slug: "bookings",
+        title: "Booking Requests",
+        description: "Bookings requested by clients in the portal: pick up, accept (opens the case) or decline.",
+        icon: Inbox,
+        area: "operations",
+        phase: 5,
+      },
+      {
         slug: "shipments",
         title: "Shipments",
         description: "Import and export shipment files, milestones and status timeline.",
@@ -68,8 +77,8 @@ export const NAV_GROUPS: NavGroup[] = [
       },
       {
         slug: "clients",
-        title: "Clients & Bookings",
-        description: "Client accounts, contacts and booking intake.",
+        title: "Clients",
+        description: "Client accounts, contacts and portal access.",
         icon: Users,
         area: "operations",
         phase: 2,
@@ -204,7 +213,7 @@ export interface BreadcrumbEntry {
 
 /**
  * Breadcrumb trail for a pathname (excluding the root "CargoFlow" crumb), e.g.
- * `/clients/new` → Clients & Bookings › New. Unknown segments (such as record
+ * `/clients/new` → Clients › New. Unknown segments (such as record
  * ids) are skipped rather than echoed back into the UI.
  */
 export function getBreadcrumbs(pathname: string): BreadcrumbEntry[] {
@@ -225,6 +234,7 @@ export function getBreadcrumbs(pathname: string): BreadcrumbEntry[] {
  * page-level messaging — the database enforces the real access rules.
  */
 export const MODULE_PERMISSIONS: Record<string, Permission[]> = {
+  bookings: ["shipments.view"],
   shipments: ["shipments.view"],
   clients: ["clients.view"],
   containers: ["shipments.view"],

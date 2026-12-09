@@ -13,6 +13,7 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
@@ -32,9 +33,11 @@ interface AppSidebarProps {
    */
   permissions: readonly string[];
   companyName: string;
+  /** Counts shown next to a module (e.g. new booking requests). Zero hides the badge. */
+  badges?: Record<string, number>;
 }
 
-export function AppSidebar({ permissions, companyName }: AppSidebarProps) {
+export function AppSidebar({ permissions, companyName, badges = {} }: AppSidebarProps) {
   const pathname = usePathname();
   const { isMobile, setOpenMobile } = useSidebar();
   const groups = getVisibleGroups(permissions);
@@ -81,6 +84,12 @@ export function AppSidebar({ permissions, companyName }: AppSidebarProps) {
                           <span>{mod.title}</span>
                         </Link>
                       </SidebarMenuButton>
+                      {(badges[mod.slug] ?? 0) > 0 && (
+                        <SidebarMenuBadge className="rounded-full bg-warning px-1.5 text-[0.6875rem] font-semibold text-white" data-testid={`nav-badge-${mod.slug}`}>
+                          {badges[mod.slug]}
+                          <span className="sr-only"> new</span>
+                        </SidebarMenuBadge>
+                      )}
                     </SidebarMenuItem>
                   );
                 })}

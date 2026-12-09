@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2, FileText, Ship } from "lucide-react";
+import { Building2, FileText, Plus, Ship } from "lucide-react";
 
 import { EmptyState } from "@/components/data/empty-state";
 import { StatusBadge } from "@/components/data/status-badge";
 import { PageHeader } from "@/components/layout/page-header";
+import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DIRECTION_LABELS, SHIPMENT_STATUS_LABELS, SHIPMENT_STATUS_TONES, type Direction, type ShipmentStatus } from "@/features/shipments/constants";
 import { todayGh } from "@/features/dashboard/metrics";
@@ -52,6 +53,14 @@ export default async function PortalHomePage() {
         eyebrow="Client portal"
         title={`Welcome${ctx.profile.fullName ? `, ${ctx.profile.fullName}` : ""}`}
         description={`Your account with ${ctx.company.name}.`}
+        actions={
+          <Button asChild className="h-9">
+            <Link href="/portal/bookings/new">
+              <Plus className="size-4" aria-hidden="true" />
+              Request a booking
+            </Link>
+          </Button>
+        }
       />
 
       <section aria-labelledby="accounts-heading" className="space-y-3">
@@ -107,7 +116,7 @@ export default async function PortalHomePage() {
           </h2>
         </div>
         {shipments.length === 0 ? (
-          <EmptyState icon={Ship} title="No shipments yet" description="Shipments your forwarder books for you will appear here." />
+          <EmptyState icon={Ship} title="No shipments yet" description="Once a booking is confirmed, its shipment and progress appear here." />
         ) : (
           <ul className="grid gap-3" aria-label="Your shipments">
             {shipments.map((s) => (
