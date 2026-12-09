@@ -27,7 +27,7 @@ CargoFlow Ghana is a multi-tenant freight forwarding, import/export shipment man
 
 ## 2. Current Git State
 
-- **`main`:** Phases 0–4 and Phase 5 steps 1–3 approved (Phase 4 merged via PRs #5–#9, Phase 5 steps 1–3 via PR #10 on 2026-12-09). CI: typecheck, lint, 230 Vitest, build, 663 pgTAP, Playwright E2E (133 passed). Staging DB has all migrations through `20261210100000` (schema fingerprint matches a local build).
+- **`main`:** Phases 0–4 and Phase 5 steps 1–3 approved (Phase 4 merged via PRs #5–#9, Phase 5 steps 1–3 via PR #10 on 2026-12-09). CI: typecheck, lint, 230 Vitest, build, 663 pgTAP, Playwright E2E (133 passed). Staging DB has all migrations through `20261210110000` (schema fingerprint matches a local build).
 - **Staging:** Supabase `cargoflow-ghana-staging` (ref `ignkuyowcpdpazimsbvc`, London) + Vercel project `cargoflow-ghana` (team `mr-ami-groupe`, functions in `lhr1`). Migrations are applied with the Supabase connector and the migration history is kept aligned to repo versions. All Vercel environments currently point at the STAGING database; create a separate production project before real use. Details: project doc `staging-environment.md`.
 - CI runs on pushes to `main` and `phase-2-wip`, and on every pull request. Open a draft PR from the work branch into `main` to run CI (never merge it without approval).
 
@@ -157,7 +157,7 @@ Design: `docs/adr/0011-mps-berthing-schedule-email-import.md`. Owner request 202
 
 Vessel Schedules filters (PR #12, merged and live 2026-12-09, no migration): `src/features/vessels/list-params.ts` — shipping line dropdown, search also matches line names, status at port, default view `current` (not departed; departed = ATD or ETD more than a day past, because MPS never reports sailing times), `gate=48h` cut-off filter. Combined `or` groups use `andOfOrs()` with double-quoted values. E2E `tests/e2e/vessels.spec.ts`.
 
-Shared MPS schedule (ADR 0013, branch `shared-vessel-schedules`, in review): migration `20261210110000_shared_mps_schedule.sql` (`mps_berthing_reports`, `app.import_mps_berthing_schedule_all()` applies each report to every active company, `app.apply_latest_mps_schedule()` runs when a company is approved/reactivated); pgTAP `110_shared_mps_schedule.test.sql` (26). Script flag `--all-companies` (the scheduled task must use it).
+Shared MPS schedule (ADR 0013, merged PR #14 and live on staging 2026-12-09): migration `20261210110000_shared_mps_schedule.sql` (`mps_berthing_reports`, `app.import_mps_berthing_schedule_all()` applies each report to every active company, `app.apply_latest_mps_schedule()` runs when a company is approved/reactivated); pgTAP `110_shared_mps_schedule.test.sql` (26). Script flag `--all-companies`; the scheduled task uses it since 2026-12-09 (skip check: any `schedule_import_runs` row with that reference). The 8 Dec report was stored in `mps_berthing_reports` so newly approved companies receive it.
 
 ## 4k. Phase 6 — Self-service companies (approved; merged PR #13 and live on staging 2026-12-09)
 
