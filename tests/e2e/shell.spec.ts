@@ -21,8 +21,8 @@ test("dashboard KPIs are honest: a real figure or an explicit awaiting-data labe
 });
 
 test("unbuilt modules show an honest empty state, not mock data", async ({ page }) => {
-  await page.goto("/documents");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Documents");
+  await page.goto("/compliance");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Customs & Port");
   await expect(page.getByText("is not available yet")).toBeVisible();
 });
 

@@ -347,6 +347,7 @@ export async function registerDocumentAction(input: {
     return errorState(dbErrorMessage(error, "The document could not be saved."));
   }
   revalidatePath(`/shipments/${v.shipmentId}`);
+  revalidatePath("/documents");
   return successState("Document uploaded.");
 }
 
@@ -364,4 +365,5 @@ export async function deleteDocumentAction(formData: FormData): Promise<void> {
   const path = data?.[0]?.storage_path;
   if (path) await db.storage.from("shipment-documents").remove([path]);
   revalidatePath(`/shipments/${shipmentId}`);
+  revalidatePath("/documents");
 }
