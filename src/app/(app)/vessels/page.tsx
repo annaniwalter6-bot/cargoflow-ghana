@@ -170,7 +170,7 @@ export default async function VesselsPage({ searchParams }: Props) {
       <PageHeader
         eyebrow="Operations"
         title="Vessel Schedules"
-        description="Port calls from the daily MPS berthing schedule email, CSV imports and staff entries. Always confirm critical dates with the carrier or port."
+        description="Port calls from the shared MPS Tema berthing schedule, your CSV imports and staff entries. Always confirm critical dates with the carrier or port."
         actions={
           canManage ? (
             <>
@@ -202,7 +202,7 @@ export default async function VesselsPage({ searchParams }: Props) {
         >
           {lastImported ? (
             <p>
-              <span className="font-medium">MPS berthing schedule</span> updated automatically from email · report printed{" "}
+              <span className="font-medium">MPS Tema berthing schedule</span> shared by CargoFlow and updated automatically · report printed{" "}
               <span className="tabular">{f(lastImported.generated_at)}</span>
               {lastImported.message ? ` · ${lastImported.message}` : ""}
             </p>
@@ -285,7 +285,7 @@ export default async function VesselsPage({ searchParams }: Props) {
           <EmptyState
             icon={CalendarClock}
             title={filtered ? "No vessels match these filters" : "No current vessel schedules"}
-            description={filtered ? "Try another shipping line, status or time window." : "Schedules from the MPS email, CSV imports and staff entries appear here."}
+            description={filtered ? "Try another shipping line, status or time window." : "Schedules from the shared MPS Tema schedule, CSV imports and staff entries appear here."}
           />
         }
       />

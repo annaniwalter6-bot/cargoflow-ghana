@@ -3,9 +3,12 @@
 //
 // Usage (needs poppler's `pdftotext`):
 //   node --experimental-strip-types scripts/mps-berthing.mjs <file.pdf|file.txt> \
-//     --company-id <uuid> --ref <unique email/file reference> \
+//     (--all-companies | --company-id <uuid>) --ref <unique email/file reference> \
 //     [--received-at <ISO time>] [--file-name <original file name>] [--json]
 //
+// --all-companies (the normal mode) shares the schedule with every active
+// company via app.import_mps_berthing_schedule_all(); --company-id imports into
+// one company only.
 // --json prints the parsed schedule instead of SQL (for checking).
 // The SQL is meant to be run with database-owner / service-role rights
 // (the scheduled job uses the Supabase connector). It is idempotent per --ref.
@@ -54,9 +57,11 @@ if (args.includes("--json")) {
   process.exit(0);
 }
 
+const allCompanies = args.includes("--all-companies");
 const companyId = opt("company-id");
 const ref = opt("ref");
-if (!companyId || !/^[0-9a-f-]{36}$/i.test(companyId)) fail("--company-id <uuid> is required");
+if (allCompanies && companyId) fail("use either --all-companies or --company-id, not both");
+if (!allCompanies && (!companyId || !/^[0-9a-f-]{36}$/i.test(companyId))) fail("--all-companies or --company-id <uuid> is required");
 if (!ref) fail("--ref is required");
 const receivedAt = opt("received-at");
 if (receivedAt && Number.isNaN(Date.parse(receivedAt))) fail("--received-at must be an ISO date-time");
@@ -72,8 +77,8 @@ const lit = (v) => {
 
 console.log(
   [
-    "select app.import_mps_berthing_schedule(",
-    `  ${lit(companyId)}::uuid,`,
+    allCompanies ? "select app.import_mps_berthing_schedule_all(" : "select app.import_mps_berthing_schedule(",
+    ...(allCompanies ? [] : [`  ${lit(companyId)}::uuid,`]),
     `  ${lit(ref)},`,
     `  ${schedule.generatedAt ? `${lit(schedule.generatedAt)}::timestamptz` : "null"},`,
     `  ${lit(JSON.stringify(rows))}::jsonb,`,
