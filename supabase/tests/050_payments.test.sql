@@ -1,6 +1,6 @@
 -- Phase 4 Task 3 tests: recording client payments from the UI (record_client_payment,
 -- allocate_client_payment): full / partial / multi-invoice allocation, idempotency,
--- atomicity, the allocation-total guard, currency, permissions and reversal.
+-- atomicity, allocation limits, currency, permissions and reversal.
 -- Rolled-back transaction; fixtures mirror 040_finance.
 begin;
 
@@ -242,7 +242,7 @@ select throws_ok($$select tests.pay('11111111-0000-4000-8000-000000000008', 'c40
                    jsonb_build_array(jsonb_build_object('invoice_id', tests.id('I2'), 'amount', 10)), 'USD', 'bank_usd', 15)$$,
                  '23514', null, 'currencies must match');
 
--- Multi-row direct inserts are now checked against the payment total too.
+-- A multi-row direct insert is checked against the payment total by the existing trigger.
 select lives_ok($$insert into tests.ids select 'P9', tests.pay('11111111-0000-4000-8000-000000000009', 'c4000000-0000-0000-0000-0000000000a1', 60, '[]'::jsonb)$$,
                 'an unallocated payment is kept as client credit');
 call tests.issued_invoice('I5', 'c4000000-0000-0000-0000-0000000000a1', 50);
@@ -250,7 +250,7 @@ call tests.issued_invoice('I6', 'c4000000-0000-0000-0000-0000000000a1', 50);
 select throws_ok($$insert into public.payment_allocations (company_id, payment_id, invoice_id, amount) values
                    ('a0a0a0a0-0000-0000-0000-0000000000a3', tests.id('P9'), tests.id('I5'), 40),
                    ('a0a0a0a0-0000-0000-0000-0000000000a3', tests.id('P9'), tests.id('I6'), 40)$$,
-                 '23514', 'Allocations exceed the payment amount', 'a multi-row insert cannot over-allocate a payment');
+                 '23514', null, 'a multi-row insert cannot over-allocate a payment');
 
 -- ===========================================================================
 -- 4. USD payment against a USD invoice (rate resolved by the existing logic)

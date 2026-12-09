@@ -39,13 +39,13 @@ test.describe("recording payments", () => {
     await page.goto(`/invoices/${a.id}`);
     await page.getByRole("link", { name: "Record payment" }).click();
     await expect(page.getByLabel(/^Client\*?$/)).toHaveValue(/.+/);
-    await expect(page.getByLabel(`Apply to ${a.number}`)).toBeChecked();
-    await expect(page.getByLabel(`Amount to apply to ${a.number}`)).toHaveValue("100.00");
+    await expect(page.getByRole("checkbox", { name: `Apply to ${a.number}` })).toBeChecked();
+    await expect(page.getByRole("textbox", { name: `Amount to apply to ${a.number}` })).toHaveValue("100.00");
 
     await fillPayment(page, { amount: "250", method: "Mobile money", reference });
-    await page.getByLabel(`Apply to ${b.number}`).check();
+    await page.getByRole("checkbox", { name: `Apply to ${b.number}` }).check();
     // Suggested: what is left of the payment (150), not the full balance (300).
-    await expect(page.getByLabel(`Amount to apply to ${b.number}`)).toHaveValue("150.00");
+    await expect(page.getByRole("textbox", { name: `Amount to apply to ${b.number}` })).toHaveValue("150.00");
     await expect(page.getByTestId("summary-applied")).toContainText("250.00");
     await expect(page.getByTestId("summary-credit")).toContainText("0.00");
     await page.getByLabel("Description").fill("E2E settlement");
@@ -195,7 +195,7 @@ test.describe("recording payments", () => {
     const d = await apiIssuedInvoice(accountant, admin, CLIENT_BETA, 90);
     await page.goto(`/payments/new?invoice=${d.id}`);
     await fillPayment(page, { amount: "50" });
-    await page.getByLabel(`Amount to apply to ${d.number}`).fill("90");
+    await page.getByRole("textbox", { name: `Amount to apply to ${d.number}` }).fill("90");
     await expect(page.getByTestId("summary-credit")).toContainText("40.00");
     await expect(page.getByText("Over-applied")).toBeVisible();
     await expect(page.getByRole("button", { name: "Record payment" })).toBeDisabled();

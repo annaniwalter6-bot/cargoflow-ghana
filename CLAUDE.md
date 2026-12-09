@@ -137,7 +137,7 @@ Design: `docs/adr/0006-phase-4-invoice-approval.md`. No migrations. `features/in
 
 ## 4f. Phase 4 Task 3 — Client payments & receipts (branch `phase-4-payments`, stacked on `phase-4-approval`; awaiting owner approval)
 
-Design: `docs/adr/0007-phase-4-client-payments.md`. Migration `20261209110000_finance_payment_recording.sql` (`record_client_payment` atomic + idempotent via `client_payments.submission_id`, `allocate_client_payment`, allocation-total guard); pgTAP `050_payments.test.sql`. `src/features/payments/`, `/payments` (+`new`, `[id]`), `GET /api/payments/[id]/receipt`, invoice page payment history. Gotcha: row triggers can't see sibling rows of a multi-row INSERT — insert allocations one statement at a time. E2E: `tests/e2e/payments.spec.ts`.
+Design: `docs/adr/0007-phase-4-client-payments.md`. Migration `20261209110000_finance_payment_recording.sql` (`record_client_payment` atomic + idempotent via `client_payments.submission_id`, `allocate_client_payment`); pgTAP `050_payments.test.sql`. `src/features/payments/`, `/payments` (+`new`, `[id]`), `GET /api/payments/[id]/receipt`, invoice page payment history. E2E: `tests/e2e/payments.spec.ts`.
 
 ## 5. Useful Commands
 

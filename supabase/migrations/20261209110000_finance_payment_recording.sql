@@ -10,9 +10,6 @@
 --    allocations (all or nothing), idempotent per submission id so a double
 --    submit or a retried request never records the same payment twice.
 --  * allocate_client_payment: allocate a payment's unallocated credit later.
---  * Allocations are inserted one statement at a time, and a new end-of-statement
---    check refuses any insert that would allocate more than the payment amount
---    (row triggers cannot see sibling rows of a multi-row INSERT).
 
 -- ---------------------------------------------------------------------------
 -- 1. Idempotency key
@@ -25,30 +22,7 @@ comment on column public.client_payments.submission_id is
 grant insert (submission_id) on public.client_payments to authenticated;
 
 -- ---------------------------------------------------------------------------
--- 2. Statement-level guard: total allocations never exceed the payment
--- ---------------------------------------------------------------------------
-create function app.payment_allocations_within_payment()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  -- AFTER ROW triggers fire at the end of the statement and see every row it inserted.
-  if (select coalesce(sum(a.amount), 0) from public.payment_allocations a
-       where a.payment_id = new.payment_id and a.reversed_at is null)
-     > (select p.amount from public.client_payments p where p.id = new.payment_id) then
-    raise exception 'Allocations exceed the payment amount' using errcode = 'check_violation';
-  end if;
-  return null;
-end;
-$$;
-create trigger payment_allocations_within_payment after insert on public.payment_allocations
-  for each row execute function app.payment_allocations_within_payment();
-revoke all on function app.payment_allocations_within_payment() from public, anon, authenticated;
-
--- ---------------------------------------------------------------------------
--- 3. Allocation helper (one INSERT per allocation so each sees the previous)
+-- 2. Allocation helper (validates the list, then inserts through the existing triggers)
 -- ---------------------------------------------------------------------------
 create function app.insert_allocations(p_company_id uuid, p_payment_id uuid, p_allocations jsonb)
 returns void
@@ -85,7 +59,7 @@ revoke all on function app.insert_allocations(uuid, uuid, jsonb) from public, an
 grant execute on function app.insert_allocations(uuid, uuid, jsonb) to authenticated;
 
 -- ---------------------------------------------------------------------------
--- 4. Record a payment with its allocations (atomic, idempotent)
+-- 3. Record a payment with its allocations (atomic, idempotent)
 -- ---------------------------------------------------------------------------
 create function public.record_client_payment(
   p_company_id uuid,
@@ -132,7 +106,7 @@ revoke all on function public.record_client_payment(uuid, uuid, date, numeric, t
 grant execute on function public.record_client_payment(uuid, uuid, date, numeric, text, text, uuid, uuid, numeric, text, text, jsonb) to authenticated;
 
 -- ---------------------------------------------------------------------------
--- 5. Allocate a recorded payment's remaining credit (atomic)
+-- 4. Allocate a recorded payment's remaining credit (atomic)
 -- ---------------------------------------------------------------------------
 create function public.allocate_client_payment(p_payment_id uuid, p_allocations jsonb)
 returns void

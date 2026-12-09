@@ -19,9 +19,8 @@ keep invoice `amount_paid`/status in step, post realised FX differences, and
     generated per page load; a double submit, retried request or concurrent duplicate returns
     the already-recorded payment instead of recording it twice.
   - `allocate_client_payment(payment, allocations)` — apply remaining credit later (adjustment).
-  - Allocations are inserted one statement at a time, and a new end-of-statement trigger refuses
-    any insert that allocates more than the payment (row triggers could not see sibling rows of
-    a multi-row INSERT — a gap found while building this task).
+  - Both functions validate the allocation list (no repeated invoice, positive amounts, at most
+    100) and insert through the existing triggers, which enforce every allocation limit.
 - **Look-alike duplicates:** before recording, the server checks for a recorded payment with
   the same client, amount, currency and reference (or date when no reference) and asks the user
   to confirm.

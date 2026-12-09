@@ -255,7 +255,8 @@ test.describe("operations staff: no invoice access", () => {
     const someId = "00000000-0000-4000-8000-000000000000";
     for (const path of ["/invoices", "/invoices/new", `/invoices/${someId}`, `/invoices/${someId}/edit`, `/invoices/${someId}/preview`]) {
       await page.goto(path);
-      await expect(page.getByText(ACCESS_DENIED), path).toBeVisible();
+      // While a route streams, a hidden copy can briefly coexist with the visible one.
+      await expect(page.getByText(ACCESS_DENIED).filter({ visible: true }).first(), path).toBeVisible();
     }
   });
 
