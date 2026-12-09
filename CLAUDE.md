@@ -27,7 +27,7 @@ CargoFlow Ghana is a multi-tenant freight forwarding, import/export shipment man
 
 ## 2. Current Git State
 
-- **`main`:** Phases 0–4 and Phase 5 steps 1–3 approved (Phase 4 merged via PRs #5–#9, Phase 5 steps 1–3 via PR #10 on 2026-12-09). CI: typecheck, lint, 230 Vitest, build, 663 pgTAP, Playwright E2E (133 passed). Staging DB has all migrations through `20261209150000` (schema fingerprint matches a local build).
+- **`main`:** Phases 0–4 and Phase 5 steps 1–3 approved (Phase 4 merged via PRs #5–#9, Phase 5 steps 1–3 via PR #10 on 2026-12-09). CI: typecheck, lint, 230 Vitest, build, 663 pgTAP, Playwright E2E (133 passed). Staging DB has all migrations through `20261210100000` (schema fingerprint matches a local build).
 - **Staging:** Supabase `cargoflow-ghana-staging` (ref `ignkuyowcpdpazimsbvc`, London) + Vercel project `cargoflow-ghana` (team `mr-ami-groupe`, functions in `lhr1`). Migrations are applied with the Supabase connector and the migration history is kept aligned to repo versions. All Vercel environments currently point at the STAGING database; create a separate production project before real use. Details: project doc `staging-environment.md`.
 - CI runs on pushes to `main` and `phase-2-wip`, and on every pull request. Open a draft PR from the work branch into `main` to run CI (never merge it without approval).
 
@@ -157,9 +157,9 @@ Design: `docs/adr/0011-mps-berthing-schedule-email-import.md`. Owner request 202
 
 Vessel Schedules filters (PR #12, merged and live 2026-12-09, no migration): `src/features/vessels/list-params.ts` — shipping line dropdown, search also matches line names, status at port, default view `current` (not departed; departed = ATD or ETD more than a day past, because MPS never reports sailing times), `gate=48h` cut-off filter. Combined `or` groups use `andOfOrs()` with double-quoted values. E2E `tests/e2e/vessels.spec.ts`.
 
-## 4k. Phase 6 — Self-service companies (in review, branch `phase-6-self-service`)
+## 4k. Phase 6 — Self-service companies (approved; merged PR #13 and live on staging 2026-12-09)
 
-Design: `docs/adr/0012-phase-6-self-service-companies.md`. Owner decisions 2026-12-09: commercialise; new companies need the owner's approval; invitations by shareable link (email later); billing later. Migration `20261210100000_self_service_companies.sql` (company status gating in the core helpers, `platform_admins`, `create_my_company`, `company_invitations` + `create/get/accept/revoke_invitation`, `client_portal_accounts`, `platform_companies`, `platform_set_company_status`); pgTAP `100_self_service.test.sql` (84). `src/features/accounts/`, pages `/signup`, `/onboarding`, `/invite/[token]`, `/platform`, team management on `/admin`, portal access on `/clients/[id]`. E2E `tests/e2e/self-service.spec.ts` (USERS.platform is seeded as a platform admin). Local Auth: `enable_signup = true`, confirmations off (auto-confirm). Local PG harness stub needs `auth.users.email_confirmed_at`.
+Design: `docs/adr/0012-phase-6-self-service-companies.md`. Owner decisions 2026-12-09: commercialise; new companies need the owner's approval; invitations by shareable link (email later); billing later. Migration `20261210100000_self_service_companies.sql` (company status gating in the core helpers, `platform_admins`, `create_my_company`, `company_invitations` + `create/get/accept/revoke_invitation`, `client_portal_accounts`, `platform_companies`, `platform_set_company_status`); pgTAP `100_self_service.test.sql` (84). `src/features/accounts/`, pages `/signup`, `/onboarding`, `/invite/[token]`, `/platform`, team management on `/admin`, portal access on `/clients/[id]`. E2E `tests/e2e/self-service.spec.ts` (USERS.platform is seeded as a platform admin). Local Auth: `enable_signup = true`, confirmations off (auto-confirm). Local PG harness stub needs `auth.users.email_confirmed_at`. Staging: migration applied (fingerprint matches), owner account `quabena.walter@gmail.com` is the only platform admin, hosted sign-ups enabled by the owner; the staging site is still behind Vercel Authentication, so outside companies cannot reach it until a production site exists.
 
 ## 5. Useful Commands
 
