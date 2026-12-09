@@ -257,7 +257,7 @@ test.describe("financial dashboard security", () => {
       await page.waitForURL(/\/dashboard\/finance/);
       await settle(page);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("Financial dashboard");
-      await page.getByLabel("Period").selectOption({ label: "This year" });
+      await page.locator('select[name="period"]').selectOption({ label: "This year" });
       await page.getByRole("button", { name: "Apply" }).click();
       await expect(page).toHaveURL(/period=this_year/);
       await settle(page);

@@ -59,11 +59,12 @@ test.describe("accountant", () => {
     await expect(page.getByText(ACCESS_DENIED)).toHaveCount(0);
   });
 
-  test("sees finance KPIs marked as awaiting data", async ({ page }) => {
+  test("sees live finance KPIs from recorded data", async ({ page }) => {
     await page.goto("/dashboard");
     const finance = page.locator("section").filter({ has: page.getByRole("heading", { name: "Finance", level: 2 }) });
     await expect(finance).toBeVisible();
-    await expect(finance.getByText("Awaiting operational data").first()).toBeVisible();
+    await expect(finance.locator('[data-kpi="live"]').filter({ hasText: "Outstanding receivables" })).toBeVisible();
+    await expect(finance.getByText("Awaiting operational data")).toHaveCount(0);
   });
 
   test("cannot open administration or the audit log", async ({ page }) => {

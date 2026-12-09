@@ -259,8 +259,8 @@ test.describe("shipment lifecycle", () => {
     for (const title of ["Active import shipments", "Active export shipments", "Completed shipments", "Containers in transit", "Upcoming vessel arrivals", "Delayed shipments", "Overdue tasks"]) {
       await expect(page.locator('[data-kpi="live"]').filter({ hasText: title }), title).toBeVisible();
     }
-    // Finance stays honestly empty in Phase 2.
-    await expect(page.locator('[data-kpi="awaiting"]').filter({ hasText: "Outstanding receivables" })).toBeVisible();
+    // Since Phase 4 the finance cards show recorded figures too (finance roles only).
+    await expect(page.locator('[data-kpi="live"]').filter({ hasText: "Outstanding receivables" })).toBeVisible();
   });
 
   test("milestone workflow templates can be customised by managers", async ({ page, isMobile }) => {
