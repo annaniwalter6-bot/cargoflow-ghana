@@ -20,7 +20,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             freight forwarders.
           </p>
         </div>
-        <p className="text-xs text-white/40">Access is restricted to authorised staff and client users.</p>
+        <p className="text-xs text-white/40">Each company works in its own private, access-controlled workspace.</p>
       </aside>
 
       <main className="flex items-center justify-center bg-background px-4 py-10 sm:px-8">

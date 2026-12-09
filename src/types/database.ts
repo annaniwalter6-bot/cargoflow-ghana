@@ -281,17 +281,67 @@ isOneToOne: false
                   ]
                 },"companies": {
                   Row: {
-                    "address": string | null,"base_currency": string,"created_at": string,"email": string | null,"id": string,"legal_name": string | null,"name": string,"phone": string | null,"tin": string | null,"updated_at": string
+                    "address": string | null,"base_currency": string,"created_at": string,"created_by": string | null,"email": string | null,"id": string,"legal_name": string | null,"name": string,"phone": string | null,"status": string,"status_changed_at": string | null,"status_reason": string | null,"tin": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"base_currency"?: string,"created_at"?: string,"email"?: string | null,"id"?: string,"legal_name"?: string | null,"name": string,"phone"?: string | null,"tin"?: string | null,"updated_at"?: string
+                    "address"?: string | null,"base_currency"?: string,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"legal_name"?: string | null,"name": string,"phone"?: string | null,"status"?: string,"status_changed_at"?: string | null,"status_reason"?: string | null,"tin"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "address"?: string | null,"base_currency"?: string,"created_at"?: string,"email"?: string | null,"id"?: string,"legal_name"?: string | null,"name"?: string,"phone"?: string | null,"tin"?: string | null,"updated_at"?: string
+                    "address"?: string | null,"base_currency"?: string,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"legal_name"?: string | null,"name"?: string,"phone"?: string | null,"status"?: string,"status_changed_at"?: string | null,"status_reason"?: string | null,"tin"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "companies_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"company_invitations": {
+                  Row: {
+                    "accepted_at": string | null,"accepted_by": string | null,"client_id": string | null,"company_id": string,"created_at": string,"email": string,"expires_at": string,"id": string,"invited_by": string | null,"kind": string,"revoked_at": string | null,"role_id": string | null,"token_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"client_id"?: string | null,"company_id": string,"created_at"?: string,"email": string,"expires_at"?: string,"id"?: string,"invited_by"?: string | null,"kind": string,"revoked_at"?: string | null,"role_id"?: string | null,"token_hash": string
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"client_id"?: string | null,"company_id"?: string,"created_at"?: string,"email"?: string,"expires_at"?: string,"id"?: string,"invited_by"?: string | null,"kind"?: string,"revoked_at"?: string | null,"role_id"?: string | null,"token_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "company_invitations_accepted_by_fkey"
+      columns: ["accepted_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "company_invitations_client_id_company_id_fkey"
+      columns: ["client_id","company_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "company_invitations_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "company_invitations_invited_by_fkey"
+      columns: ["invited_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "company_invitations_role_id_fkey"
+      columns: ["role_id"]
+isOneToOne: false
+      referencedRelation: "roles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"company_members": {
                   Row: {
@@ -914,6 +964,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"platform_admins": {
+                  Row: {
+                    "created_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "platform_admins_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"profiles": {
                   Row: {
@@ -1568,8 +1638,14 @@ isOneToOne: false
             "accept_booking_request":
 { Args: { "p_assigned_to"?: string,"p_booking_reference"?: string,"p_request_id": string,"p_shipping_line_id"?: string }; Returns: string
                            },
+"accept_invitation":
+{ Args: { "p_token": string }; Returns: Json
+                           },
 "allocate_client_payment":
 { Args: { "p_allocations": Json,"p_payment_id": string }; Returns: undefined
+                           },
+"am_i_platform_admin":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "approve_invoice":
 { Args: { "p_invoice_id": string }; Returns: undefined
@@ -1577,11 +1653,27 @@ isOneToOne: false
 "change_shipment_status":
 { Args: { "p_note"?: string,"p_shipment_id": string,"p_to_status": string }; Returns: undefined
                            },
+"client_portal_accounts":
+{ Args: { "p_client_id": string }; Returns: {
+              "created_at": string,"email": string,"full_name": string,"portal_user_id": string,"status": string
+            }[]
+                           },
+"create_invitation":
+{ Args: { "p_client_id"?: string,"p_company_id": string,"p_email": string,"p_kind": string,"p_role_key"?: string }; Returns: string
+                           },
+"create_my_company":
+{ Args: { "p_address"?: string,"p_name": string,"p_phone"?: string,"p_tin"?: string }; Returns: string
+                           },
 "decline_booking_request":
 { Args: { "p_reason": string,"p_request_id": string }; Returns: undefined
                            },
 "finance_dashboard":
 { Args: { "p_company_id": string,"p_from": string,"p_to": string }; Returns: Json
+                           },
+"get_invitation":
+{ Args: { "p_token": string }; Returns: {
+              "client_name": string,"company_name": string,"email": string,"kind": string,"role_name": string,"state": string
+            }[]
                            },
 "import_vessel_schedules":
 { Args: { "p_company_id": string,"p_rows": Json }; Returns: {
@@ -1594,8 +1686,21 @@ isOneToOne: false
 "log_audit_event":
 { Args: { "p_action": string,"p_company_id": string,"p_entity_id"?: string,"p_entity_type"?: string,"p_metadata"?: Json }; Returns: undefined
                            },
+"my_workspace_status":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "company_id": string,"company_name": string,"company_status": string,"membership_status": string,"status_reason": string
+            }[]
+                           },
 "pick_up_booking_request":
 { Args: { "p_request_id": string }; Returns: undefined
+                           },
+"platform_companies":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "client_count": number,"created_at": string,"creator_email": string,"creator_name": string,"id": string,"name": string,"phone": string,"shipment_count": number,"staff_count": number,"status": string,"status_changed_at": string,"status_reason": string
+            }[]
+                           },
+"platform_set_company_status":
+{ Args: { "p_company_id": string,"p_reason"?: string,"p_status": string }; Returns: undefined
                            },
 "portal_cancel_booking_request":
 { Args: { "p_request_id": string }; Returns: undefined
@@ -1665,6 +1770,9 @@ isOneToOne: false
                            },
 "reverse_supplier_payment":
 { Args: { "p_payment_id": string,"p_reason": string }; Returns: undefined
+                           },
+"revoke_invitation":
+{ Args: { "p_invitation_id": string }; Returns: undefined
                            },
 "submit_invoice":
 { Args: { "p_invoice_id": string }; Returns: undefined

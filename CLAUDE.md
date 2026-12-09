@@ -157,6 +157,10 @@ Design: `docs/adr/0011-mps-berthing-schedule-email-import.md`. Owner request 202
 
 Vessel Schedules filters (PR #12, merged and live 2026-12-09, no migration): `src/features/vessels/list-params.ts` — shipping line dropdown, search also matches line names, status at port, default view `current` (not departed; departed = ATD or ETD more than a day past, because MPS never reports sailing times), `gate=48h` cut-off filter. Combined `or` groups use `andOfOrs()` with double-quoted values. E2E `tests/e2e/vessels.spec.ts`.
 
+## 4k. Phase 6 — Self-service companies (in review, branch `phase-6-self-service`)
+
+Design: `docs/adr/0012-phase-6-self-service-companies.md`. Owner decisions 2026-12-09: commercialise; new companies need the owner's approval; invitations by shareable link (email later); billing later. Migration `20261210100000_self_service_companies.sql` (company status gating in the core helpers, `platform_admins`, `create_my_company`, `company_invitations` + `create/get/accept/revoke_invitation`, `client_portal_accounts`, `platform_companies`, `platform_set_company_status`); pgTAP `100_self_service.test.sql` (84). `src/features/accounts/`, pages `/signup`, `/onboarding`, `/invite/[token]`, `/platform`, team management on `/admin`, portal access on `/clients/[id]`. E2E `tests/e2e/self-service.spec.ts` (USERS.platform is seeded as a platform admin). Local Auth: `enable_signup = true`, confirmations off (auto-confirm). Local PG harness stub needs `auth.users.email_confirmed_at`.
+
 ## 5. Useful Commands
 
 ```bash

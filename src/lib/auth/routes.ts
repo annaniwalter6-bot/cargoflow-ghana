@@ -3,8 +3,9 @@
  */
 
 /** Paths reachable without a session. Everything else requires sign-in. */
-const PUBLIC_EXACT = new Set(["/login", "/forgot-password"]);
-const PUBLIC_PREFIXES = ["/auth/"];
+const PUBLIC_EXACT = new Set(["/login", "/forgot-password", "/signup"]);
+/** `/invite/<token>` shows what a shareable invitation link is for before sign-in. */
+const PUBLIC_PREFIXES = ["/auth/", "/invite/"];
 
 export function isPublicPath(pathname: string): boolean {
   return PUBLIC_EXACT.has(pathname) || PUBLIC_PREFIXES.some((p) => pathname.startsWith(p));
@@ -12,7 +13,7 @@ export function isPublicPath(pathname: string): boolean {
 
 /** Pages a signed-in user is bounced away from (they are already signed in). */
 export function isGuestOnlyPath(pathname: string): boolean {
-  return pathname === "/login" || pathname === "/forgot-password";
+  return pathname === "/login" || pathname === "/forgot-password" || pathname === "/signup";
 }
 
 export type RouteDecision =

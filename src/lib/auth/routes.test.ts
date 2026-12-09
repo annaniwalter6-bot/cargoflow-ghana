@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import { decideRoute, isGuestOnlyPath, isPublicPath, sanitizeNext } from "./routes";
 
 describe("isPublicPath", () => {
-  it.each(["/login", "/forgot-password", "/auth/callback", "/auth/anything"])("treats %s as public", (p) => {
+  it.each(["/login", "/forgot-password", "/signup", "/auth/callback", "/auth/anything", "/invite/abc123"])("treats %s as public", (p) => {
     expect(isPublicPath(p)).toBe(true);
   });
 
-  it.each(["/", "/dashboard", "/clients", "/portal", "/reset-password", "/profile", "/no-access", "/login/extra", "/authx"])(
+  it.each(["/", "/dashboard", "/clients", "/portal", "/reset-password", "/profile", "/no-access", "/login/extra", "/authx", "/invite", "/invitex", "/onboarding", "/platform", "/signup/extra"])(
     "requires a session for %s",
     (p) => {
       expect(isPublicPath(p)).toBe(false);
@@ -19,6 +19,9 @@ describe("isGuestOnlyPath", () => {
   it("bounces signed-in users only from sign-in pages", () => {
     expect(isGuestOnlyPath("/login")).toBe(true);
     expect(isGuestOnlyPath("/forgot-password")).toBe(true);
+    expect(isGuestOnlyPath("/signup")).toBe(true);
+    // Invitations must open for signed-in users too (they accept there).
+    expect(isGuestOnlyPath("/invite/abc123")).toBe(false);
     // Reset happens while signed in via the recovery session.
     expect(isGuestOnlyPath("/reset-password")).toBe(false);
     expect(isGuestOnlyPath("/auth/callback")).toBe(false);
