@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Eye, ListOrdered, Lock, Pencil, ReceiptText } from "lucide-react";
+import { Download, Eye, ListOrdered, Lock, Pencil, ReceiptText } from "lucide-react";
 
 import { EmptyState } from "@/components/data/empty-state";
 import { StatusBadge } from "@/components/data/status-badge";
@@ -10,8 +10,11 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { InvoiceLinesTable, InvoiceTotals, currencyOf } from "@/features/invoices/components/invoice-document";
+import { ApprovalActions, ApprovalHistory, WorkflowSteps } from "@/features/invoices/components/invoice-approval";
 import { invoiceDisplayNumber, invoiceStatusLabel, invoiceStatusTone, isEditable } from "@/features/invoices/constants";
-import { loadInvoice } from "@/features/invoices/queries";
+import { historyFromAudit } from "@/features/invoices/history";
+import { loadInvoice, loadInvoiceHistory } from "@/features/invoices/queries";
+import { todayGh } from "@/features/dashboard/metrics";
 import { profileNames } from "@/features/shipments/queries";
 import { checkPermission } from "@/lib/auth/guards";
 import { hasPermission } from "@/lib/auth/permissions";
@@ -19,7 +22,13 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Invoice" };
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string; event?: string }> };
+
+const EVENT_MESSAGES: Record<string, string> = {
+  submitted: "Submitted for approval. The draft is now locked until an approver reviews it.",
+  approved: "Invoice approved. It can now be issued.",
+  sent_back: "Invoice sent back to draft. The drafter will see your reason.",
+};
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
@@ -43,7 +52,7 @@ export default async function InvoicePage({ params, searchParams }: Props) {
   const { ctx } = guard;
   const { id } = await params;
   if (!UUID_RE.test(id)) notFound();
-  const { created } = await searchParams;
+  const { created, event } = await searchParams;
 
   const db = await createClient();
   const bundle = await loadInvoice(db, ctx.company.id, id);
@@ -52,7 +61,17 @@ export default async function InvoicePage({ params, searchParams }: Props) {
   const currency = currencyOf(invoice.currency);
   const draft = isEditable(invoice.status);
   const canEdit = draft && hasPermission(ctx.permissions, "invoices.draft");
-  const names = await profileNames(db, [invoice.drafted_by]);
+  const canApprove = hasPermission(ctx.permissions, "invoices.approve");
+  const auditRows = hasPermission(ctx.permissions, "finance.view") ? await loadInvoiceHistory(db, ctx.company.id, invoice.id) : null;
+  const history = auditRows ? historyFromAudit(auditRows) : null;
+  const names = await profileNames(db, [
+    invoice.drafted_by,
+    invoice.approved_by,
+    invoice.issued_by,
+    ...(history ?? []).map((e) => e.actorId),
+  ]);
+  const eventMessage =
+    event === "issued" && invoice.invoice_number ? `Invoice issued as ${invoice.invoice_number}. It is now final.` : event ? EVENT_MESSAGES[event] : undefined;
 
   return (
     <div className="max-w-5xl space-y-6">
@@ -73,6 +92,13 @@ export default async function InvoicePage({ params, searchParams }: Props) {
                 Preview
               </Link>
             </Button>
+            <Button asChild variant="outline" className="h-9">
+              {/* Route handler download, not client-side navigation. */}
+              <a href={`/api/invoices/${invoice.id}/pdf`} download>
+                <Download className="size-4" aria-hidden="true" />
+                Download PDF
+              </a>
+            </Button>
             {canEdit && (
               <Button asChild className="h-9">
                 <Link href={`/invoices/${invoice.id}/edit`}>
@@ -85,6 +111,11 @@ export default async function InvoicePage({ params, searchParams }: Props) {
         }
       />
 
+      {eventMessage && (
+        <p role="status" className="rounded-md border border-success/20 bg-success-soft px-3 py-2 text-sm text-success" data-testid="invoice-event">
+          {eventMessage}
+        </p>
+      )}
       {created && (
         <p role="status" className="rounded-md border border-success/20 bg-success-soft px-3 py-2 text-sm text-success">
           Draft invoice saved.
@@ -101,6 +132,15 @@ export default async function InvoicePage({ params, searchParams }: Props) {
           This invoice is {invoiceStatusLabel(invoice.status).toLowerCase()} and can no longer be edited.
         </p>
       )}
+
+      <WorkflowSteps invoice={invoice} names={names} />
+      <ApprovalActions
+        invoice={invoice}
+        canDraft={hasPermission(ctx.permissions, "invoices.draft")}
+        canApprove={canApprove}
+        isDrafter={invoice.drafted_by === ctx.userId}
+        today={todayGh()}
+      />
 
       <Card className="shadow-surface">
         <CardHeader>
@@ -173,6 +213,8 @@ export default async function InvoicePage({ params, searchParams }: Props) {
           </div>
         </CardContent>
       </Card>
+
+      <ApprovalHistory events={history} names={names} />
     </div>
   );
 }

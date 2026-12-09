@@ -175,3 +175,20 @@ export function invoiceListHref(p: Partial<InvoiceListParams>): string {
 export function endOfDayIso(date: string): string {
   return `${date}T23:59:59.999Z`;
 }
+
+// ---------------------------------------------------------------------------
+// Approval workflow inputs (the rules themselves live in the database RPCs)
+// ---------------------------------------------------------------------------
+export const rejectInvoiceSchema = z.object({
+  reason: z.string().trim().min(3, "Give a reason (at least 3 characters)").max(500, "Keep the reason under 500 characters"),
+});
+
+export const issueInvoiceSchema = z.object({
+  issueDate: optionalDate,
+  exchangeRate: z
+    .string()
+    .trim()
+    .transform((v) => (v === "" ? null : v))
+    .refine((v) => v === null || (/^\d+(\.\d{1,6})?$/.test(v) && Number(v) > 0 && Number(v) < 1_000_000), "Enter a rate above 0 (up to 6 decimals)"),
+});
+export type IssueInvoiceInput = z.infer<typeof issueInvoiceSchema>;

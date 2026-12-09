@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Pencil } from "lucide-react";
+import { ArrowLeft, Download, Pencil } from "lucide-react";
 
 import { AccessDenied } from "@/components/layout/access-denied";
 import { Button } from "@/components/ui/button";
@@ -64,6 +64,12 @@ export default async function InvoicePreviewPage({ params }: Props) {
               </Link>
             </Button>
           )}
+          <Button asChild variant="outline" className="h-9">
+            <a href={`/api/invoices/${invoice.id}/pdf`} download>
+              <Download className="size-4" aria-hidden="true" />
+              Download PDF
+            </a>
+          </Button>
           <PrintButton />
         </div>
       </div>

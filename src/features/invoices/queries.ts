@@ -2,6 +2,8 @@ import "server-only";
 
 import type { createClient } from "@/lib/supabase/server";
 
+import type { InvoiceAuditRow } from "./history";
+
 type Db = Awaited<ReturnType<typeof createClient>>;
 export type Option = { value: string; label: string };
 
@@ -71,6 +73,11 @@ export type InvoiceRecord = {
   amount_paid: number;
   balance_due: number | null;
   drafted_by: string | null;
+  submitted_at: string | null;
+  approved_by: string | null;
+  approved_at: string | null;
+  issued_by: string | null;
+  issued_at: string | null;
   rejection_reason: string | null;
   created_at: string;
   updated_at: string;
@@ -93,7 +100,7 @@ export async function loadInvoice(db: Db, companyId: string, id: string): Promis
   const { data: invoice } = await db
     .from("invoices")
     .select(
-      "id, invoice_number, status, currency, client_id, shipment_id, issue_date, due_date, notes, subtotal_services, subtotal_disbursements, tax_total, total, amount_paid, balance_due, drafted_by, rejection_reason, created_at, updated_at, clients(name, client_code, email, phone, address, tin), shipments(reference, commodity, direction)",
+      "id, invoice_number, status, currency, client_id, shipment_id, issue_date, due_date, notes, subtotal_services, subtotal_disbursements, tax_total, total, amount_paid, balance_due, drafted_by, submitted_at, approved_by, approved_at, issued_by, issued_at, rejection_reason, created_at, updated_at, clients(name, client_code, email, phone, address, tin), shipments(reference, commodity, direction)",
     )
     .eq("company_id", companyId)
     .eq("id", id)
@@ -121,5 +128,58 @@ export async function loadInvoice(db: Db, companyId: string, id: string): Promis
     lines: lineRows,
     taxes: (taxes ?? []) as InvoiceTaxRow[],
     taxCodes: Object.fromEntries((codes ?? []).map((c) => [c.id, { code: c.code, name: c.name }])),
+  };
+}
+
+/**
+ * Workflow history for one invoice from the audit log (financial audit rows are
+ * readable with finance.view). Returns null when the log is not readable.
+ */
+export async function loadInvoiceHistory(db: Db, companyId: string, invoiceId: string): Promise<InvoiceAuditRow[] | null> {
+  const { data, error } = await db
+    .from("audit_logs")
+    .select(
+      "action, actor_id, created_at, old_status:old_data->>status, new_status:new_data->>status, rejection_reason:new_data->>rejection_reason, invoice_number:new_data->>invoice_number",
+    )
+    .eq("company_id", companyId)
+    .eq("entity_type", "invoices")
+    .eq("entity_id", invoiceId)
+    .in("action", ["invoices.insert", "invoices.update"])
+    .order("created_at")
+    .order("id")
+    .limit(500);
+  if (error) return null;
+  return (data ?? []) as unknown as InvoiceAuditRow[];
+}
+
+export type QueueRow = {
+  id: string;
+  invoice_number: string | null;
+  status: string;
+  currency: string;
+  total: number;
+  drafted_by: string | null;
+  submitted_at: string | null;
+  approved_by: string | null;
+  approved_at: string | null;
+  created_at: string;
+  clients: { name: string } | null;
+  shipments: { reference: string } | null;
+};
+
+/** Invoices in the approval pipeline: pending approval and approved-not-yet-issued (oldest first). */
+export async function approvalQueue(db: Db, companyId: string) {
+  const { data, error } = await db
+    .from("invoices")
+    .select("id, invoice_number, status, currency, total, drafted_by, submitted_at, approved_by, approved_at, created_at, clients(name), shipments(reference)")
+    .eq("company_id", companyId)
+    .in("status", ["pending_approval", "approved"])
+    .order("submitted_at", { ascending: true, nullsFirst: false })
+    .limit(500);
+  const rows = (data ?? []) as unknown as QueueRow[];
+  return {
+    error: Boolean(error),
+    pending: rows.filter((r) => r.status === "pending_approval"),
+    approved: rows.filter((r) => r.status === "approved"),
   };
 }

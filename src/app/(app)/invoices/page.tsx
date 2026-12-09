@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Plus, ReceiptText } from "lucide-react";
+import { ClipboardCheck, Plus, ReceiptText } from "lucide-react";
 
 import { DataTable, type DataTableColumn } from "@/components/data/data-table";
 import { EmptyState } from "@/components/data/empty-state";
@@ -154,12 +154,13 @@ export default async function InvoicesPage({ searchParams }: Props) {
   if (p.from) query = query.gte(dateColumn, dateColumn === "created_at" ? `${p.from}T00:00:00Z` : p.from);
   if (p.to) query = query.lte(dateColumn, dateColumn === "created_at" ? endOfDayIso(p.to) : p.to);
 
-  const [{ data, count, error }, clients] = await Promise.all([
+  const [{ data, count, error }, clients, { count: awaiting }] = await Promise.all([
     query
       .order(p.sort, { ascending: p.dir === "asc", nullsFirst: false })
       .order("id")
       .range(from, from + INVOICES_PAGE_SIZE - 1),
     clientOptions(db, ctx.company.id, p.clientId),
+    db.from("invoices").select("id", { count: "exact", head: true }).eq("company_id", ctx.company.id).in("status", ["pending_approval", "approved"]),
   ]);
   const rows = (data ?? []) as unknown as Row[];
   const total = count ?? 0;
@@ -173,14 +174,27 @@ export default async function InvoicesPage({ searchParams }: Props) {
         title="Invoices"
         description="Client invoices and their balances. Drafts get an invoice number only when they are issued."
         actions={
-          canDraft ? (
-            <Button asChild className="h-9">
-              <Link href="/invoices/new">
-                <Plus className="size-4" aria-hidden="true" />
-                New invoice
+          <>
+            <Button asChild variant="outline" className="h-9">
+              <Link href="/invoices/approvals">
+                <ClipboardCheck className="size-4" aria-hidden="true" />
+                Approvals
+                {Boolean(awaiting) && (
+                  <span className="tabular rounded-full bg-warning-soft px-1.5 text-xs font-semibold text-warning" data-testid="approvals-count">
+                    {awaiting}
+                  </span>
+                )}
               </Link>
             </Button>
-          ) : undefined
+            {canDraft && (
+              <Button asChild className="h-9">
+                <Link href="/invoices/new">
+                  <Plus className="size-4" aria-hidden="true" />
+                  New invoice
+                </Link>
+              </Button>
+            )}
+          </>
         }
       />
 
