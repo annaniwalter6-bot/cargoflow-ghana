@@ -14,7 +14,8 @@ export async function taxCodeOptions(db: Db, companyId: string, includeId?: stri
     .from("tax_codes")
     .select("id, code, name, is_active")
     .eq("company_id", companyId);
-  const rank = (code: string) => ({ STD: 0, ZERO: 1, EXEMPT: 2 })[code] ?? 3;
+  const order: Record<string, number> = { STD: 0, ZERO: 1, EXEMPT: 2 };
+  const rank = (code: string) => order[code] ?? 3;
   return (data ?? [])
     .filter((c) => c.is_active || c.id === includeId)
     .sort((a, b) => rank(a.code) - rank(b.code) || a.code.localeCompare(b.code))
