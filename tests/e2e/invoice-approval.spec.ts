@@ -209,7 +209,8 @@ test.describe("separation of duties and permissions", () => {
 
     test("cannot open the approval queue or download invoice PDFs", async ({ page }) => {
       await page.goto("/invoices/approvals");
-      await expect(page.getByText(ACCESS_DENIED)).toBeVisible();
+      // While the route streams, a hidden copy can briefly coexist with the visible one.
+      await expect(page.getByText(ACCESS_DENIED).filter({ visible: true }).first()).toBeVisible();
       const res = await page.request.get("/api/invoices/00000000-0000-4000-8000-000000000000/pdf");
       expect(res.status()).toBe(404);
     });

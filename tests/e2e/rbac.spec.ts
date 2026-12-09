@@ -85,7 +85,11 @@ test.describe("super administrator", () => {
 
     await page.goto("/audit");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Audit Log");
-    await expect(page.getByRole("table", { name: "Audit log entries" })).toContainText("Signed in");
+    // The page lists the latest 100 entries; with many E2E specs writing in parallel the
+    // setup's "Signed in" rows can fall off that window, so check for a real, attributed row instead.
+    const audit = page.getByRole("table", { name: "Audit log entries" });
+    await expect(audit).toContainText(/\d{2} \w{3} \d{4}, \d{2}:\d{2}/);
+    await expect(audit).toContainText(/Esi Admin|Kwame Accounts|Yaw Operations/);
   });
 });
 
