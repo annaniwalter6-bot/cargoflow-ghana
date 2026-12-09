@@ -132,7 +132,7 @@ export const NAV_GROUPS: NavGroup[] = [
         description: "Invoice drafting, approval, issuance and credit notes.",
         icon: ReceiptText,
         area: "finance",
-        phase: 5,
+        phase: 4,
       },
       {
         slug: "reports",

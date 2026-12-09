@@ -127,6 +127,10 @@ Design and decisions: `docs/adr/0004-phase-3-finance-foundation.md`.
 
 ---
 
+## 4d. Phase 4 Task 1 — Invoice screens (branch `phase-4-invoices`; awaiting owner approval)
+
+Design: `docs/adr/0005-phase-4-invoice-screens.md`. No migrations. `src/features/invoices/` (constants, schemas, queries, actions, components) and `/invoices` (list), `/invoices/new`, `/invoices/[id]`, `/invoices/[id]/edit` (drafts only), `/invoices/[id]/preview`. Totals/tax/numbers always come from the DB. No submit/approve UI yet (later task). E2E: `tests/e2e/invoices.spec.ts` (uses anon-key user clients to drive submit/approve/issue RPCs for the read-only test).
+
 ## 5. Useful Commands
 
 ```bash
