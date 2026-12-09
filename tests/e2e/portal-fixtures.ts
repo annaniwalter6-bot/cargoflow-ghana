@@ -49,9 +49,8 @@ export const test = base.extend<{
   portalDb: () => Promise<SupabaseClient>;
 }>({
   storageState: storageStatePath("client"),
-  // eslint-disable-next-line no-empty-pattern -- Playwright fixtures take their dependencies as the first argument
-  finance: async ({}, use) => {
-    await use(async () => {
+  finance: async ({}, provide) => {
+    await provide(async () => {
       const accountant = await signedIn(USERS.accountant);
       const admin = await signedIn(USERS.admin);
       const internalComment = `E2E-INTERNAL-${Date.now()}`;
@@ -102,9 +101,8 @@ export const test = base.extend<{
       };
     });
   },
-  // eslint-disable-next-line no-empty-pattern -- see above
-  portalDb: async ({}, use) => {
-    await use(() => signedIn(USERS.client));
+  portalDb: async ({}, provide) => {
+    await provide(() => signedIn(USERS.client));
   },
 });
 
