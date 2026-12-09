@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SHIPMENT_STATUS_LABELS, SHIPMENT_STATUS_TONES, type ShipmentStatus } from "@/features/shipments/constants";
 import { profileNames, shippingLineOptions } from "@/features/shipments/queries";
 import { ScheduleForm } from "@/features/vessels/components/vessel-forms";
+import { BERTHING_STATUS_LABELS, BERTHING_STATUS_TONES } from "@/features/vessels/mps-berthing";
 import { SOURCE_LABELS, type ScheduleSourceId } from "@/features/vessels/providers";
 import { checkPermission } from "@/lib/auth/guards";
 import { hasPermission } from "@/lib/auth/permissions";
@@ -27,11 +28,16 @@ const FIELD_LABELS: Record<string, string> = {
   vessel_name: "Vessel", imo_number: "IMO", shipping_line_id: "Shipping line", voyage_number: "Voyage", port: "Port",
   terminal: "Terminal", eta: "ETA", etd: "ETD", ata: "Actual arrival", atd: "Actual departure",
   manifest_reference: "Manifest", source: "Source", source_reference: "Source reference", last_verified_at: "Last verified", notes: "Notes",
+  voyage_out: "Voyage out", berth: "Berth", service: "Service", etb: "Expected berthing", atb: "Actual berthing",
+  booking_cutoff: "Booking cut-off", gate_closes: "Gate closes", berthing_status: "Status at port",
 };
+const DATE_FIELDS = ["eta", "etd", "ata", "atd", "etb", "atb", "booking_cutoff", "gate_closes", "last_verified_at"];
 
 function show(field: string, value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
-  if (["eta", "etd", "ata", "atd", "last_verified_at"].includes(field) && typeof value === "string") return f(value);
+  if (DATE_FIELDS.includes(field) && typeof value === "string") return f(value);
+  if (field === "berthing_status" && typeof value === "string") return BERTHING_STATUS_LABELS[value] ?? value;
+  if (field === "source" && typeof value === "string") return SOURCE_LABELS[value as ScheduleSourceId] ?? value;
   if (field === "shipping_line_id") return "changed";
   return String(value);
 }
@@ -67,10 +73,52 @@ export default async function VesselSchedulePage({ params, searchParams }: Props
       )}
       <PageHeader
         eyebrow={`Vessel schedule · ${v.port}${v.terminal ? ` · ${v.terminal}` : ""}`}
-        title={`${v.vessel_name} · ${v.voyage_number}`}
+        title={`${v.vessel_name} · ${v.voyage_number}${v.voyage_out && v.voyage_out !== v.voyage_number ? ` / ${v.voyage_out}` : ""}`}
         description={`${v.shipping_lines?.name ?? "Shipping line not set"}${v.imo_number ? ` · IMO ${v.imo_number}` : ""}`}
-        actions={<StatusBadge tone="neutral" label={`Source: ${SOURCE_LABELS[v.source as ScheduleSourceId] ?? v.source}`} dot={false} />}
+        actions={
+          <>
+            {v.berthing_status && (
+              <StatusBadge
+                tone={BERTHING_STATUS_TONES[v.berthing_status] ?? "neutral"}
+                label={`${BERTHING_STATUS_LABELS[v.berthing_status] ?? v.berthing_status}${v.berth ? ` · ${v.berth}` : ""}`}
+                data-testid="berthing-status"
+              />
+            )}
+            <StatusBadge tone="neutral" label={`Source: ${SOURCE_LABELS[v.source as ScheduleSourceId] ?? v.source}`} dot={false} />
+          </>
+        }
       />
+
+      {(v.berthing_status || v.booking_cutoff || v.gate_closes) && (
+        <Card className="shadow-surface" data-testid="mps-berthing">
+          <CardHeader>
+            <CardTitle className="text-sm">Berthing and cut-offs (MPS Tema)</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <dl className="grid gap-4 text-sm sm:grid-cols-3 lg:grid-cols-6">
+              {[
+                ["Expected berthing", v.etb],
+                ["Actual berthing", v.atb],
+                ["Booking cut-off", v.booking_cutoff],
+                ["Gate closes", v.gate_closes],
+              ].map(([k, val]) => (
+                <div key={k as string}>
+                  <dt className="text-xs font-medium text-muted-foreground">{k}</dt>
+                  <dd className="tabular">{f(val as string | null)}</dd>
+                </div>
+              ))}
+              <div>
+                <dt className="text-xs font-medium text-muted-foreground">Berth</dt>
+                <dd>{v.berth ?? "—"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-muted-foreground">Service</dt>
+                <dd>{v.service ?? "—"}</dd>
+              </div>
+            </dl>
+          </CardContent>
+        </Card>
+      )}
 
       <Card className="shadow-surface">
         <CardContent className="pt-6">

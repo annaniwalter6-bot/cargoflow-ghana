@@ -65,8 +65,8 @@ describe("mapScheduleCsv", () => {
 });
 
 describe("schedule providers (no invented integrations)", () => {
-  it("only manual and CSV are available", () => {
-    expect(SCHEDULE_PROVIDERS.filter((p) => p.status === "available").map((p) => p.id)).toEqual(["manual", "csv_import"]);
+  it("only manual, CSV and the MPS schedule emails the company receives are available", () => {
+    expect(SCHEDULE_PROVIDERS.filter((p) => p.status === "available").map((p) => p.id)).toEqual(["manual", "csv_import", "mps_email"]);
   });
 
   it("MPS Ghana and ICUMS are declared but refuse to run until configured", async () => {

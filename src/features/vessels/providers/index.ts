@@ -6,6 +6,9 @@
  *
  *   - manual      — staff enter schedules by hand (always available)
  *   - csv_import  — staff upload a CSV exported from a carrier, the port or Excel
+ *   - mps_email   — the MPS Tema Terminal 3 daily berthing schedule PDF the company
+ *                   receives by email, read by a scheduled job
+ *                   (src/features/vessels/mps-berthing.ts, scripts/mps-berthing.mjs)
  *
  * MPS Ghana (Meridian Port Services, Tema) and ICUMS (Ghana Revenue Authority's
  * Integrated Customs Management System) are DECLARED but NOT CONFIGURED. They
@@ -22,7 +25,7 @@
  *   3. Flip `status` to "available" only after testing against the real service.
  */
 
-export type ScheduleSourceId = "manual" | "csv_import" | "mps_ghana" | "icums";
+export type ScheduleSourceId = "manual" | "csv_import" | "mps_email" | "mps_ghana" | "icums";
 
 export interface ScheduleRecord {
   vesselName: string;
@@ -78,6 +81,14 @@ export const SCHEDULE_PROVIDERS: readonly ScheduleProvider[] = [
     kind: "file",
   },
   {
+    id: "mps_email",
+    name: "MPS berthing schedule (email)",
+    description:
+      "The MPS Tema Terminal 3 daily berthing schedule PDF the company receives by email, imported automatically. Newer reports replace older ones; every change is kept in the history.",
+    status: "available",
+    kind: "file",
+  },
+  {
     id: "mps_ghana",
     name: "MPS Ghana (Tema)",
     description: "Meridian Port Services vessel schedules. Requires an authorised data agreement and official API access.",
@@ -98,6 +109,7 @@ export const SCHEDULE_PROVIDERS: readonly ScheduleProvider[] = [
 export const SOURCE_LABELS: Record<ScheduleSourceId, string> = {
   manual: "Manual entry",
   csv_import: "CSV import",
+  mps_email: "MPS berthing schedule",
   mps_ghana: "MPS Ghana",
   icums: "ICUMS",
 };

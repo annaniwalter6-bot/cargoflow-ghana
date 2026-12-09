@@ -151,6 +151,10 @@ Design: `docs/adr/0009-phase-4-financial-dashboard.md`. Migration `2026120913000
 
 Design: `docs/adr/0010-phase-5-booking-requests-case-file.md`. Migration `20261209140000_booking_requests.sql` (`booking_requests` BR-YYYY-NNNNN, portal submit/list/cancel functions, staff pick_up/accept/decline RPCs — accept inserts the shipment so all shipment triggers apply; `shipment_parties` stakeholders); pgTAP `080_booking_requests.test.sql` (74). `src/features/bookings/`, `/bookings` (+`[id]`), `/portal/bookings` (+`new`), `/shipments/[id]` is now a tabbed case file (`?tab=overview|milestones|containers|documents|tasks|activity`; E2E helper `openTab`). Sidebar badges via `AppSidebar badges` (from the `booking-requests` topbar alert count). E2E: `tests/e2e/bookings.spec.ts`.
 
+## 4j. MPS berthing schedule from email (awaiting approval)
+
+Design: `docs/adr/0011-mps-berthing-schedule-email-import.md`. Owner request 2026-12-09: update vessel schedules automatically from the daily MPS Tema T3 berthing schedule PDF that arrives in the owner's Gmail (forwarded by a Maersk contact, ~16:00–21:00 GMT). Reader `src/features/vessels/mps-berthing.ts` (no imports; fixtures in `__fixtures__/`), CLI `node --experimental-strip-types scripts/mps-berthing.mjs <pdf> --company-id … --ref … [--json]` (needs `pdftotext`) prints SQL for `app.import_mps_berthing_schedule()` (service role/owner only; idempotent per email; stale reports ignored by the PDF footer print time, never by file name). Migration `20261209150000_mps_berthing_import.sql`; pgTAP `090_mps_berthing_import.test.sql` (46). Source `mps_email`; the MPS API provider stays not configured.
+
 ## 5. Useful Commands
 
 ```bash
