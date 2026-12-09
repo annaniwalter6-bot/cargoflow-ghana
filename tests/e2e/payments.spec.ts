@@ -205,7 +205,8 @@ test.describe("recording payments", () => {
     await page.goto("/payments");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Client payments");
     await expect(page.getByRole("link", { name: "Record payment" }).first()).toBeVisible();
-    await page.getByLabel("Filter by status").selectOption({ label: "Reversed" });
+    // While the route streams, a hidden copy of the page can briefly coexist with the visible one.
+    await page.getByLabel("Filter by status").filter({ visible: true }).first().selectOption({ label: "Reversed" });
     await expect(page).toHaveURL(/status=reversed/);
   });
 });
