@@ -177,7 +177,7 @@ export function InviteClientForm({ clientId, suggestedEmails }: { clientId: stri
         <TextField
           name="email"
           id="portal-email"
-          label="Contact email"
+          label="Email for portal access"
           type="email"
           required
           list="portal-email-suggestions"

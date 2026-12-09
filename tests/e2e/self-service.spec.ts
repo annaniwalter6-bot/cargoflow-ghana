@@ -124,7 +124,7 @@ test.describe("self-service companies", () => {
     await admin.goto("/clients");
     await admin.getByRole("link", { name: CLIENT_ALPHA }).first().click();
     const portal = admin.getByTestId("portal-access");
-    await portal.getByLabel(/^Contact email\*?$/).fill(contactEmail);
+    await portal.getByLabel(/^Email for portal access\*?$/).fill(contactEmail);
     await portal.getByRole("button", { name: "Invite to portal" }).click();
     const link = await portal.getByRole("textbox", { name: "Invitation link" }).inputValue();
     expect(link).toMatch(/\/invite\/[0-9a-f]{64}$/);
