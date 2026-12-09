@@ -21,13 +21,13 @@ CargoFlow Ghana is a multi-tenant freight forwarding, import/export shipment man
 - **Security Rules:** Enforce authorization in backend + PostgreSQL RLS (never frontend-only). Never expose `SUPABASE_SECRET_KEY` or server env modules to client components (ESLint enforces this for `src/components/**`). Maintain an append-only audit trail for sensitive actions.
 - **Design Direction:** Dark navy primary chrome, clean white/light-grey surfaces, restrained blue accents, compact readable tables, collapsible responsive sidebar, serious enterprise logistics aesthetic.
 - **Phase 2 scope & decisions (owner, 2026-12-08):** requirements are the owner's prompt in `docs/phase-2-requirements.md` (source of truth); design in `docs/phase-2-plan.md`. References `CFG-IMP-YYYY-NNNNN` / `CFG-EXP-YYYY-NNNNN` (gap-free per company/direction/year); operational status Booked / In progress / On hold / Completed / Cancelled (milestones carry detail); a booking is a shipment in status Booked; sea freight (FCL/LCL); import officers manage only imports, export officers only exports (DB-enforced); CSV schedule import now, Excel later; credit terms are financial data (finance roles only); demurrage/detention tracked as days/deadlines only (no money in Phase 2).
-- **Workflow Rule:** Work in phases. Each phase must pass all security, unit and E2E tests and be approved by the owner before it is merged to `main` and the next phase starts. Phases 1, 2, 3 and 3.1 (VAT/NHIL/GETFund split) were approved on 2026-12-08; Phase 4 (finance screens, Tasks 1, 2, 3, 5, 6; no Task 4 prompt was received) was approved, merged and deployed to staging on 2026-12-09. Phase 5 (booking cases) started 2026-12-09 on branch `phase-5-booking-cases`: steps 1–3 (client booking requests, staff booking inbox, tabbed case file + stakeholders) — awaiting owner approval. Remaining Phase 5 steps: field officer + container entry, documentation/VGM, shipment expenses, per-shipment report, CEO overview + season report. UX principle from the owner: simple, easy to navigate, professional.
+- **Workflow Rule:** Work in phases. Each phase must pass all security, unit and E2E tests and be approved by the owner before it is merged to `main` and the next phase starts. Phases 1, 2, 3 and 3.1 (VAT/NHIL/GETFund split) were approved on 2026-12-08; Phase 4 (finance screens, Tasks 1, 2, 3, 5, 6; no Task 4 prompt was received) was approved, merged and deployed to staging on 2026-12-09. Phase 5 (booking cases) steps 1–3 (client booking requests, staff booking inbox, tabbed case file + stakeholders) were approved, merged (PR #10) and deployed to staging on 2026-12-09. Remaining Phase 5 steps: field officer + container entry, documentation/VGM, shipment expenses, per-shipment report, CEO overview + season report. UX principle from the owner: simple, easy to navigate, professional.
 
 ---
 
 ## 2. Current Git State
 
-- **`main`:** Phases 0–4 approved (Phase 4 merged via PRs #5–#9 on 2026-12-09). CI: typecheck, lint, 221 Vitest, build, 589 pgTAP, Playwright E2E (127 passed). Staging DB has all migrations through `20261209130000` (schema fingerprint matches a local build).
+- **`main`:** Phases 0–4 and Phase 5 steps 1–3 approved (Phase 4 merged via PRs #5–#9, Phase 5 steps 1–3 via PR #10 on 2026-12-09). CI: typecheck, lint, 230 Vitest, build, 663 pgTAP, Playwright E2E (133 passed). Staging DB has all migrations through `20261209140000` (schema fingerprint matches a local build).
 - **Staging:** Supabase `cargoflow-ghana-staging` (ref `ignkuyowcpdpazimsbvc`, London) + Vercel project `cargoflow-ghana` (team `mr-ami-groupe`, functions in `lhr1`). Migrations are applied with the Supabase connector and the migration history is kept aligned to repo versions. All Vercel environments currently point at the STAGING database; create a separate production project before real use. Details: project doc `staging-environment.md`.
 - CI runs on pushes to `main` and `phase-2-wip`, and on every pull request. Open a draft PR from the work branch into `main` to run CI (never merge it without approval).
 
@@ -147,7 +147,7 @@ Design: `docs/adr/0008-phase-4-portal-invoices.md`. Migration `20261209120000_po
 
 Design: `docs/adr/0009-phase-4-financial-dashboard.md`. Migration `20261209130000_finance_dashboard.sql` (`finance_dashboard()` aggregate, finance.view only); pgTAP `070_finance_dashboard.test.sql`. `src/features/finance-dashboard/`, `/dashboard/finance`, live finance cards on `/dashboard`. E2E: `tests/e2e/finance-workflow.spec.ts` (full workflow + dashboard security). No expense UI yet (no Task 4 prompt).
 
-## 4i. Phase 5 steps 1–3 — Booking requests & case file (awaiting approval)
+## 4i. Phase 5 steps 1–3 — Booking requests & case file (approved; merged to `main` 2026-12-09)
 
 Design: `docs/adr/0010-phase-5-booking-requests-case-file.md`. Migration `20261209140000_booking_requests.sql` (`booking_requests` BR-YYYY-NNNNN, portal submit/list/cancel functions, staff pick_up/accept/decline RPCs — accept inserts the shipment so all shipment triggers apply; `shipment_parties` stakeholders); pgTAP `080_booking_requests.test.sql` (74). `src/features/bookings/`, `/bookings` (+`[id]`), `/portal/bookings` (+`new`), `/shipments/[id]` is now a tabbed case file (`?tab=overview|milestones|containers|documents|tasks|activity`; E2E helper `openTab`). Sidebar badges via `AppSidebar badges` (from the `booking-requests` topbar alert count). E2E: `tests/e2e/bookings.spec.ts`.
 
@@ -156,7 +156,7 @@ Design: `docs/adr/0010-phase-5-booking-requests-case-file.md`. Migration `202612
 ```bash
 npm run db:start        # Start local Supabase (API :54321, Mailpit :54324)
 npm run db:reset        # Reapply all migrations cleanly
-npm run db:test         # Run pgTAP security & schema tests (589 incl. finance, tax, payments, portal and dashboard)
+npm run db:test         # Run pgTAP security & schema tests (663 incl. finance, tax, payments, portal, dashboard and booking requests)
 npm run db:types        # Regenerate src/types/database.ts from local DB
 node scripts/gen-rbac-sql.mjs  # Sync RBAC SQL migration from src/lib/auth/rbac-catalogue.ts
 npm run typecheck       # tsc --noEmit
