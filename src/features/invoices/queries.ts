@@ -13,10 +13,11 @@ export async function taxCodeOptions(db: Db, companyId: string, includeId?: stri
   const { data } = await db
     .from("tax_codes")
     .select("id, code, name, is_active")
-    .eq("company_id", companyId)
-    .order("code", { ascending: false });
+    .eq("company_id", companyId);
+  const rank = (code: string) => ({ STD: 0, ZERO: 1, EXEMPT: 2 })[code] ?? 3;
   return (data ?? [])
     .filter((c) => c.is_active || c.id === includeId)
+    .sort((a, b) => rank(a.code) - rank(b.code) || a.code.localeCompare(b.code))
     .map((c) => ({ value: c.id, label: `${c.name} (${c.code})` }));
 }
 

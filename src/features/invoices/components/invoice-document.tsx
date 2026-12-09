@@ -142,7 +142,7 @@ export function InvoiceTotals({
       <TotalRow label="Services subtotal" value={money(invoice.subtotal_services, currency)} testId="subtotal-services" />
       <TotalRow label="Disbursements (recoverable, no tax)" value={money(invoice.subtotal_disbursements, currency)} testId="subtotal-disbursements" />
       {breakdown.map((t) => (
-        <Row
+        <TotalRow
           key={`${t.component}-${t.rate}`}
           label={taxComponentLabel(t.component, t.rate)}
           value={formatMoney(t.amount, currency)}
