@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   Ship,
   Users,
+  Wallet,
 } from "lucide-react";
 
 /**
@@ -135,6 +136,14 @@ export const NAV_GROUPS: NavGroup[] = [
         phase: 4,
       },
       {
+        slug: "payments",
+        title: "Client Payments",
+        description: "Client receipts, invoice allocations, receipts and reversals.",
+        icon: Wallet,
+        area: "finance",
+        phase: 4,
+      },
+      {
         slug: "reports",
         title: "Reports",
         description: "Daily to yearly and seasonal operational and financial reports.",
@@ -225,6 +234,7 @@ export const MODULE_PERMISSIONS: Record<string, Permission[]> = {
   compliance: ["shipments.view"],
   finance: ["finance.view"],
   invoices: ["invoices.view"],
+  payments: ["finance.view"],
   reports: ["reports.operational.view", "reports.financial.view"],
   // Not `company.view`: every staff role holds that, but administration is for
   // roles that manage members or settings (see docs/architecture.md §4).

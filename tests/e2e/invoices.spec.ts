@@ -8,6 +8,8 @@ import {
   USERS,
   formAlert,
   storageStatePath,
+  gotoSettled,
+  settle,
 } from "./support";
 import { apiDraft, signedIn } from "./finance-helpers";
 
@@ -47,7 +49,7 @@ test.describe("accountant: drafting invoices", () => {
 
   test("creates a draft with several lines linked to a client's shipment; tax and totals come from the database", async ({ page, isMobile }) => {
     test.skip(isMobile, "data-changing flow; run once");
-    await page.goto("/invoices/new");
+    await gotoSettled(page, "/invoices/new");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("New invoice");
 
     await page.getByLabel(/^Client\*?$/).selectOption({ label: ALPHA_LABEL });
@@ -68,6 +70,7 @@ test.describe("accountant: drafting invoices", () => {
 
     await page.getByRole("button", { name: "Save draft" }).click();
     await expect(page).toHaveURL(DRAFT_URL);
+    await settle(page);
     await expect(page.getByText("Draft invoice saved.")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Draft [0-9A-F]{8}$/);
     await expect(page.getByTestId("invoice-status")).toHaveText("Draft");
@@ -86,6 +89,8 @@ test.describe("accountant: drafting invoices", () => {
 
     // Preview before submission: clearly a draft, nothing numbered yet.
     await page.getByRole("link", { name: "Preview" }).click();
+    await page.waitForURL(/\/(payments|invoices)\//);
+    await settle(page);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("DRAFT INVOICE");
     await expect(page.getByTestId("preview-number")).toHaveText("Number assigned on issue");
     await expect(page.getByTestId("preview-client")).toHaveText(CLIENT_ALPHA);
@@ -98,16 +103,20 @@ test.describe("accountant: drafting invoices", () => {
 
   test("reopens and edits a draft: lines, header and totals stay in sync", async ({ page, isMobile }) => {
     test.skip(isMobile, "data-changing flow; run once");
-    await page.goto("/invoices/new");
+    await gotoSettled(page, "/invoices/new");
     await page.getByLabel(/^Client\*?$/).selectOption({ label: ALPHA_LABEL });
     await fillDraftLine(page, 1, { description: "E2E Agency fee", quantity: "1", price: "100", tax: STD });
     await page.getByRole("button", { name: "Save draft" }).click();
     await expect(page).toHaveURL(DRAFT_URL);
+    await settle(page);
     const id = DRAFT_URL.exec(page.url())![1]!;
     await expect(page.getByTestId("grand-total")).toContainText("120.00");
 
     await page.getByRole("link", { name: "Edit draft" }).click();
+    await page.waitForURL(/\/(payments|invoices)\//);
+    await settle(page);
     await expect(page).toHaveURL(`/invoices/${id}/edit`);
+    await settle(page);
 
     // Edit an existing line.
     await page.getByLabel("Unit price, line 1").fill("200");
@@ -146,6 +155,7 @@ test.describe("accountant: drafting invoices", () => {
     await page.getByLabel("Due date").fill("2027-03-31");
     await Promise.all([actionResponse(page), page.getByRole("button", { name: "Save details" }).click()]);
     await page.reload();
+    await settle(page);
     await expect(page.getByLabel("Notes")).toHaveValue("E2E first note");
     await expect(page.getByLabel("Due date")).toHaveValue("2027-03-31");
 
@@ -155,10 +165,11 @@ test.describe("accountant: drafting invoices", () => {
     await expect(page.getByTestId("invoice-line-editor").first().getByText("Line saved.")).toBeVisible();
     await Promise.all([actionResponse(page), page.getByRole("button", { name: "Save line 1" }).click()]);
     await page.reload();
+    await settle(page);
     await expect(page.getByLabel("Description, line 1")).toHaveValue("E2E Agency fee (revised)");
     await expect(page.getByLabel("Unit price, line 1")).toHaveValue("200.00");
 
-    await page.goto(`/invoices/${id}`);
+    await gotoSettled(page, `/invoices/${id}`);
     await expect(page.getByTestId("invoice-line")).toHaveCount(2);
     await expect(page.getByText("E2E Agency fee (revised)")).toBeVisible();
     await expect(page.getByTestId("tax-total")).toContainText("40.00");
@@ -166,7 +177,7 @@ test.describe("accountant: drafting invoices", () => {
   });
 
   test("validates the form and keeps typed lines on error", async ({ page }) => {
-    await page.goto("/invoices/new");
+    await gotoSettled(page, "/invoices/new");
     await fillDraftLine(page, 1, { description: "E2E Kept line", quantity: "0", price: "abc" });
     await page.getByRole("button", { name: "Save draft" }).click();
     await expect(formAlert(page).filter({ hasText: "Please correct the highlighted fields." })).toBeVisible();
@@ -175,6 +186,7 @@ test.describe("accountant: drafting invoices", () => {
     await expect(page.locator("#nl-1-price-error")).toHaveText("Enter a price of 0 or more (up to 2 decimals)");
     await expect(page.getByLabel("Description, line 1")).toHaveValue("E2E Kept line");
     await expect(page).toHaveURL(/\/invoices\/new$/);
+    await settle(page);
   });
 
   test("lists invoices and filters by client, status, date and search", async ({ page, isMobile }) => {
@@ -183,34 +195,37 @@ test.describe("accountant: drafting invoices", () => {
     const betaId = await apiDraft(db, CLIENT_BETA);
     const row = page.locator(`a[href="/invoices/${betaId}"]`);
 
-    await page.goto("/invoices");
+    await gotoSettled(page, "/invoices");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Invoices");
     await expect(page.getByRole("link", { name: "New invoice" })).toBeVisible();
 
     await page.getByLabel("Filter by client").selectOption({ label: BETA_LABEL });
     await expect(page).toHaveURL(/client=/);
+    await settle(page);
     await expect(row).toBeVisible();
     await page.getByLabel("Filter by client").selectOption({ label: ALPHA_LABEL });
     await expect(row).toHaveCount(0);
 
-    await page.goto("/invoices?status=draft");
+    await gotoSettled(page, "/invoices?status=draft");
     await expect(row).toBeVisible();
     await page.getByLabel("Filter by status").selectOption({ label: "Paid" });
     await expect(page).toHaveURL(/status=paid/);
+    await settle(page);
     await expect(row).toHaveCount(0);
 
-    await page.goto("/invoices");
+    await gotoSettled(page, "/invoices");
     await page.getByLabel("Search invoices").fill("Client Beta");
     await expect(page).toHaveURL(/q=Client/);
+    await settle(page);
     await expect(row).toBeVisible();
 
     const today = new Date().toISOString().slice(0, 10);
-    await page.goto(`/invoices?from=${today}&to=${today}`);
+    await gotoSettled(page, `/invoices?from=${today}&to=${today}`);
     await expect(row).toBeVisible();
-    await page.goto(`/invoices?from=2099-01-01`);
+    await gotoSettled(page, `/invoices?from=2099-01-01`);
     await expect(row).toHaveCount(0);
     await expect(page.getByText("No invoices match these filters")).toBeVisible();
-    await page.goto(`/invoices?basis=issue&from=2000-01-01`);
+    await gotoSettled(page, `/invoices?basis=issue&from=2000-01-01`);
     await expect(row).toHaveCount(0); // drafts have no issue date
   });
 
@@ -229,17 +244,17 @@ test.describe("accountant: drafting invoices", () => {
       if (error) throw new Error(`${fn}: ${error.message}`);
     }
 
-    await page.goto(`/invoices/${id}`);
+    await gotoSettled(page, `/invoices/${id}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^INV-\d{4}-\d{6}$/);
     await expect(page.getByTestId("invoice-status")).toHaveText("Issued");
     await expect(page.getByTestId("invoice-locked")).toBeVisible();
     await expect(page.getByRole("link", { name: "Edit draft" })).toHaveCount(0);
 
-    await page.goto(`/invoices/${id}/edit`);
+    await gotoSettled(page, `/invoices/${id}/edit`);
     await expect(page.getByTestId("invoice-locked")).toContainText("Only draft invoices can be edited");
     await expect(page.getByRole("button", { name: "Save details" })).toHaveCount(0);
 
-    await page.goto(`/invoices/${id}/preview`);
+    await gotoSettled(page, `/invoices/${id}/preview`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("TAX INVOICE");
 
     // The database refuses direct edits too.
@@ -254,8 +269,9 @@ test.describe("operations staff: no invoice access", () => {
   test("is denied every invoice screen, even by direct URL", async ({ page }) => {
     const someId = "00000000-0000-4000-8000-000000000000";
     for (const path of ["/invoices", "/invoices/new", `/invoices/${someId}`, `/invoices/${someId}/edit`, `/invoices/${someId}/preview`]) {
-      await page.goto(path);
-      await expect(page.getByText(ACCESS_DENIED), path).toBeVisible();
+      await gotoSettled(page, path);
+      // While a route streams, a hidden copy can briefly coexist with the visible one.
+      await expect(page.getByText(ACCESS_DENIED).filter({ visible: true }).first(), path).toBeVisible();
     }
   });
 
@@ -275,10 +291,12 @@ test.describe("client portal user: drafts are never exposed", () => {
   test.use({ storageState: storageStatePath("client") });
 
   test("is kept out of the staff invoice screens", async ({ page }) => {
-    await page.goto("/invoices");
+    await gotoSettled(page, "/invoices");
     await expect(page).toHaveURL(/\/portal/);
-    await page.goto("/invoices/new");
+    await settle(page);
+    await gotoSettled(page, "/invoices/new");
     await expect(page).toHaveURL(/\/portal/);
+    await settle(page);
   });
 
   test("cannot read invoices (including drafts) through the API", async () => {

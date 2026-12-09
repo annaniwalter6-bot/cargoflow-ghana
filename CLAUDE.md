@@ -135,12 +135,16 @@ Design: `docs/adr/0005-phase-4-invoice-screens.md`. No migrations. `src/features
 
 Design: `docs/adr/0006-phase-4-invoice-approval.md`. No migrations. `features/invoices/{workflow-actions,history,pdf}.ts`, `components/{invoice-workflow,invoice-approval}.tsx`, `/invoices/approvals`, `GET /api/invoices/[id]/pdf`, `src/lib/pdf/simple-pdf.ts` (no PDF dependency available). History comes from `audit_logs` (needs finance.view). E2E: `tests/e2e/invoice-approval.spec.ts`; shared API helpers in `tests/e2e/finance-helpers.ts`.
 
+## 4f. Phase 4 Task 3 — Client payments & receipts (branch `phase-4-payments`, stacked on `phase-4-approval`; awaiting owner approval)
+
+Design: `docs/adr/0007-phase-4-client-payments.md`. Migration `20261209110000_finance_payment_recording.sql` (`record_client_payment` atomic + idempotent via `client_payments.submission_id`, `allocate_client_payment`); pgTAP `050_payments.test.sql`. `src/features/payments/`, `/payments` (+`new`, `[id]`), `GET /api/payments/[id]/receipt`, invoice page payment history. E2E: `tests/e2e/payments.spec.ts`.
+
 ## 5. Useful Commands
 
 ```bash
 npm run db:start        # Start local Supabase (API :54321, Mailpit :54324)
 npm run db:reset        # Reapply all migrations cleanly
-npm run db:test         # Run pgTAP security & schema tests (507 incl. finance + tax)
+npm run db:test         # Run pgTAP security & schema tests (540 incl. finance, tax and payments)
 npm run db:types        # Regenerate src/types/database.ts from local DB
 node scripts/gen-rbac-sql.mjs  # Sync RBAC SQL migration from src/lib/auth/rbac-catalogue.ts
 npm run typecheck       # tsc --noEmit

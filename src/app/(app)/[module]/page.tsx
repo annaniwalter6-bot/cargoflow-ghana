@@ -16,7 +16,7 @@ import { requireStaff } from "@/lib/auth/guards";
 export const dynamicParams = false;
 
 /** Modules that already have their own route. */
-const BUILT_MODULES = new Set(["dashboard", "clients", "admin", "audit", "shipments", "containers", "vessels", "tasks", "invoices"]);
+const BUILT_MODULES = new Set(["dashboard", "clients", "admin", "audit", "shipments", "containers", "vessels", "tasks", "invoices", "payments"]);
 
 export function generateStaticParams() {
   return ALL_MODULES.filter((m) => !BUILT_MODULES.has(m.slug)).map((m) => ({ module: m.slug }));

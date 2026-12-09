@@ -85,14 +85,14 @@ isOneToOne: false
                   ]
                 },"client_payments": {
                   Row: {
-                    "amount": number,"client_id": string,"company_id": string,"created_at": string,"created_by": string | null,"currency": string,"deposit_account_id": string,"exchange_rate": number | null,"id": string,"journal_entry_id": string | null,"method": string,"notes": string | null,"receipt_number": string,"received_on": string,"reference": string | null,"reversal_entry_id": string | null,"reversal_reason": string | null,"reversed_at": string | null,"reversed_by": string | null,"status": string
+                    "amount": number,"client_id": string,"company_id": string,"created_at": string,"created_by": string | null,"currency": string,"deposit_account_id": string,"exchange_rate": number | null,"id": string,"journal_entry_id": string | null,"method": string,"notes": string | null,"receipt_number": string,"received_on": string,"reference": string | null,"reversal_entry_id": string | null,"reversal_reason": string | null,"reversed_at": string | null,"reversed_by": string | null,"status": string,"submission_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"client_id": string,"company_id": string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"deposit_account_id": string,"exchange_rate"?: number | null,"id"?: string,"journal_entry_id"?: string | null,"method": string,"notes"?: string | null,"receipt_number"?: string,"received_on": string,"reference"?: string | null,"reversal_entry_id"?: string | null,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"status"?: string
+                    "amount": number,"client_id": string,"company_id": string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"deposit_account_id": string,"exchange_rate"?: number | null,"id"?: string,"journal_entry_id"?: string | null,"method": string,"notes"?: string | null,"receipt_number"?: string,"received_on": string,"reference"?: string | null,"reversal_entry_id"?: string | null,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"status"?: string,"submission_id"?: string | null
                   }
                   Update: {
-                    "amount"?: number,"client_id"?: string,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"deposit_account_id"?: string,"exchange_rate"?: number | null,"id"?: string,"journal_entry_id"?: string | null,"method"?: string,"notes"?: string | null,"receipt_number"?: string,"received_on"?: string,"reference"?: string | null,"reversal_entry_id"?: string | null,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"status"?: string
+                    "amount"?: number,"client_id"?: string,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"deposit_account_id"?: string,"exchange_rate"?: number | null,"id"?: string,"journal_entry_id"?: string | null,"method"?: string,"notes"?: string | null,"receipt_number"?: string,"received_on"?: string,"reference"?: string | null,"reversal_entry_id"?: string | null,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"status"?: string,"submission_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -1443,7 +1443,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "approve_invoice":
+            "allocate_client_payment":
+{ Args: { "p_allocations": Json,"p_payment_id": string }; Returns: undefined
+                           },
+"approve_invoice":
 { Args: { "p_invoice_id": string }; Returns: undefined
                            },
 "change_shipment_status":
@@ -1467,6 +1470,9 @@ isOneToOne: false
                            },
 "post_journal_entry":
 { Args: { "p_entry_id": string }; Returns: string
+                           },
+"record_client_payment":
+{ Args: { "p_allocations"?: Json,"p_amount": number,"p_client_id": string,"p_company_id": string,"p_currency": string,"p_deposit_account_id": string,"p_exchange_rate"?: number,"p_method": string,"p_notes"?: string,"p_received_on": string,"p_reference"?: string,"p_submission_id": string }; Returns: string
                            },
 "reject_invoice":
 { Args: { "p_invoice_id": string,"p_reason": string }; Returns: undefined

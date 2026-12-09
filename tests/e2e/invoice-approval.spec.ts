@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
 import { apiDraft, rpcOrThrow, signedIn } from "./finance-helpers";
-import { CLIENT_ALPHA, CLIENT_BETA, USERS, storageStatePath } from "./support";
+import { CLIENT_ALPHA, CLIENT_BETA, USERS, gotoSettled, settle, storageStatePath } from "./support";
 
 /**
  * Phase 4, Task 2 — approval and issuance screens over the existing workflow
@@ -31,7 +31,7 @@ test.describe("approval and issuance", () => {
     const id = await apiDraft(accountant, CLIENT_ALPHA, { description: "E2E Approval flow fee", quantity: 2, unit_price: 500, taxCode: "STD" });
 
     // Accountant submits the draft.
-    await page.goto(`/invoices/${id}`);
+    await gotoSettled(page, `/invoices/${id}`);
     await expect(status(page)).toHaveText("Draft");
     await page.getByRole("button", { name: "Submit for approval" }).click();
     await expect(event(page)).toContainText("Submitted for approval");
@@ -43,10 +43,11 @@ test.describe("approval and issuance", () => {
 
     // Approver sees it in the queue and rejects it — a reason is mandatory.
     const admin = await asAdmin(browser, baseURL);
-    await admin.goto("/invoices/approvals");
+    await gotoSettled(admin, "/invoices/approvals");
     const pending = admin.getByRole("table", { name: "Invoices awaiting approval" });
     await pending.locator(`a[href="/invoices/${id}"]`).click();
     await expect(admin).toHaveURL(`/invoices/${id}`);
+    await settle(admin);
     await expect(admin.getByTestId("invoice-client")).toContainText(CLIENT_ALPHA);
     await expect(admin.getByTestId("grand-total")).toContainText("1,200.00");
     await expect(admin.getByTestId("tax-vat")).toContainText("150.00");
@@ -62,19 +63,20 @@ test.describe("approval and issuance", () => {
 
     // The drafter sees the reason and resubmits.
     await page.reload();
+    await settle(page);
     await expect(page.getByText("Returned by the approver:")).toBeVisible();
     await expect(page.getByText("E2E wrong NHIL treatment").first()).toBeVisible();
     await page.getByRole("button", { name: "Submit for approval" }).click();
     await expect(status(page)).toHaveText("Pending approval");
 
     // Approve, then issue. The number comes from the database.
-    await admin.goto(`/invoices/${id}`);
+    await gotoSettled(admin, `/invoices/${id}`);
     await admin.getByRole("button", { name: "Approve invoice" }).click();
     await expect(event(admin)).toContainText("Invoice approved");
     await expect(status(admin)).toHaveText("Approved");
-    await admin.goto("/invoices/approvals");
+    await gotoSettled(admin, "/invoices/approvals");
     await expect(admin.getByRole("table", { name: "Approved invoices ready to issue" }).locator(`a[href="/invoices/${id}"]`)).toBeVisible();
-    await admin.goto(`/invoices/${id}`);
+    await gotoSettled(admin, `/invoices/${id}`);
     await admin.getByRole("button", { name: "Issue invoice…" }).click();
     await admin.getByRole("button", { name: "Confirm and issue" }).click();
     await expect(event(admin)).toContainText(/Invoice issued as INV-\d{4}-\d{6}/);
@@ -113,7 +115,7 @@ test.describe("approval and issuance", () => {
     expect(pdf).toContain("(GHS 1,200.00)");
 
     // The issued invoice cannot be changed: no edit screen, and the database refuses.
-    await admin.goto(`/invoices/${id}/edit`);
+    await gotoSettled(admin, `/invoices/${id}/edit`);
     await expect(admin.getByTestId("invoice-locked")).toContainText("Only draft invoices can be edited");
     const tamper = await accountant.from("invoices").update({ notes: "tamper" }).eq("id", id).select("id");
     expect(tamper.error?.message ?? "").toMatch(/Only draft invoices can be edited/);
@@ -129,7 +131,7 @@ test.describe("approval and issuance", () => {
     await rpcOrThrow(adminDb, "approve_invoice", { p_invoice_id: id });
 
     const admin = await asAdmin(browser, baseURL);
-    await admin.goto(`/invoices/${id}`);
+    await gotoSettled(admin, `/invoices/${id}`);
     await admin.getByLabel("Exchange rate (GHS per USD)").fill("abc");
     await admin.getByRole("button", { name: "Issue invoice…" }).click();
     await admin.getByRole("button", { name: "Confirm and issue" }).click();
@@ -169,10 +171,10 @@ test.describe("separation of duties and permissions", () => {
     await rpcOrThrow(adminDb, "submit_invoice", { p_invoice_id: id });
 
     const admin = await asAdmin(browser, baseURL);
-    await admin.goto(`/invoices/${id}`);
+    await gotoSettled(admin, `/invoices/${id}`);
     await expect(admin.getByTestId("separation-of-duties")).toContainText("another approver must approve it");
     await expect(admin.getByRole("button", { name: "Approve invoice" })).toHaveCount(0);
-    await admin.goto("/invoices/approvals");
+    await gotoSettled(admin, "/invoices/approvals");
     await expect(admin.getByRole("table", { name: "Invoices awaiting approval" }).getByRole("row", { name: /You drafted this/ }).first()).toBeVisible();
     await admin.context().close();
 
@@ -198,7 +200,7 @@ test.describe("separation of duties and permissions", () => {
     });
 
     test("sees the approval queue read-only", async ({ page }) => {
-      await page.goto("/invoices/approvals");
+      await gotoSettled(page, "/invoices/approvals");
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("Approvals");
       await expect(page.getByText("Only the Managing Director or an Administrator can approve and issue.")).toBeVisible();
     });
@@ -208,7 +210,7 @@ test.describe("separation of duties and permissions", () => {
     test.use({ storageState: storageStatePath("ops") });
 
     test("cannot open the approval queue or download invoice PDFs", async ({ page }) => {
-      await page.goto("/invoices/approvals");
+      await gotoSettled(page, "/invoices/approvals");
       // While the route streams, a hidden copy can briefly coexist with the visible one.
       await expect(page.getByText(ACCESS_DENIED).filter({ visible: true }).first()).toBeVisible();
       const res = await page.request.get("/api/invoices/00000000-0000-4000-8000-000000000000/pdf");
@@ -220,8 +222,9 @@ test.describe("separation of duties and permissions", () => {
     test.use({ storageState: storageStatePath("client") });
 
     test("cannot reach approvals or invoice PDFs", async ({ page }) => {
-      await page.goto("/invoices/approvals");
+      await gotoSettled(page, "/invoices/approvals");
       await expect(page).toHaveURL(/\/portal/);
+      await settle(page);
       const res = await page.request.get("/api/invoices/00000000-0000-4000-8000-000000000000/pdf", { maxRedirects: 0 });
       expect([302, 303, 307, 404]).toContain(res.status());
       expect(res.headers()["content-type"] ?? "").not.toContain("application/pdf");
