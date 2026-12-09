@@ -155,6 +155,8 @@ Design: `docs/adr/0010-phase-5-booking-requests-case-file.md`. Migration `202612
 
 Design: `docs/adr/0011-mps-berthing-schedule-email-import.md`. Owner request 2026-12-09: update vessel schedules automatically from the daily MPS Tema T3 berthing schedule PDF that arrives in the owner's Gmail (forwarded by a Maersk contact, ~16:00–21:00 GMT). Reader `src/features/vessels/mps-berthing.ts` (no imports; fixtures in `__fixtures__/`), CLI `node --experimental-strip-types scripts/mps-berthing.mjs <pdf> --company-id … --ref … [--json]` (needs `pdftotext`) prints SQL for `app.import_mps_berthing_schedule()` (service role/owner only; idempotent per email; stale reports ignored by the PDF footer print time, never by file name). Migration `20261209150000_mps_berthing_import.sql`; pgTAP `090_mps_berthing_import.test.sql` (46). Source `mps_email`; the MPS API provider stays not configured. Scheduled task "MPS berthing schedule import" (`trig_015EMzKGiHNRsfLFQq87g23X`, weekdays 07:20/17:20/19:20/21:20 Africa/Accra) reads only that sender's emails (Gmail read-only) and runs the generated SQL on staging for Pincale Bridge (`c47e9f9e-f1a7-4c09-8fcb-d8965fd12b73`). The 8 Dec report was imported manually (33 vessels).
 
+Vessel Schedules filters (PR #12, merged and live 2026-12-09, no migration): `src/features/vessels/list-params.ts` — shipping line dropdown, search also matches line names, status at port, default view `current` (not departed; departed = ATD or ETD more than a day past, because MPS never reports sailing times), `gate=48h` cut-off filter. Combined `or` groups use `andOfOrs()` with double-quoted values. E2E `tests/e2e/vessels.spec.ts`.
+
 ## 5. Useful Commands
 
 ```bash
