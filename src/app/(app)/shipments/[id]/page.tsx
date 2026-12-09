@@ -44,6 +44,7 @@ import {
   type ShipmentStatus,
 } from "@/features/shipments/constants";
 import { removePartyAction } from "@/features/bookings/actions";
+import { CustomsPanel } from "@/features/compliance/components/customs-panel";
 import { PartyForm } from "@/features/bookings/components/party-form";
 import { PARTY_ROLE_LABELS, type PartyRole } from "@/features/bookings/constants";
 import { BERTHING_STATUS_LABELS, BERTHING_STATUS_TONES } from "@/features/vessels/mps-berthing";
@@ -59,13 +60,14 @@ export const metadata: Metadata = { title: "Shipment" };
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string; updated?: string; opened?: string; tab?: string }> };
 
-const TABS = ["overview", "milestones", "containers", "documents", "tasks", "activity"] as const;
+const TABS = ["overview", "milestones", "containers", "documents", "customs", "tasks", "activity"] as const;
 type Tab = (typeof TABS)[number];
 const TAB_LABELS: Record<Tab, string> = {
   overview: "Overview",
   milestones: "Milestones",
   containers: "Containers",
   documents: "Documents",
+  customs: "Customs & port",
   tasks: "Tasks",
   activity: "Activity",
 };
@@ -184,7 +186,8 @@ export default async function ShipmentDetailPage({ params, searchParams }: Props
   const canDocs = hasPermission(ctx.permissions, "documents.view");
   const canUpload = hasPermission(ctx.permissions, "documents.manage") && !locked;
   const canTasks = hasPermission(ctx.permissions, "tasks.view");
-  const tabs = TABS.filter((t) => (t !== "documents" || canDocs) && (t !== "tasks" || canTasks));
+  const canCustoms = hasPermission(ctx.permissions, "compliance.view");
+  const tabs = TABS.filter((t) => (t !== "documents" || canDocs) && (t !== "tasks" || canTasks) && (t !== "customs" || canCustoms));
   const tab: Tab = (tabs as readonly string[]).includes(flags.tab ?? "") ? (flags.tab as Tab) : "overview";
 
   const [milestonesRes, trackingRes, eventsRes, docsRes, tasksRes, partiesRes, requestRes, activity, staff, lines] = await Promise.all([
@@ -569,6 +572,16 @@ export default async function ShipmentDetailPage({ params, searchParams }: Props
             )}
             {canUpload && <DocumentUploadForm companyId={ctx.company.id} shipmentId={id} milestones={milestoneOptions} />}
           </Section>
+      )}
+
+      {tab === "customs" && canCustoms && (
+        <CustomsPanel
+          companyId={ctx.company.id}
+          shipmentId={id}
+          direction={direction}
+          cancelled={status === "cancelled"}
+          canManage={hasPermission(ctx.permissions, "compliance.manage")}
+        />
       )}
 
       {tab === "tasks" && canTasks && (

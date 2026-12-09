@@ -241,7 +241,7 @@ export const MODULE_PERMISSIONS: Record<string, Permission[]> = {
   vessels: ["vessels.view"],
   documents: ["documents.view"],
   tasks: ["tasks.view"],
-  compliance: ["shipments.view"],
+  compliance: ["compliance.view"],
   finance: ["finance.view"],
   invoices: ["invoices.view"],
   payments: ["finance.view"],
