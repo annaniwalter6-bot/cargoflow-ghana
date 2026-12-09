@@ -26,8 +26,8 @@ test.describe("documents register", () => {
     const reference = ((await option.textContent()) ?? "").split(" · ")[0]!.trim();
     await shipment.selectOption(shipmentId!);
 
-    await page.getByLabel("Document type").selectOption("bill_of_lading");
-    await page.getByLabel("Title").fill(title);
+    await page.getByLabel("Document type", { exact: true }).selectOption("bill_of_lading");
+    await page.getByLabel("Title", { exact: true }).fill(title);
     await page.locator('input[type="file"]').setInputFiles({ name: "bl.pdf", mimeType: "application/pdf", buffer: PDF });
     await page.getByRole("button", { name: "Upload document" }).click();
     await expect(page.getByText("Document uploaded.")).toBeVisible();
