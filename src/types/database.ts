@@ -907,6 +907,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"mps_berthing_reports": {
+                  Row: {
+                    "created_at": string,"email_received_at": string | null,"file_name": string | null,"generated_at": string,"id": number,"issues": NonNullable<Json>,"rows": NonNullable<Json>,"source_reference": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"email_received_at"?: string | null,"file_name"?: string | null,"generated_at": string,"id"?: never,"issues"?: NonNullable<Json>,"rows": NonNullable<Json>,"source_reference": string
+                  }
+                  Update: {
+                    "created_at"?: string,"email_received_at"?: string | null,"file_name"?: string | null,"generated_at"?: string,"id"?: never,"issues"?: NonNullable<Json>,"rows"?: NonNullable<Json>,"source_reference"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"payment_allocations": {
                   Row: {
                     "amount": number,"company_id": string,"created_at": string,"created_by": string | null,"fx_journal_entry_id": string | null,"id": string,"invoice_id": string,"payment_id": string,"reversed_at": string | null

@@ -6,8 +6,9 @@
  *
  *   - manual      — staff enter schedules by hand (always available)
  *   - csv_import  — staff upload a CSV exported from a carrier, the port or Excel
- *   - mps_email   — the MPS Tema Terminal 3 daily berthing schedule PDF the company
- *                   receives by email, read by a scheduled job
+ *   - mps_email   — the MPS Tema Terminal 3 daily berthing schedule PDF received by
+ *                   email, read by a scheduled job and shared with every active
+ *                   company (app.import_mps_berthing_schedule_all)
  *                   (src/features/vessels/mps-berthing.ts, scripts/mps-berthing.mjs)
  *
  * MPS Ghana (Meridian Port Services, Tema) and ICUMS (Ghana Revenue Authority's
@@ -84,7 +85,7 @@ export const SCHEDULE_PROVIDERS: readonly ScheduleProvider[] = [
     id: "mps_email",
     name: "MPS berthing schedule (email)",
     description:
-      "The MPS Tema Terminal 3 daily berthing schedule PDF the company receives by email, imported automatically. Newer reports replace older ones; every change is kept in the history.",
+      "The MPS Tema Terminal 3 daily berthing schedule, received by email and shared with every CargoFlow company automatically. Newer reports replace older ones; every change is kept in the history.",
     status: "available",
     kind: "file",
   },
