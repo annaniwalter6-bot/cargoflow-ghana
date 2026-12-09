@@ -1463,6 +1463,36 @@ isOneToOne: false
 "log_audit_event":
 { Args: { "p_action": string,"p_company_id": string,"p_entity_id"?: string,"p_entity_type"?: string,"p_metadata"?: Json }; Returns: undefined
                            },
+"portal_get_invoice":
+{ Args: { "p_invoice_id": string }; Returns: {
+              "amount_paid": number,"balance_due": number,"client_address": string,"client_code": string,"client_email": string,"client_id": string,"client_name": string,"client_phone": string,"client_tin": string,"company_address": string,"company_email": string,"company_legal_name": string,"company_name": string,"company_phone": string,"company_tin": string,"currency": string,"due_date": string,"id": string,"invoice_number": string,"issue_date": string,"notes": string,"shipment_commodity": string,"shipment_direction": string,"shipment_reference": string,"status": string,"subtotal_disbursements": number,"subtotal_services": number,"tax_total": number,"total": number
+            }[]
+                           },
+"portal_invoice_lines":
+{ Args: { "p_invoice_id": string }; Returns: {
+              "amount": number,"description": string,"id": string,"item_type": string,"quantity": number,"sort_order": number,"tax_amount": number,"tax_code": string,"tax_name": string,"unit_price": number
+            }[]
+                           },
+"portal_invoice_payments":
+{ Args: { "p_invoice_id": string }; Returns: {
+              "amount": number,"method": string,"receipt_number": string,"received_on": string,"reference": string,"reversed": boolean
+            }[]
+                           },
+"portal_invoice_taxes":
+{ Args: { "p_invoice_id": string }; Returns: {
+              "amount": number,"component": string,"item_id": string,"rate": number
+            }[]
+                           },
+"portal_list_invoices":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "amount_paid": number,"balance_due": number,"client_id": string,"client_name": string,"currency": string,"due_date": string,"id": string,"invoice_number": string,"issue_date": string,"shipment_id": string,"shipment_reference": string,"status": string,"subtotal_disbursements": number,"subtotal_services": number,"tax_total": number,"total": number
+            }[]
+                           },
+"portal_list_payments":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "amount": number,"applied_to": string,"client_name": string,"currency": string,"method": string,"receipt_number": string,"received_on": string,"reference": string,"status": string
+            }[]
+                           },
 "portal_list_shipments":
 { Args: Record<PropertyKey, never>; Returns: {
               "ata": string,"booking_reference": string,"client_id": string,"commodity": string,"container_count": number,"direction": string,"eta": string,"etd": string,"final_destination": string,"id": string,"load_type": string,"milestones_completed": number,"milestones_total": number,"port_of_discharge": string,"port_of_loading": string,"quantity": number,"quantity_unit": string,"reference": string,"shipment_date": string,"status": string,"updated_at": string,"vessel_name": string,"voyage_number": string
