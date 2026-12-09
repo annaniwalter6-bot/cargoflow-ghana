@@ -122,9 +122,8 @@ export default async function CompliancePage({ searchParams }: Props) {
   }
 
   let query = db
-    .from("shipment_compliance")
+    .rpc("shipment_compliance", { p_company_id: ctx.company.id })
     .select("shipment_id, reference, direction, commodity, client_id, declaration_number, declaration_status, stage, permits_pending, permits_problem, next_expiry, eta, etd")
-    .eq("company_id", ctx.company.id)
     .in("shipment_status", ["booked", "in_progress", "on_hold"])
     .order("reference", { ascending: false })
     .limit(300);

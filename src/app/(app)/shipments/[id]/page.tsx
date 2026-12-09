@@ -576,6 +576,7 @@ export default async function ShipmentDetailPage({ params, searchParams }: Props
 
       {tab === "customs" && canCustoms && (
         <CustomsPanel
+          companyId={ctx.company.id}
           shipmentId={id}
           direction={direction}
           cancelled={status === "cancelled"}

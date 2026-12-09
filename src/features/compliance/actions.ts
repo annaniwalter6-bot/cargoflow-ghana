@@ -167,7 +167,10 @@ export async function saveClearanceAction(formData: FormData): Promise<ActionSta
   if (!parsed.success) return errorState("Please correct the highlighted fields.", zodFieldErrors(parsed.error));
   const { shipmentId, ...dates } = parsed.data;
   // Only the fields shown for this direction are submitted; keep the others as they are.
-  const submitted = Object.fromEntries(Object.entries(dates).filter(([k]) => formData.has(k)));
+  const submitted: Partial<typeof dates> = {};
+  for (const key of Object.keys(dates) as (keyof typeof dates)[]) {
+    if (formData.has(key)) submitted[key] = dates[key];
+  }
 
   const db = await createClient();
   const { data: existing } = await db.from("shipment_clearance").select("id").eq("shipment_id", shipmentId).maybeSingle();

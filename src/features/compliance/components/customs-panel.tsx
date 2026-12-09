@@ -44,11 +44,13 @@ function Panel({ id, title, description, icon: Icon, children }: { id: string; t
 
 /** The "Customs & port" tab of a shipment case file. */
 export async function CustomsPanel({
+  companyId,
   shipmentId,
   direction,
   cancelled,
   canManage,
 }: {
+  companyId: string;
   shipmentId: string;
   direction: "import" | "export";
   cancelled: boolean;
@@ -59,7 +61,7 @@ export async function CustomsPanel({
     db.from("customs_declarations").select("*").eq("shipment_id", shipmentId).order("created_at", { ascending: false }),
     db.from("shipment_permits").select("*, shipment_documents(id, title)").eq("shipment_id", shipmentId).order("created_at"),
     db.from("shipment_clearance").select("*").eq("shipment_id", shipmentId).maybeSingle(),
-    db.from("shipment_compliance").select("stage").eq("shipment_id", shipmentId).maybeSingle(),
+    db.rpc("shipment_compliance", { p_company_id: companyId }).select("stage").eq("shipment_id", shipmentId).maybeSingle(),
     canManage ? db.from("shipment_documents").select("id, title").eq("shipment_id", shipmentId).order("created_at", { ascending: false }) : Promise.resolve({ data: [] as { id: string; title: string }[] }),
   ]);
   const declarations = declRes.data ?? [];

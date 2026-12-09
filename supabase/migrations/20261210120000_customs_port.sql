@@ -186,9 +186,21 @@ create trigger shipment_clearance_audit after insert or update or delete on publ
   for each row execute function app.audit_row_change();
 
 -- ===========================================================================
--- 5. Overview per shipment (security invoker: the caller's RLS applies)
+-- 5. Overview per shipment (security invoker function: the caller's RLS applies)
 -- ===========================================================================
-create view public.shipment_compliance with (security_invoker = true) as
+create function public.shipment_compliance(p_company_id uuid)
+returns table (
+  shipment_id uuid, company_id uuid, reference text, direction text, shipment_status text, client_id uuid, commodity text,
+  eta date, etd date, declaration_id uuid, declaration_number text, declaration_status text, lodged_on date,
+  customs_released_on date, port_charges_paid_on date, delivery_order_on date, terminal_released_on date,
+  gate_out_on date, gate_in_on date, loaded_on date, permits_pending int, permits_approved int, permits_problem int,
+  next_expiry date, stage text
+)
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
 select
   s.id as shipment_id,
   s.company_id,
@@ -242,8 +254,10 @@ left join lateral (
     min(y.expires_on) filter (where y.status = 'approved' and y.expires_on >= app.today_gh()) as next_expiry
   from public.shipment_permits y
   where y.shipment_id = s.id
-) p on true;
-comment on view public.shipment_compliance is 'Customs and release stage per shipment (latest active declaration, permits, release dates).';
+) p on true
+where s.company_id = p_company_id;
+$$;
+comment on function public.shipment_compliance(uuid) is 'Customs and release stage per shipment (latest active declaration, permits, release dates). Caller''s RLS applies.';
 
 -- ===========================================================================
 -- 6. Privileges and RLS
@@ -254,7 +268,7 @@ alter table public.customs_declarations enable row level security;
 alter table public.shipment_permits enable row level security;
 alter table public.shipment_clearance enable row level security;
 revoke all on public.customs_declarations, public.shipment_permits, public.shipment_clearance from anon, authenticated;
-revoke all on public.shipment_compliance from anon;
+revoke all on function public.shipment_compliance(uuid) from public, anon;
 
 grant select, delete on public.customs_declarations to authenticated;
 grant insert (id, company_id, shipment_id, declaration_type, declaration_number, status, lodged_on, assessed_on, duty_paid_on,
@@ -274,7 +288,7 @@ grant insert (company_id, shipment_id, customs_released_on, port_charges_paid_on
 grant update (customs_released_on, port_charges_paid_on, delivery_order_on, terminal_released_on, gate_out_on, gate_in_on,
               loaded_on, notes) on public.shipment_clearance to authenticated;
 
-grant select on public.shipment_compliance to authenticated;
+grant execute on function public.shipment_compliance(uuid) to authenticated;
 
 create policy customs_declarations_select on public.customs_declarations
   for select to authenticated using (app.has_permission(company_id, 'compliance.view'));

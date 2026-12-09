@@ -99,13 +99,13 @@ select throws_ok($$ update public.customs_declarations set status = 'query' wher
   '23514', null, 'a query needs details');
 select lives_ok($$ update public.customs_declarations set status = 'query', query_details = 'HS code to confirm'
   where id = 'd8000000-0000-0000-0000-000000000001' $$, 'query recorded with details');
-select is((select stage from public.shipment_compliance where shipment_id = '58000000-0000-0000-0000-0000000000a1'), 'action_needed',
+select is((select stage from public.shipment_compliance('a0a0a0a0-0000-0000-0000-0000000000a8') where shipment_id = '58000000-0000-0000-0000-0000000000a1'), 'action_needed',
   'overview shows the query as action needed');
 select lives_ok($$ update public.customs_declarations set status = 'released', released_on = '2026-12-08'
   where id = 'd8000000-0000-0000-0000-000000000001' $$, 'declaration released');
 select is((tests.decl('d8000000-0000-0000-0000-000000000001')).duty_paid_on, app.today_gh(), 'duty paid date filled for an import');
 select is((tests.decl('d8000000-0000-0000-0000-000000000001')).released_on, '2026-12-08'::date, 'given release date kept');
-select is((select stage from public.shipment_compliance where shipment_id = '58000000-0000-0000-0000-0000000000a1'), 'customs_released',
+select is((select stage from public.shipment_compliance('a0a0a0a0-0000-0000-0000-0000000000a8') where shipment_id = '58000000-0000-0000-0000-0000000000a1'), 'customs_released',
   'overview: customs released');
 select throws_ok($$ insert into public.customs_declarations (company_id, shipment_id, declaration_type, declaration_number, status)
   values ('a0a0a0a0-0000-0000-0000-0000000000a8', '58000000-0000-0000-0000-0000000000a2', 'export', '40126001234', 'lodged') $$,
@@ -121,11 +121,11 @@ select throws_ok($$ insert into public.shipment_permits (company_id, shipment_id
 select lives_ok($$ insert into public.shipment_permits (id, company_id, shipment_id, permit_type, issuing_agency)
   values ('e8000000-0000-0000-0000-000000000001', 'a0a0a0a0-0000-0000-0000-0000000000a8', '58000000-0000-0000-0000-0000000000a2', 'cocobod', 'Ghana Cocoa Board') $$,
   'COCOBOD permit required on the export');
-select is((select permits_pending from public.shipment_compliance where shipment_id = '58000000-0000-0000-0000-0000000000a2'), 1, 'pending permit counted');
+select is((select permits_pending from public.shipment_compliance('a0a0a0a0-0000-0000-0000-0000000000a8') where shipment_id = '58000000-0000-0000-0000-0000000000a2'), 1, 'pending permit counted');
 select lives_ok($$ update public.shipment_permits set status = 'approved', permit_number = 'CB-2026-77', expires_on = app.today_gh() + 20
   where id = 'e8000000-0000-0000-0000-000000000001' $$, 'permit approved');
 select is((tests.permit('e8000000-0000-0000-0000-000000000001')).issued_on, app.today_gh(), 'issue date recorded');
-select is((select next_expiry from public.shipment_compliance where shipment_id = '58000000-0000-0000-0000-0000000000a2'),
+select is((select next_expiry from public.shipment_compliance('a0a0a0a0-0000-0000-0000-0000000000a8') where shipment_id = '58000000-0000-0000-0000-0000000000a2'),
   app.today_gh() + 20, 'next expiry shown');
 select throws_ok($$ update public.shipment_permits set expires_on = issued_on - 1 where id = 'e8000000-0000-0000-0000-000000000001' $$,
   '23514', null, 'expiry cannot be before issue');
@@ -136,11 +136,11 @@ select throws_ok($$ update public.shipment_permits set expires_on = issued_on - 
 select lives_ok($$ insert into public.shipment_clearance (company_id, shipment_id, terminal_released_on, gate_out_on)
   values ('a0a0a0a0-0000-0000-0000-0000000000a8', '58000000-0000-0000-0000-0000000000a1', '2026-12-09', null) $$,
   'release dates recorded');
-select is((select stage from public.shipment_compliance where shipment_id = '58000000-0000-0000-0000-0000000000a1'), 'port_released',
+select is((select stage from public.shipment_compliance('a0a0a0a0-0000-0000-0000-0000000000a8') where shipment_id = '58000000-0000-0000-0000-0000000000a1'), 'port_released',
   'overview: released by the terminal');
 select lives_ok($$ update public.shipment_clearance set gate_out_on = '2026-12-10' where shipment_id = '58000000-0000-0000-0000-0000000000a1' $$,
   'gate out recorded');
-select is((select stage from public.shipment_compliance where shipment_id = '58000000-0000-0000-0000-0000000000a1'), 'gated_out', 'overview: gated out');
+select is((select stage from public.shipment_compliance('a0a0a0a0-0000-0000-0000-0000000000a8') where shipment_id = '58000000-0000-0000-0000-0000000000a1'), 'gated_out', 'overview: gated out');
 select throws_ok($$ insert into public.shipment_clearance (company_id, shipment_id) values
   ('a0a0a0a0-0000-0000-0000-0000000000a8', '58000000-0000-0000-0000-0000000000a1') $$, '23505', null, 'one release record per shipment');
 
@@ -149,7 +149,7 @@ select throws_ok($$ insert into public.shipment_clearance (company_id, shipment_
 -- ===========================================================================
 call tests.act_as('a8000000-0000-0000-0000-000000000003');
 select is((select count(*)::int from public.customs_declarations), 1, 'operations staff can view declarations');
-select is((select count(*)::int from public.shipment_compliance where declaration_number is not null), 1, 'operations staff see the overview');
+select is((select count(*)::int from public.shipment_compliance('a0a0a0a0-0000-0000-0000-0000000000a8') where declaration_number is not null), 1, 'operations staff see the overview');
 update public.shipment_permits set status = 'expired';
 select is((tests.permit('e8000000-0000-0000-0000-000000000001')).status, 'approved', 'operations staff cannot change permits (RLS: nothing updated)');
 call tests.act_as('a8000000-0000-0000-0000-000000000004');

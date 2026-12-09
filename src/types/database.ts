@@ -1740,27 +1740,7 @@ isOneToOne: false
                 }
           }
           Views: {
-            "shipment_compliance": {
-                  Row: {
-                    "client_id": string | null,"commodity": string | null,"company_id": string | null,"customs_released_on": string | null,"declaration_id": string | null,"declaration_number": string | null,"declaration_status": string | null,"delivery_order_on": string | null,"direction": string | null,"eta": string | null,"etd": string | null,"gate_in_on": string | null,"gate_out_on": string | null,"loaded_on": string | null,"lodged_on": string | null,"next_expiry": string | null,"permits_approved": number | null,"permits_pending": number | null,"permits_problem": number | null,"port_charges_paid_on": string | null,"reference": string | null,"shipment_id": string | null,"shipment_status": string | null,"stage": string | null,"terminal_released_on": string | null
-                  }
-                  ComputedFields: never
-                  Relationships: [
-                    {
-      foreignKeyName: "shipments_client_id_company_id_fkey"
-      columns: ["client_id","company_id"]
-isOneToOne: false
-      referencedRelation: "clients"
-      referencedColumns: ["id","company_id"]
-    },{
-      foreignKeyName: "shipments_company_id_fkey"
-      columns: ["company_id"]
-isOneToOne: false
-      referencedRelation: "companies"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"shipment_container_tracking": {
+            "shipment_container_tracking": {
                   Row: {
                     "company_id": string,"container_id": string,"container_number": string,"demurrage_days": number | null,"demurrage_free_days": number | null,"demurrage_free_until": string | null,"demurrage_state": string | null,"detention_days": number | null,"detention_free_days": number | null,"detention_free_until": string | null,"detention_state": string | null,"direction": string,"discharged_at": string | null,"empty_collected_at": string | null,"empty_returned_at": string | null,"gate_in_at": string | null,"gate_out_at": string | null,"last_event": string | null,"loaded_at": string | null,"reference": string,"seal_number": string | null,"shipment_container_id": string,"shipment_id": string,"shipment_status": string,"size_type": string,"stuffed_at": string | null
                   }
@@ -1921,6 +1901,11 @@ isOneToOne: false
                            },
 "revoke_invitation":
 { Args: { "p_invitation_id": string }; Returns: undefined
+                           },
+"shipment_compliance":
+{ Args: { "p_company_id": string }; Returns: {
+              "client_id": string,"commodity": string,"company_id": string,"customs_released_on": string,"declaration_id": string,"declaration_number": string,"declaration_status": string,"delivery_order_on": string,"direction": string,"eta": string,"etd": string,"gate_in_on": string,"gate_out_on": string,"loaded_on": string,"lodged_on": string,"next_expiry": string,"permits_approved": number,"permits_pending": number,"permits_problem": number,"port_charges_paid_on": string,"reference": string,"shipment_id": string,"shipment_status": string,"stage": string,"terminal_released_on": string
+            }[]
                            },
 "submit_invoice":
 { Args: { "p_invoice_id": string }; Returns: undefined

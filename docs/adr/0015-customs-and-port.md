@@ -21,7 +21,7 @@ so staff record what happens. Owner decisions (2026-12-09):
   - `shipment_clearance` (one per shipment: customs release, port charges paid, DO, terminal release, gate out for imports;
     gate in, customs release, loaded for exports);
   - all three: RLS on the new permissions, audit trigger, company lock, frozen once the case is cancelled;
-  - view `shipment_compliance` (security invoker) with the latest active declaration, permit counts, next expiry and a
+  - function `shipment_compliance(company)` (security invoker; a view would add a relationship to every shipment FK in the generated types) with the latest active declaration, permit counts, next expiry and a
     derived stage.
 - UI: case file tab "Customs & port" (`CustomsPanel`), `/compliance` overview with stage tiles, search, import/export
   filter and a "permits needing attention" list.
