@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { SEEDED_IMPORT_COMMODITY, storageStatePath } from "./support";
 
@@ -10,12 +10,13 @@ import { SEEDED_IMPORT_COMMODITY, storageStatePath } from "./support";
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
-async function openSeededImport(page: import("@playwright/test").Page): Promise<string> {
-  await page.goto(`/compliance?q=${encodeURIComponent(SEEDED_IMPORT_COMMODITY)}`);
-  const link = page.getByRole("table", { name: /customs and release/ }).getByRole("link").first();
-  const href = (await link.getAttribute("href"))!;
-  await page.goto(href);
-  return href.split("?")[0]!;
+/** Opens the seeded import's Customs & port tab; returns the case path. */
+async function openSeededImport(page: Page): Promise<string> {
+  await page.goto(`/shipments?q=${encodeURIComponent(SEEDED_IMPORT_COMMODITY.slice(4, 15))}`);
+  const href = (await page.getByRole("row").filter({ hasText: SEEDED_IMPORT_COMMODITY }).getByRole("link").first().getAttribute("href"))!;
+  const casePath = href.split("?")[0]!;
+  await page.goto(`${casePath}?tab=customs`);
+  return casePath;
 }
 
 test.describe("customs & port", () => {
