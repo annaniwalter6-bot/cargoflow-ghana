@@ -74,5 +74,5 @@ export const COMPANY_STATUS_LABELS: Record<string, string> = {
 };
 export const COMPANY_STATUS_TONES = { pending: "warning", active: "success", suspended: "danger" } as const;
 
-/** Result of creating an invitation: the shareable link is shown once. */
-export type InviteState = ActionState & { link?: string };
+/** Result of creating an invitation: the shareable link is shown once; `emailed` when it was also sent by email. */
+export type InviteState = ActionState & { link?: string; emailed?: boolean };

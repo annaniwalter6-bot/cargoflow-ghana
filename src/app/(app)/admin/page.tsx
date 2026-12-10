@@ -9,9 +9,10 @@ import { AccessDenied } from "@/components/layout/access-denied";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { InviteStaffForm, MemberControls, RevokeInvitationButton } from "@/features/accounts/components/account-forms";
+import { InviteStaffForm, MemberControls, ResendInvitationButton, RevokeInvitationButton } from "@/features/accounts/components/account-forms";
 import { checkPermission } from "@/lib/auth/guards";
 import { hasPermission } from "@/lib/auth/permissions";
+import { isEmailConfigured } from "@/lib/email/resend";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "System Administration" };
@@ -100,6 +101,7 @@ export default async function AdminPage() {
   const { ctx } = guard;
   const canViewMembers = hasPermission(ctx.permissions, "members.view");
   const canManageMembers = hasPermission(ctx.permissions, "members.manage");
+  const emailEnabled = isEmailConfigured();
 
   const supabase = await createClient();
 
@@ -204,12 +206,13 @@ export default async function AdminPage() {
               <CardTitle className="text-sm">Invite a team member</CardTitle>
             </div>
             <CardDescription>
-              Create a one-time link for their email address and send it to them. They create their account from the link and
-              join with the role you choose.
+              {emailEnabled
+                ? "We email them a one-time link. They create their account from it and join with the role you choose."
+                : "Create a one-time link for their email address and send it to them. They create their account from the link and join with the role you choose."}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <InviteStaffForm />
+            <InviteStaffForm emailEnabled={emailEnabled} />
             {invitations.length > 0 && (
               <div className="space-y-2">
                 <h3 className="text-xs font-medium text-muted-foreground">Waiting to be accepted</h3>
@@ -221,7 +224,10 @@ export default async function AdminPage() {
                         {i.roles?.name ?? "—"} · expires {dateFormat.format(new Date(i.expires_at))}
                       </span>
                       <span className="ml-auto">
-                        <RevokeInvitationButton invitationId={i.id} />
+                        <span className="flex items-center gap-1">
+                          {emailEnabled && <ResendInvitationButton invitationId={i.id} email={i.email} />}
+                          <RevokeInvitationButton invitationId={i.id} />
+                        </span>
                       </span>
                     </li>
                   ))}
