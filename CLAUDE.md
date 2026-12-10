@@ -172,7 +172,7 @@ Design: `docs/adr/0016-phase-5-depot-vgm-expenses-reports.md`. Owner: "build wha
 - The `[module]` placeholder route is gone (every module is built); the shell test now checks real pages.
 - E2E `tests/e2e/field-reports.spec.ts`. No local node_modules in the cloud workspace: TS/lint/Vitest/Playwright run in CI only; SQL runs locally via `/tmp/pglocal/run.sh`.
 
-## 4m. Google sign-in (draft PR #18, awaiting approval)
+## 4m. Google sign-in (approved; merged PR #18 and live on staging 2026-12-10)
 
 Design: `docs/adr/0017-google-sign-in.md`. Owner: "build google sign in options" (2026-12-10). No migration.
 - `googleSignInAction` (`src/features/auth/actions.ts`) → `signInWithOAuth({ provider: "google" })` (PKCE, `prompt=select_account`) → `/auth/callback` (now also handles `?error=` → `/login?error=oauth_failed`, audits `auth.login_google`). Helpers in `src/lib/auth/oauth.ts` (`oauthCallbackUrl`, `LOGIN_ERRORS`, `isGoogleSignInEnabled`); `auditAuthEvent` moved to `src/features/auth/audit.ts`.
