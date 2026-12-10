@@ -26,6 +26,8 @@ test("the client sees the shipment's containers and documents", async ({ browser
   const admin = await as(browser, "admin");
   await admin.goto("/depot?q=Cocoa%20beans");
   await admin.getByTestId("depot-case").filter({ hasText: SEEDED_EXPORT_COMMODITY }).first().click();
+  await expect(admin.getByRole("heading", { level: 1 })).toHaveText(/^CFG-EXP-/);
+  await expect(admin).toHaveURL(/[?&]case=[0-9a-f-]{36}/);
   const shipmentId = new URL(admin.url()).searchParams.get("case")!;
   const entry = admin.getByRole("form", { name: "Record a container" });
   await entry.getByLabel(/^Container number/).fill(container);
