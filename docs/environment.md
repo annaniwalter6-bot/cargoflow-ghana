@@ -7,6 +7,8 @@
 | `NEXT_PUBLIC_APP_URL` | Public | **Yes in production** | Canonical app URL (e.g. `https://app.example.com`). Used to build password-reset links. In production it is never inferred from the request `Host` header (that would allow reset-link poisoning), so password reset is disabled until it is set. Locally it falls back to the request host. E2E uses `http://localhost:3100`. The URL must also be listed in Supabase Auth → URL configuration (redirect URLs). |
 | `AUTH_GOOGLE_ENABLED` | Server only | No (default off) | Set to `true` to show "Sign in with Google" on the sign-in and sign-up pages. Turn it on only after Google is enabled in Supabase Auth → Sign In / Providers → Google (Google Cloud OAuth client ID and secret, entered in the Supabase dashboard, never in this repo). Not a secret. CI sets it for the E2E run, which never contacts Google. |
 | `SUPABASE_SECRET_KEY` | **Server only** | Required from Phase 1 | Supabase secret (service-role level) key. **Bypasses RLS.** Used only by `src/lib/supabase/admin.ts`, `scripts/create-company.mjs` and E2E seeding. |
+| `RESEND_API_KEY` | **Server only, secret** | No (email off without it) | Resend sending key (starts with `re_`) for invitation emails. Entered by the owner in Vercel as a Sensitive variable; never committed, logged or shown. Without it (or `EMAIL_FROM`) invitations show a link to copy instead. |
+| `EMAIL_FROM` | Server only | With `RESEND_API_KEY` | Sender for app emails, on a domain verified in Resend, e.g. `CargoFlow <no-reply@mail.mramigroupe.com>`. Not a secret. |
 
 ## Rules
 

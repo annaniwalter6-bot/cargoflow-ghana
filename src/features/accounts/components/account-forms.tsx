@@ -14,6 +14,7 @@ import {
   createCompanyAction,
   inviteClientAction,
   inviteStaffAction,
+  resendInvitationAction,
   revokeInvitationAction,
   setCompanyStatusAction,
   setMemberStatusAction,
@@ -117,7 +118,7 @@ export function AcceptInvitationForm({ token, label }: { token: string; label: s
 // ---------------------------------------------------------------------------
 // Create an invitation link (staff or client portal)
 // ---------------------------------------------------------------------------
-function CopyLink({ link }: { link: string }) {
+function CopyLink({ link, emailed }: { link: string; emailed?: boolean }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="space-y-1.5 rounded-md border border-primary/20 bg-primary/5 p-3">
@@ -142,24 +143,26 @@ function CopyLink({ link }: { link: string }) {
           {copied ? "Copied" : "Copy"}
         </Button>
       </div>
-      <p className="text-xs text-muted-foreground">Share it by WhatsApp or email. The link is shown only now.</p>
+      <p className="text-xs text-muted-foreground">
+        {emailed ? "Already emailed. Copy it only if you also want to send it by WhatsApp." : "Share it by WhatsApp or email. The link is shown only now."}
+      </p>
     </div>
   );
 }
 
 const ROLE_OPTIONS = [{ value: "", label: "Choose a role" }, ...STAFF_ROLES.map((r) => ({ value: r.key, label: r.name }))];
 
-export function InviteStaffForm() {
+export function InviteStaffForm({ emailEnabled = false }: { emailEnabled?: boolean }) {
   const [state, action] = useActionState<InviteState, FormData>(inviteStaffAction, idleState);
   const v = state.status === "error" ? (state.values ?? {}) : {};
   return (
     <div className="space-y-3">
       <FormMessage state={state} />
-      {state.status === "success" && state.link && <CopyLink link={state.link} />}
+      {state.status === "success" && state.link && <CopyLink link={state.link} emailed={state.emailed} />}
       <form action={action} className="grid gap-3 sm:grid-cols-[1fr_14rem_auto] sm:items-end" noValidate>
         <TextField name="email" label="Email" type="email" required defaultValue={v.email} error={state.fieldErrors?.email} />
         <SelectField name="role" label="Role" required options={ROLE_OPTIONS} defaultValue={v.role ?? ""} error={state.fieldErrors?.role} />
-        <SubmitButton pendingLabel="Creating link…">Create invitation link</SubmitButton>
+        <SubmitButton pendingLabel={emailEnabled ? "Sending…" : "Creating link…"}>{emailEnabled ? "Send invitation" : "Create invitation link"}</SubmitButton>
       </form>
     </div>
   );
@@ -171,7 +174,7 @@ export function InviteClientForm({ clientId, suggestedEmails }: { clientId: stri
   return (
     <div className="space-y-3">
       <FormMessage state={state} />
-      {state.status === "success" && state.link && <CopyLink link={state.link} />}
+      {state.status === "success" && state.link && <CopyLink link={state.link} emailed={state.emailed} />}
       <form action={action} className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end" noValidate>
         <input type="hidden" name="clientId" value={clientId} />
         <TextField
@@ -234,6 +237,11 @@ function RowActionForm({
           {state.message}
         </span>
       )}
+      {state.status === "success" && state.message && (
+        <span role="status" className="basis-full text-xs text-success">
+          {state.message}
+        </span>
+      )}
     </form>
   );
 }
@@ -276,6 +284,19 @@ export function MemberControls({ memberId, memberName, roleKey, status }: { memb
         )}
       </RowActionForm>
     </div>
+  );
+}
+
+/** Emails a fresh link for a pending invitation (shown only when email is set up). */
+export function ResendInvitationButton({ invitationId, email }: { invitationId: string; email: string }) {
+  return (
+    <RowActionForm action={resendInvitationAction} hidden={{ invitationId }}>
+      {(pending) => (
+        <Button type="submit" variant="ghost" className="h-7 px-2 text-xs" disabled={pending} aria-label={`Send the invitation to ${email} again`}>
+          Send again
+        </Button>
+      )}
+    </RowActionForm>
   );
 }
 

@@ -8,7 +8,7 @@ import { AccessDenied } from "@/components/layout/access-denied";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { InviteClientForm, PortalUserControls, RevokeInvitationButton } from "@/features/accounts/components/account-forms";
+import { InviteClientForm, PortalUserControls, ResendInvitationButton, RevokeInvitationButton } from "@/features/accounts/components/account-forms";
 import { deleteContactAction, setClientStatusAction } from "@/features/clients/actions";
 import { ContactForm, CreditTermsForm, EditContactToggle } from "@/features/clients/components/client-detail-forms";
 import { CLIENT_KIND_LABELS, CLIENT_TYPE_LABELS, type ClientKind, type ClientType } from "@/features/clients/schemas";
@@ -21,6 +21,7 @@ import {
 } from "@/features/shipments/constants";
 import { checkPermission } from "@/lib/auth/guards";
 import { hasAnyPermission, hasPermission } from "@/lib/auth/permissions";
+import { isEmailConfigured } from "@/lib/email/resend";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Client" };
@@ -55,6 +56,7 @@ export default async function ClientDetailPage({ params, searchParams }: Props) 
   const canEditCredit = hasPermission(ctx.permissions, "finance.manage");
   const canSeeShipments = hasPermission(ctx.permissions, "shipments.view");
   const canManagePortal = hasPermission(ctx.permissions, "clients.portal_manage");
+  const emailEnabled = isEmailConfigured();
   const canBook = hasAnyPermission(ctx.permissions, ["shipments.manage_import", "shipments.manage_export"]);
 
   const db = await createClient();
@@ -206,7 +208,10 @@ export default async function ClientDetailPage({ params, searchParams }: Props) 
                     <StatusBadge tone="neutral" label="Invited" />
                     <span className="text-muted-foreground">expires {dFmt.format(new Date(i.expires_at))}</span>
                     <span className="ml-auto">
-                      <RevokeInvitationButton invitationId={i.id} clientId={id} />
+                      <span className="flex items-center gap-1">
+                        {emailEnabled && <ResendInvitationButton invitationId={i.id} email={i.email} />}
+                        <RevokeInvitationButton invitationId={i.id} clientId={id} />
+                      </span>
                     </span>
                   </li>
                 ))}
