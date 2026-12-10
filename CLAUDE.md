@@ -172,12 +172,12 @@ Design: `docs/adr/0016-phase-5-depot-vgm-expenses-reports.md`. Owner: "build wha
 - The `[module]` placeholder route is gone (every module is built); the shell test now checks real pages.
 - E2E `tests/e2e/field-reports.spec.ts`. No local node_modules in the cloud workspace: TS/lint/Vitest/Playwright run in CI only; SQL runs locally via `/tmp/pglocal/run.sh`.
 
-## 4m. Google sign-in (draft PR, awaiting approval)
+## 4m. Google sign-in (draft PR #18, awaiting approval)
 
 Design: `docs/adr/0017-google-sign-in.md`. Owner: "build google sign in options" (2026-12-10). No migration.
 - `googleSignInAction` (`src/features/auth/actions.ts`) → `signInWithOAuth({ provider: "google" })` (PKCE, `prompt=select_account`) → `/auth/callback` (now also handles `?error=` → `/login?error=oauth_failed`, audits `auth.login_google`). Helpers in `src/lib/auth/oauth.ts` (`oauthCallbackUrl`, `LOGIN_ERRORS`, `isGoogleSignInEnabled`); `auditAuthEvent` moved to `src/features/auth/audit.ts`.
 - Button component `src/features/auth/components/google-sign-in.tsx` on `/login` and `/signup` (keeps `next`, so invitation links work). Hidden unless server env `AUTH_GOOGLE_ENABLED=true` (CI sets it; E2E intercepts `/auth/v1/authorize`, never calls Google).
-- Owner set-up needed: Google Cloud OAuth client (redirect `https://<ref>.supabase.co/auth/v1/callback`), Supabase Auth → Providers → Google (client ID + secret entered by the owner), then `AUTH_GOOGLE_ENABLED=true` in Vercel.
+- Owner set-up needed: Google Cloud OAuth client (redirect `https://<ref>.supabase.co/auth/v1/callback`), Supabase Auth → Providers → Google (client ID + secret entered by the owner), then `AUTH_GOOGLE_ENABLED=true` in Vercel. Done 2026-12-10: owner created the Google OAuth client and enabled Google in staging Supabase; `AUTH_GOOGLE_ENABLED=true` set in Vercel (production + preview).
 
 ## 4k. Phase 6 — Self-service companies (approved; merged PR #13 and live on staging 2026-12-09)
 
