@@ -5,9 +5,11 @@ import { revalidatePath } from "next/cache";
 
 import { appOrigin } from "@/lib/app-origin";
 import { errorState, formString, successState, zodFieldErrors, type ActionState } from "@/lib/forms";
+import { isGoogleSignInEnabled, oauthCallbackUrl } from "@/lib/auth/oauth";
 import { sanitizeNext } from "@/lib/auth/routes";
 import { createClient } from "@/lib/supabase/server";
 
+import { auditAuthEvent } from "./audit";
 import {
   changePasswordSchema,
   forgotPasswordSchema,
@@ -15,37 +17,6 @@ import {
   profileSchema,
   resetPasswordSchema,
 } from "./schemas";
-
-type ServerSupabase = Awaited<ReturnType<typeof createClient>>;
-
-/** Records an auth event against the user's company (if any). Never throws. */
-async function auditAuthEvent(supabase: ServerSupabase, userId: string, action: string) {
-  try {
-    const { data: member } = await supabase
-      .from("company_members")
-      .select("company_id")
-      .eq("user_id", userId)
-      .eq("status", "active")
-      .limit(1)
-      .maybeSingle();
-    let companyId = member?.company_id;
-    if (!companyId) {
-      const { data: portal } = await supabase
-        .from("client_portal_users")
-        .select("company_id")
-        .eq("user_id", userId)
-        .eq("status", "active")
-        .limit(1)
-        .maybeSingle();
-      companyId = portal?.company_id;
-    }
-    if (companyId) {
-      await supabase.rpc("log_audit_event", { p_company_id: companyId, p_action: action });
-    }
-  } catch {
-    console.error("audit event failed:", action);
-  }
-}
 
 export async function loginAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = loginSchema.safeParse({
@@ -63,6 +34,35 @@ export async function loginAction(_prev: ActionState, formData: FormData): Promi
 
   await auditAuthEvent(supabase, data.user.id, "auth.login");
   redirect(sanitizeNext(formString(formData, "next")));
+}
+
+/**
+ * Starts "Continue with Google". Supabase returns Google's consent URL (PKCE:
+ * the code verifier is kept in a cookie); the user comes back to
+ * /auth/callback, which creates the session. Off until AUTH_GOOGLE_ENABLED.
+ */
+export async function googleSignInAction(formData: FormData): Promise<void> {
+  const fallback = formString(formData, "intent") === "signup" ? "/onboarding" : "/dashboard";
+  const next = sanitizeNext(formString(formData, "next"), fallback);
+  if (!isGoogleSignInEnabled()) redirect("/login?error=oauth_unavailable");
+  const origin = await appOrigin();
+  if (!origin) {
+    console.error("NEXT_PUBLIC_APP_URL is required for Google sign-in in production");
+    redirect("/login?error=oauth_unavailable");
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: oauthCallbackUrl(origin, next, fallback),
+      queryParams: { prompt: "select_account" },
+    },
+  });
+  if (error || !data.url) {
+    console.error("Google sign-in could not start:", error?.message);
+    redirect("/login?error=oauth_failed");
+  }
+  redirect(data.url);
 }
 
 export async function logoutAction(): Promise<void> {
