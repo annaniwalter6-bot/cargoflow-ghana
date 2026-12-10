@@ -267,24 +267,27 @@
 }
 
 /*
- * Brand mark motion (BrandMark `motion` prop): the vessel rocks a little on
- * the water and the wave line sways. Small amplitudes, slow and smooth, so it
- * reads as calm rather than playful. Still for reduced-motion users.
+ * Brand mark motion (BrandMark `motion` prop): the vessel rides the swell
+ * (rocks and rises) while the water flows past. Slow and smooth so it stays
+ * professional. Still for reduced-motion users.
  */
 @layer components {
   .brand-mark .brand-vessel {
     transform-box: view-box;
-    transform-origin: 16px 21px;
+    transform-origin: 16px 22px;
+  }
+  .brand-mark .brand-water {
+    stroke-dasharray: 4.2 1.4;
   }
   .brand-mark[data-motion="always"] .brand-vessel,
   .brand-mark[data-motion="hover"]:hover .brand-vessel,
   a:hover > .brand-mark[data-motion="hover"] .brand-vessel {
-    animation: brand-rock 4.8s ease-in-out infinite;
+    animation: brand-rock 3.6s ease-in-out infinite;
   }
   .brand-mark[data-motion="always"] .brand-water,
   .brand-mark[data-motion="hover"]:hover .brand-water,
   a:hover > .brand-mark[data-motion="hover"] .brand-water {
-    animation: brand-water 2.4s ease-in-out infinite alternate;
+    animation: brand-water 1.8s linear infinite;
   }
 }
 
@@ -294,22 +297,20 @@
     transform: translateY(0) rotate(0deg);
   }
   25% {
-    transform: translateY(-0.45px) rotate(-1.6deg);
+    transform: translateY(-1px) rotate(-3deg);
   }
   50% {
-    transform: translateY(0.15px) rotate(0deg);
+    transform: translateY(0.3px) rotate(0deg);
   }
   75% {
-    transform: translateY(-0.35px) rotate(1.4deg);
+    transform: translateY(-0.8px) rotate(2.6deg);
   }
 }
 
+/* The dashes of the wave line travel astern, so the water visibly flows. */
 @keyframes brand-water {
-  from {
-    transform: translateX(0.9px);
-  }
   to {
-    transform: translateX(-0.9px);
+    stroke-dashoffset: 5.6;
   }
 }
 

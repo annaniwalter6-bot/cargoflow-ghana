@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
  *
  * `motion`:
  * - "none" (default): still;
- * - "hover": the vessel rocks gently while the pointer is over the mark (app headers);
- * - "always": it rocks continuously and the water moves (sign-in pages).
+ * - "hover": it moves only while the pointer is over the mark;
+ * - "always": the vessel rides the swell continuously and the water flows (used everywhere the logo appears).
  * Every motion stops for people who prefer reduced motion (see globals.css).
  */
 export function BrandMark({ className, motion = "none" }: { className?: string; motion?: "none" | "hover" | "always" }) {
@@ -30,7 +30,7 @@ export function BrandMark({ className, motion = "none" }: { className?: string; 
         />
         <path d="M8.4 21.2h13.6" stroke="#1f5bd8" strokeOpacity="0.35" strokeWidth="0.9" strokeLinecap="round" />
       </g>
-      {/* Water: one calm wave line that sways slightly when animated. */}
+      {/* Water: a wave line whose dashes flow astern when animated. */}
       <path
         className="brand-water"
         d="M5.6 26.8q2.1-1.5 4.2 0t4.2 0t4.2 0t4.2 0t4.2 0"

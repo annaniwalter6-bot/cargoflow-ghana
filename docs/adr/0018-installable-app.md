@@ -44,4 +44,4 @@ E2E: the manifest link's `crossorigin` attribute, and an offer dispatched on the
 
 ## Follow-up (2026-12-10): vessel logo
 
-The brand mark is now a container vessel (three containers on deck, hull, one wave line), owner request. `BrandMark` takes `motion`: `always` on the sign-in pages (the vessel rocks gently and the water sways), `hover` in the app, portal and platform headers, `none` otherwise; all motion stops with prefers-reduced-motion. `public/icons/*` (192, 512, maskable, apple-touch, svg), `src/app/favicon.ico` and the offline page were regenerated from the same drawing.
+The brand mark is now a container vessel (three containers on deck, hull, one wave line), owner request. `BrandMark` takes `motion`; after owner feedback ("I requested an animated logo") it is `always` everywhere the logo appears: the vessel rides the swell (±3°, ~1px rise, 3.6 s) and the wave dashes flow astern (1.8 s); all motion stops with prefers-reduced-motion. `public/icons/*` (192, 512, maskable, apple-touch, svg), `src/app/favicon.ico` and the offline page were regenerated from the same drawing.
