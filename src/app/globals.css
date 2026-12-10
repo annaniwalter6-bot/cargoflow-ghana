@@ -197,3 +197,71 @@
     font-variant-numeric: tabular-nums slashed-zero;
   }
 }
+/*
+ * Rainbow glow: a soft, slowly drifting colour halo behind the main call to
+ * action on the sign-in style pages (wrap the button in .rainbow-glow).
+ * The halo sits behind the button (isolation + negative z-index), never
+ * catches clicks, and stops moving for people who prefer reduced motion.
+ */
+@layer components {
+  .rainbow-glow {
+    position: relative;
+    isolation: isolate;
+  }
+  .rainbow-glow::before {
+    content: "";
+    position: absolute;
+    inset: 3px -2px -3px;
+    z-index: -1;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #22d3ee, #3b82f6, #a855f7, #f472b6, #fbbf24, #22d3ee);
+    background-size: 200% 100%;
+    filter: blur(16px);
+    opacity: 0.85;
+    pointer-events: none;
+    animation: rainbow-drift 8s linear infinite;
+    transition:
+      opacity 0.25s ease,
+      filter 0.25s ease;
+  }
+  .rainbow-glow:hover::before,
+  .rainbow-glow:focus-within::before {
+    opacity: 1;
+    filter: blur(20px);
+  }
+  .rainbow-glow:has(:disabled)::before {
+    opacity: 0.35;
+  }
+
+  /* Large, very soft iridescent ribbon for dark brand panels (decorative). */
+  .rainbow-ribbon {
+    pointer-events: none;
+    border-radius: 9999px;
+    background: linear-gradient(160deg, #22d3ee 0%, #3b82f6 35%, #a855f7 65%, #f472b6 100%);
+    filter: blur(64px);
+    opacity: 0.45;
+    animation: rainbow-sway 18s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes rainbow-drift {
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes rainbow-sway {
+  from {
+    transform: translate3d(0, -4%, 0) rotate(14deg);
+  }
+  to {
+    transform: translate3d(-6%, 4%, 0) rotate(22deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rainbow-glow::before,
+  .rainbow-ribbon {
+    animation: none;
+  }
+}

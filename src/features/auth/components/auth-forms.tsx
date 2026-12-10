@@ -32,7 +32,7 @@ export function LoginForm({ next, errorMessage }: { next?: string; errorMessage?
         required
         error={state.fieldErrors?.password}
       />
-      <SubmitButton className="w-full" pendingLabel="Signing in…">
+      <SubmitButton glow className="w-full" pendingLabel="Signing in…">
         Sign in
       </SubmitButton>
       <p className="text-center text-sm">
@@ -60,7 +60,7 @@ export function ForgotPasswordForm() {
             autoFocus
             error={state.fieldErrors?.email}
           />
-          <SubmitButton className="w-full" pendingLabel="Sending…">
+          <SubmitButton glow className="w-full" pendingLabel="Sending…">
             Send reset link
           </SubmitButton>
         </>
@@ -96,7 +96,7 @@ export function ResetPasswordForm() {
         required
         error={state.fieldErrors?.confirmPassword}
       />
-      <SubmitButton className="w-full" pendingLabel="Updating…">
+      <SubmitButton glow className="w-full" pendingLabel="Updating…">
         Set new password
       </SubmitButton>
     </form>

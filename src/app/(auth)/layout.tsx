@@ -3,7 +3,8 @@ import { BrandMark } from "@/components/layout/brand";
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-svh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-navy-900 p-10 text-white lg:flex">
+      <aside className="relative isolate hidden flex-col justify-between overflow-hidden bg-navy-900 p-10 text-white lg:flex">
+        <div aria-hidden="true" className="rainbow-ribbon absolute -right-24 top-[18%] -z-10 h-[34rem] w-[16rem]" />
         <div className="flex items-center gap-3">
           <BrandMark className="size-9" />
           <div className="leading-none">
