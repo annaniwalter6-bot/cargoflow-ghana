@@ -28,7 +28,10 @@ test.describe("installable app (signed out)", () => {
     expect((await request.get("/icons/apple-touch-icon.png")).status()).toBe(200);
 
     await page.goto("/login");
-    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/manifest.webmanifest");
+    const manifest = page.locator('link[rel="manifest"]');
+    await expect(manifest).toHaveAttribute("href", "/manifest.webmanifest");
+    // Cookies go with the manifest request, so a login-protected deployment can still be installed.
+    await expect(manifest).toHaveAttribute("crossorigin", "use-credentials");
     await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", /apple-touch-icon\.png/);
   });
 });
@@ -41,6 +44,28 @@ test.describe("installable app (staff)", () => {
     const panel = page.getByTestId("install-app");
     await expect(panel).toBeVisible();
     await expect(panel.getByRole("list", { name: "How to install" })).toContainText(isMobile ? "Install app" : "Install CargoFlow Ghana");
+  });
+
+  test("the browser's install offer is kept when it arrives before the profile page opens", async ({ page }) => {
+    await page.goto("/dashboard");
+    // Chrome fires its one-time install offer on whatever page loads first: here, the dashboard.
+    await page.evaluate(() => {
+      const offer = Object.assign(new Event("beforeinstallprompt", { cancelable: true }), {
+        prompt: async () => {
+          (window as Window & { __cfPrompted?: boolean }).__cfPrompted = true;
+        },
+        userChoice: Promise.resolve({ outcome: "accepted" as const }),
+      });
+      window.dispatchEvent(offer);
+    });
+    // Then the user opens the install section from the user menu (in-app navigation, no reload).
+    await page.locator("#user-menu-trigger").click();
+    await page.getByRole("menuitem", { name: "Install the app" }).click();
+    await expect(page).toHaveURL(/\/profile#install$/);
+    const panel = page.getByTestId("install-app");
+    await panel.getByRole("button", { name: "Install CargoFlow" }).click();
+    await expect(panel).toContainText("CargoFlow is installed");
+    expect(await page.evaluate(() => (window as Window & { __cfPrompted?: boolean }).__cfPrompted)).toBe(true);
   });
 });
 

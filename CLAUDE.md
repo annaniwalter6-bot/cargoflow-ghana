@@ -182,10 +182,11 @@ Design: `docs/adr/0017-google-sign-in.md`. Owner: "build google sign in options"
 ## 4n. Installable web app (approved; merged PR #20 and live on staging 2026-12-10)
 
 Design: `docs/adr/0018-installable-app.md`. Owner: "let's make it installable web app" (2026-12-10). No migration.
-- `src/app/manifest.ts` (standalone, start `/`), icons `public/icons/*` (192/512/maskable/svg + apple-touch-icon), `appleWebApp` metadata in the root layout.
+- Manifest `src/components/pwa/manifest.ts` served by `src/app/manifest.webmanifest/route.ts` (standalone, start `/`), icons `public/icons/*` (192/512/maskable/svg + apple-touch-icon), `appleWebApp` metadata in the root layout.
 - `public/sw.js`: offline page only (`public/offline.html`), never caches app pages or data; registered in production by `src/components/pwa/service-worker.tsx`. Proxy matcher skips `manifest.webmanifest|sw.js|offline.html`.
 - Install help `src/components/pwa/install-app.tsx` (+ pure `install-steps.ts`, unit-tested): My profile `#install`, user menu "Install the app", client portal footer.
 - Playwright `serviceWorkers: "block"` (keeps `page.route()` interception working). E2E `tests/e2e/installable-app.spec.ts`.
+- Install fix (2026-12-10, see ADR 0018 follow-up): the root layout links the manifest itself with `crossOrigin="use-credentials"` (it needs cookies behind Vercel Authentication; Next's `app/manifest.ts` link can't carry that attribute) and an inline head script (`src/components/pwa/install-prompt.ts`) that keeps Chrome's one-time `beforeinstallprompt` offer for `InstallApp`.
 
 ## 4k. Phase 6 — Self-service companies (approved; merged PR #13 and live on staging 2026-12-09)
 
