@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import { SubmitButton } from "@/components/forms/form-controls";
 
 import { googleSignInAction } from "../actions";
@@ -14,7 +16,9 @@ export function GoogleSignIn({ next, intent = "login" }: { next?: string; intent
       <form action={googleSignInAction}>
         {next && <input type="hidden" name="next" value={next} />}
         <input type="hidden" name="intent" value={intent} />
-        <SubmitButton variant="outline" className="h-10 w-full" pendingLabel="Opening Google…">
+        <SubmitButton variant="outline" className="h-10 w-full gap-2.5" pendingLabel="Opening Google…">
+          {/* Google's official "G" (from Google's sign-in branding assets), cropped from its button frame. */}
+          <Image src="/brand/google-g.svg" alt="" width={18} height={18} unoptimized aria-hidden="true" />
           {intent === "signup" ? "Sign up with Google" : "Continue with Google"}
         </SubmitButton>
       </form>

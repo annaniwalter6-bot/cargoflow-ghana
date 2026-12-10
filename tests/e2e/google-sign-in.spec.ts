@@ -50,3 +50,12 @@ test.describe("Google sign-in", () => {
     await expect(formAlert(page)).toContainText("Google sign-in did not complete");
   });
 });
+
+test("the Google button shows Google's G logo", async ({ page }) => {
+  await page.goto("/login");
+  const logo = page.getByRole("button", { name: "Continue with Google" }).locator('img[src="/brand/google-g.svg"]');
+  await expect(logo).toBeVisible();
+  const res = await page.request.get("/brand/google-g.svg");
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toContain("image/svg+xml");
+});
