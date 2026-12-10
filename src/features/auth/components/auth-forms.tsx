@@ -8,14 +8,12 @@ import { idleState } from "@/lib/forms";
 
 import { forgotPasswordAction, loginAction, resetPasswordAction } from "../actions";
 
-export function LoginForm({ next, linkError }: { next?: string; linkError?: boolean }) {
+export function LoginForm({ next, errorMessage }: { next?: string; errorMessage?: string }) {
   const [state, action] = useActionState(loginAction, idleState);
   return (
     <form action={action} className="space-y-4" noValidate>
       {next && <input type="hidden" name="next" value={next} />}
-      {linkError && state.status === "idle" && (
-        <FormMessage state={{ status: "error", message: "That link is invalid or has expired. Request a new one below." }} />
-      )}
+      {errorMessage && state.status === "idle" && <FormMessage state={{ status: "error", message: errorMessage }} />}
       <FormMessage state={state} />
       <TextField
         name="email"
