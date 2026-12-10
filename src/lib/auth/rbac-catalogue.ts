@@ -49,6 +49,7 @@ export const PERMISSION_DEFS = [
   { key: "reports.operational.view", description: "View operational reports", category: "operations", financial: false },
   { key: "compliance.view", description: "View customs declarations, permits and release status", category: "operations", financial: false },
   { key: "compliance.manage", description: "Record customs declarations, permits and release status", category: "operations", financial: false },
+  { key: "containers.record", description: "Record container numbers, seals and weights at the depot", category: "operations", financial: false },
 
   { key: "finance.view", description: "View the financial ledger and transactions", category: "finance", financial: true },
   { key: "finance.manage", description: "Record expenses, receipts and disbursements", category: "finance", financial: true },
@@ -84,7 +85,7 @@ export const ROLE_DEFS = [
   { key: "export_officer", name: "Export Officer", description: "Handles export shipments.", isClient: false, canHoldFinancial: false, sortOrder: 50 },
   { key: "import_officer", name: "Import Officer", description: "Handles import shipments.", isClient: false, canHoldFinancial: false, sortOrder: 60 },
   { key: "documentation_officer", name: "Documentation Officer", description: "Prepares and manages shipment documents.", isClient: false, canHoldFinancial: false, sortOrder: 70 },
-  { key: "operations_staff", name: "Operations Staff", description: "Read-mostly operational access.", isClient: false, canHoldFinancial: false, sortOrder: 80 },
+  { key: "operations_staff", name: "Operations Staff", description: "Read-mostly operational access. Field officers record container numbers, seals and weights at the depot.", isClient: false, canHoldFinancial: false, sortOrder: 80 },
   { key: "client", name: "Client", description: "Customer portal user. Sees only their own client records.", isClient: true, canHoldFinancial: false, sortOrder: 90 },
 ] as const satisfies readonly RoleDef[];
 
@@ -98,6 +99,7 @@ const OPS_FULL: Permission[] = [
   "tasks.view", "tasks.manage",
   "reports.operational.view",
   "compliance.view",
+  "containers.record",
 ];
 
 export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
@@ -146,9 +148,11 @@ export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     "documents.view", "documents.manage", "tasks.view",
     "compliance.view", "compliance.manage",
   ],
+  // Field officers hold this role: they record containers at the depot (owner workflow 2026-12-09).
   operations_staff: [
     "company.view", "clients.view",
     "vessels.view", "shipments.view", "documents.view", "tasks.view", "compliance.view",
+    "containers.record",
   ],
   client: [],
 };

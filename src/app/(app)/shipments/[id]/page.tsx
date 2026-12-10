@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Check, Container, FileText, History, ListChecks, Pencil, Users } from "lucide-react";
+import { ArrowRight, Check, Container, FileDown, FileText, History, ListChecks, Pencil, Users } from "lucide-react";
 
 import { EmptyState } from "@/components/data/empty-state";
 import { StatusBadge } from "@/components/data/status-badge";
@@ -45,6 +45,8 @@ import {
 } from "@/features/shipments/constants";
 import { removePartyAction } from "@/features/bookings/actions";
 import { CustomsPanel } from "@/features/compliance/components/customs-panel";
+import { ShipmentExpenses } from "@/features/expenses/components/shipment-expenses";
+import { PaperworkPanel } from "@/features/paperwork/components/paperwork-panel";
 import { PartyForm } from "@/features/bookings/components/party-form";
 import { PARTY_ROLE_LABELS, type PartyRole } from "@/features/bookings/constants";
 import { BERTHING_STATUS_LABELS, BERTHING_STATUS_TONES } from "@/features/vessels/mps-berthing";
@@ -60,14 +62,16 @@ export const metadata: Metadata = { title: "Shipment" };
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string; updated?: string; opened?: string; tab?: string }> };
 
-const TABS = ["overview", "milestones", "containers", "documents", "customs", "tasks", "activity"] as const;
+const TABS = ["overview", "milestones", "containers", "paperwork", "documents", "customs", "expenses", "tasks", "activity"] as const;
 type Tab = (typeof TABS)[number];
 const TAB_LABELS: Record<Tab, string> = {
   overview: "Overview",
   milestones: "Milestones",
   containers: "Containers",
+  paperwork: "VGM & B/L",
   documents: "Documents",
   customs: "Customs & port",
+  expenses: "Expenses",
   tasks: "Tasks",
   activity: "Activity",
 };
@@ -187,7 +191,11 @@ export default async function ShipmentDetailPage({ params, searchParams }: Props
   const canUpload = hasPermission(ctx.permissions, "documents.manage") && !locked;
   const canTasks = hasPermission(ctx.permissions, "tasks.view");
   const canCustoms = hasPermission(ctx.permissions, "compliance.view");
-  const tabs = TABS.filter((t) => (t !== "documents" || canDocs) && (t !== "tasks" || canTasks) && (t !== "customs" || canCustoms));
+  const canFinance = hasPermission(ctx.permissions, "finance.view");
+  const canReport = hasPermission(ctx.permissions, "reports.operational.view") || hasPermission(ctx.permissions, "reports.financial.view");
+  const tabs = TABS.filter(
+    (t) => (t !== "documents" || canDocs) && (t !== "tasks" || canTasks) && (t !== "customs" || canCustoms) && (t !== "expenses" || canFinance),
+  );
   const tab: Tab = (tabs as readonly string[]).includes(flags.tab ?? "") ? (flags.tab as Tab) : "overview";
 
   const [milestonesRes, trackingRes, eventsRes, docsRes, tasksRes, partiesRes, requestRes, activity, staff, lines] = await Promise.all([
@@ -259,6 +267,14 @@ export default async function ShipmentDetailPage({ params, searchParams }: Props
           <>
             <StatusBadge tone={PRIORITY_TONES[s.priority as Priority]} label={`${PRIORITY_LABELS[s.priority as Priority]} priority`} dot={false} />
             <StatusBadge tone={SHIPMENT_STATUS_TONES[status]} label={SHIPMENT_STATUS_LABELS[status]} data-testid="shipment-status" />
+            {canReport && (
+              <Button asChild variant="outline" className="h-8">
+                <a href={`/api/shipments/${id}/report`}>
+                  <FileDown className="size-3.5" aria-hidden="true" />
+                  Report (PDF)
+                </a>
+              </Button>
+            )}
             {canManage && !locked && (
               <Button asChild variant="outline" className="h-8">
                 <Link href={`/shipments/${id}/edit`}>
@@ -533,6 +549,14 @@ export default async function ShipmentDetailPage({ params, searchParams }: Props
               })}
             </ul>
           )}
+          {!locked && hasPermission(ctx.permissions, "containers.record") && (
+            <p className="text-sm">
+              <Link href={`/depot?case=${id}`} className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
+                Record containers at the depot
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            </p>
+          )}
           {canManage && !locked && (
             <div className="rounded-md border border-dashed p-3">
               <p className="mb-2 text-sm font-medium">Add a container</p>
@@ -582,6 +606,14 @@ export default async function ShipmentDetailPage({ params, searchParams }: Props
           cancelled={status === "cancelled"}
           canManage={hasPermission(ctx.permissions, "compliance.manage")}
         />
+      )}
+
+      {tab === "paperwork" && (
+        <PaperworkPanel shipmentId={id} direction={direction} locked={locked} canManage={hasPermission(ctx.permissions, "documents.manage")} />
+      )}
+
+      {tab === "expenses" && canFinance && (
+        <ShipmentExpenses companyId={ctx.company.id} shipmentId={id} canManage={hasPermission(ctx.permissions, "finance.manage")} locked={status === "cancelled"} />
       )}
 
       {tab === "tasks" && canTasks && (

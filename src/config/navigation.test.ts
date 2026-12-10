@@ -38,6 +38,7 @@ describe("navigation filtering", () => {
       "shipments",
       "clients",
       "containers",
+      "depot",
       "vessels",
       "documents",
       "tasks",
