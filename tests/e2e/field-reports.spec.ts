@@ -23,6 +23,42 @@ async function seededExportId(page: Page): Promise<string> {
   return new URL(page.url()).pathname.split("/")[2]!;
 }
 
+test("depot entry records several containers at once with the + button", async ({ browser, isMobile }) => {
+  test.skip(isMobile, "creates data; run once");
+  const first = randomContainerNumber("PLA");
+  const second = randomContainerNumber("PLB");
+  const field = await as(browser, "ops");
+  await field.goto("/depot?q=Cocoa%20beans");
+  await field.getByTestId("depot-case").filter({ hasText: SEEDED_EXPORT_COMMODITY }).first().click();
+  const entry = field.getByRole("form", { name: "Record a container" });
+  const line = (n: number) => entry.getByRole("group", { name: `Container ${n}` });
+
+  await line(1).getByLabel(/^Container number/).fill(first);
+  await line(1).getByLabel(/^Size and type/).selectOption("20GP");
+  await entry.getByRole("button", { name: "Add another container" }).click();
+  // The new line is ready to type into and keeps the size from the line above.
+  await expect(line(2).getByLabel(/^Container number/)).toBeFocused();
+  await expect(line(2).getByLabel(/^Size and type/)).toHaveValue("20GP");
+  await field.keyboard.type(first);
+  await entry.getByRole("button", { name: "Record 2 containers" }).click();
+  await expect(line(2).getByText("This container is already in the list")).toBeVisible();
+
+  await line(2).getByLabel(/^Container number/).fill(second);
+  await line(2).getByLabel("Seal number").fill("SL-PLUS-2");
+  await entry.getByRole("button", { name: "Add another container" }).click();
+  await entry.getByRole("button", { name: "Remove container 3" }).click();
+  await expect(line(3)).toHaveCount(0);
+  await entry.getByRole("button", { name: "Record 2 containers" }).click();
+  await expect(field.getByText(`2 containers recorded: ${first}, ${second}.`, { exact: false })).toBeVisible();
+
+  // The form is ready for the next container, and both are on the case.
+  await expect(line(2)).toHaveCount(0);
+  await expect(entry.getByLabel(/^Container number/)).toHaveValue("");
+  await expect(field.getByTestId("depot-container").filter({ hasText: first })).toBeVisible();
+  await expect(field.getByTestId("depot-container").filter({ hasText: second })).toContainText("SL-PLUS-2");
+  await field.context().close();
+});
+
 test("depot entry, VGM, paperwork, expenses and reports", async ({ browser, isMobile }) => {
   test.skip(isMobile, "creates data; run once");
   test.setTimeout(120_000);
