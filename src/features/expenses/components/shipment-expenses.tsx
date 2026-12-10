@@ -62,7 +62,7 @@ export async function ShipmentExpenses({ companyId, shipmentId, canManage, locke
         <CardContent className="space-y-4">
           <ExpenseList rows={rows} canManage={canManage} />
           {canManage && options && !locked && (
-            <details className="rounded-md border border-dashed p-3" open={rows.length === 0}>
+            <details className="rounded-md border border-dashed p-3">
               <summary className="cursor-pointer text-sm font-medium">Record an expense for this shipment</summary>
               <div className="pt-3">
                 <ExpenseForm shipmentId={shipmentId} categories={options.categories} suppliers={options.suppliers} accounts={options.accounts} />

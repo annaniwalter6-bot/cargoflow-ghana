@@ -90,8 +90,8 @@ test("depot entry, VGM, paperwork, expenses and reports", async ({ browser, isMo
   const acc = await as(browser, "accountant");
   await acc.goto(`/shipments/${shipmentId}?tab=expenses`);
   await expect(acc.getByRole("region", { name: "Profit for this shipment" })).toBeVisible();
+  await acc.locator("summary", { hasText: "Record an expense for this shipment" }).click();
   const form = acc.getByRole("form", { name: "Record an expense" });
-  if (!(await form.isVisible())) await acc.locator("summary", { hasText: "Record an expense for this shipment" }).click();
   await form.getByLabel(/^Category/).selectOption({ index: 1 });
   await form.getByLabel(/^Description/).fill(expense);
   await form.getByLabel(/^Amount/).fill("400");
