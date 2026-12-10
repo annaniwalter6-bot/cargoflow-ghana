@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { formAlert } from "./support";
 
 /**
- * "Continue with Google" (AUTH_GOOGLE_ENABLED=true in CI). Google itself is
+ * "Sign in with Google" (AUTH_GOOGLE_ENABLED=true in CI). Google itself is
  * never contacted: the request to Supabase's /authorize endpoint is
  * intercepted and checked (provider, PKCE challenge, safe return address).
  */
@@ -19,7 +19,7 @@ test.describe("Google sign-in", () => {
   test("sign-in page sends the user to Google with PKCE and a safe return path", async ({ page }) => {
     await page.goto("/login?next=%2Fshipments");
     await expect(page.getByText("or with email")).toBeVisible();
-    const url = await startGoogle(page, "Continue with Google");
+    const url = await startGoogle(page, "Sign in with Google");
     expect(url.searchParams.get("provider")).toBe("google");
     expect(url.searchParams.get("code_challenge")).toBeTruthy();
     expect(url.searchParams.get("code_challenge_method")?.toLowerCase()).toBe("s256");
@@ -30,7 +30,7 @@ test.describe("Google sign-in", () => {
 
   test("an unsafe next path is replaced before leaving for Google", async ({ page }) => {
     await page.goto("/login?next=https%3A%2F%2Fevil.example");
-    const url = await startGoogle(page, "Continue with Google");
+    const url = await startGoogle(page, "Sign in with Google");
     expect(new URL(url.searchParams.get("redirect_to")!).searchParams.get("next")).toBe("/dashboard");
   });
 
@@ -53,7 +53,7 @@ test.describe("Google sign-in", () => {
 
 test("the Google button shows Google's G logo", async ({ page }) => {
   await page.goto("/login");
-  const logo = page.getByRole("button", { name: "Continue with Google" }).locator('img[src="/brand/google-g.svg"]');
+  const logo = page.getByRole("button", { name: "Sign in with Google" }).locator('img[src="/brand/google-g.svg"]');
   await expect(logo).toBeVisible();
   const res = await page.request.get("/brand/google-g.svg");
   expect(res.status()).toBe(200);
