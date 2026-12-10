@@ -151,16 +151,25 @@ export function SelectField({ name, id, label, options, error, required, wrapper
 
 interface SubmitButtonProps extends Omit<ComponentProps<typeof Button>, "type"> {
   pendingLabel?: string;
+  /** Main call to action on sign-in style pages: navy button with a soft rainbow glow. */
+  glow?: boolean;
 }
 
-export function SubmitButton({ children, pendingLabel, className, ...props }: SubmitButtonProps) {
+export function SubmitButton({ children, pendingLabel, className, glow, ...props }: SubmitButtonProps) {
   const { pending } = useFormStatus();
-  return (
-    <Button type="submit" disabled={pending} aria-disabled={pending} className={cn("h-9", className)} {...props}>
+  const button = (
+    <Button
+      type="submit"
+      disabled={pending}
+      aria-disabled={pending}
+      className={cn("h-9", glow && "h-10 bg-navy-900 text-white hover:bg-navy-800", className)}
+      {...props}
+    >
       {pending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
       {pending ? (pendingLabel ?? children) : children}
     </Button>
   );
+  return glow ? <span className="rainbow-glow flex">{button}</span> : button;
 }
 
 /** Form-level feedback (success / error), announced to assistive tech. */

@@ -64,7 +64,7 @@ export function SignupForm({ next, email }: { next?: string; email?: string }) {
         error={state.fieldErrors?.password}
       />
       <TextField name="confirmPassword" label="Confirm password" type="password" autoComplete="new-password" required error={state.fieldErrors?.confirmPassword} />
-      <SubmitButton className="w-full" pendingLabel="Creating account…">
+      <SubmitButton glow className="w-full" pendingLabel="Creating account…">
         Create account
       </SubmitButton>
       <p className="text-center text-sm text-muted-foreground">
@@ -91,7 +91,7 @@ export function CompanyForm() {
       <TextField name="phone" label="Phone" type="tel" autoComplete="tel" defaultValue={v.phone} error={err.phone} />
       <TextareaField name="address" label="Address" rows={2} defaultValue={v.address} error={err.address} />
       <TextField name="tin" label="TIN" hint="Ghana Revenue Authority taxpayer number, if you have it." defaultValue={v.tin} error={err.tin} />
-      <SubmitButton className="w-full" pendingLabel="Submitting…">
+      <SubmitButton glow className="w-full" pendingLabel="Submitting…">
         Submit for approval
       </SubmitButton>
     </form>
@@ -107,7 +107,7 @@ export function AcceptInvitationForm({ token, label }: { token: string; label: s
     <form action={action} className="space-y-4">
       <input type="hidden" name="token" value={token} />
       <FormMessage state={state} />
-      <SubmitButton className="w-full" pendingLabel="Joining…">
+      <SubmitButton glow className="w-full" pendingLabel="Joining…">
         {label}
       </SubmitButton>
     </form>
