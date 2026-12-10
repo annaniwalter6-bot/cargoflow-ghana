@@ -47,6 +47,7 @@ import { removePartyAction } from "@/features/bookings/actions";
 import { CustomsPanel } from "@/features/compliance/components/customs-panel";
 import { ShipmentExpenses } from "@/features/expenses/components/shipment-expenses";
 import { PaperworkPanel } from "@/features/paperwork/components/paperwork-panel";
+import { VGM_ENABLED } from "@/features/paperwork/constants";
 import { PartyForm } from "@/features/bookings/components/party-form";
 import { PARTY_ROLE_LABELS, type PartyRole } from "@/features/bookings/constants";
 import { BERTHING_STATUS_LABELS, BERTHING_STATUS_TONES } from "@/features/vessels/mps-berthing";
@@ -68,7 +69,7 @@ const TAB_LABELS: Record<Tab, string> = {
   overview: "Overview",
   milestones: "Milestones",
   containers: "Containers",
-  paperwork: "VGM & B/L",
+  paperwork: VGM_ENABLED ? "VGM & B/L" : "B/L & SI",
   documents: "Documents",
   customs: "Customs & port",
   expenses: "Expenses",
@@ -493,7 +494,22 @@ export default async function ShipmentDetailPage({ params, searchParams }: Props
       )}
 
       {tab === "containers" && (
-        <Section id="containers-heading" title="Containers" icon={Container} description="Movement history, free time and demurrage / detention (days only).">
+        <Section
+          id="containers-heading"
+          title="Containers"
+          icon={Container}
+          description="Movement history, free time and demurrage / detention (days only). The client sees the container numbers in their portal."
+          action={
+            tracking.length > 0 ? (
+              <Button asChild variant="outline" className="h-8">
+                <a href={`/api/shipments/${id}/containers`} download>
+                  <FileDown className="size-4" aria-hidden="true" />
+                  Container list (PDF)
+                </a>
+              </Button>
+            ) : undefined
+          }
+        >
           {tracking.length === 0 ? (
             <p className="text-sm text-muted-foreground">No containers on this shipment yet.</p>
           ) : (
@@ -567,7 +583,7 @@ export default async function ShipmentDetailPage({ params, searchParams }: Props
       )}
 
       {tab === "documents" && canDocs && (
-          <Section id="documents-heading" title="Supporting documents" icon={FileText} description="Stored privately; downloads use short-lived links and are audited.">
+          <Section id="documents-heading" title="Supporting documents" icon={FileText} description="Shared with this shipment's client in their portal. Downloads use short-lived links and are audited.">
             {docs.length === 0 ? (
               <p className="text-sm text-muted-foreground">No documents uploaded.</p>
             ) : (

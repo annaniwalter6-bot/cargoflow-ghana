@@ -5,13 +5,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
-import { BL_RELEASE_LABELS, PAPERWORK_STEPS, VGM_METHOD_LABELS, VGM_STATUS_LABELS, VGM_STATUS_TONES, label, type VgmStatus } from "../constants";
+import { BL_RELEASE_LABELS, PAPERWORK_STEPS, VGM_ENABLED, VGM_METHOD_LABELS, VGM_STATUS_LABELS, VGM_STATUS_TONES, label, type VgmStatus } from "../constants";
 import { PaperworkForm, VgmForm } from "./paperwork-forms";
 
 const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
 const fmt = (d: string | null | undefined) => (d ? dateFmt.format(new Date(`${d.slice(0, 10)}T00:00:00Z`)) : null);
 
-/** Case-file tab: VGM per container and the paperwork sent to the shipping line. */
+/** Case-file tab: the paperwork sent to the shipping line, and VGM per container when VGM_ENABLED. */
 export async function PaperworkPanel({ shipmentId, direction, locked, canManage }: { shipmentId: string; direction: string; locked: boolean; canManage: boolean }) {
   const db = await createClient();
   const [trackingRes, vgmRes, docRes] = await Promise.all([
@@ -80,6 +80,7 @@ export async function PaperworkPanel({ shipmentId, direction, locked, canManage 
         </CardContent>
       </Card>
 
+      {VGM_ENABLED && (
       <Card className="shadow-surface">
         <CardHeader>
           <div className="flex items-center gap-2">
@@ -160,6 +161,7 @@ export async function PaperworkPanel({ shipmentId, direction, locked, canManage 
           )}
         </CardContent>
       </Card>
+      )}
     </div>
   );
 }

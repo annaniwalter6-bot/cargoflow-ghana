@@ -1915,9 +1915,19 @@ isOneToOne: false
 "portal_cancel_booking_request":
 { Args: { "p_request_id": string }; Returns: undefined
                            },
+"portal_get_document":
+{ Args: { "p_document_id": string }; Returns: {
+              "company_id": string,"file_name": string,"id": string,"shipment_id": string,"storage_path": string
+            }[]
+                           },
 "portal_get_invoice":
 { Args: { "p_invoice_id": string }; Returns: {
               "amount_paid": number,"balance_due": number,"client_address": string,"client_code": string,"client_email": string,"client_id": string,"client_name": string,"client_phone": string,"client_tin": string,"company_address": string,"company_email": string,"company_legal_name": string,"company_name": string,"company_phone": string,"company_tin": string,"currency": string,"due_date": string,"id": string,"invoice_number": string,"issue_date": string,"notes": string,"shipment_commodity": string,"shipment_direction": string,"shipment_reference": string,"status": string,"subtotal_disbursements": number,"subtotal_services": number,"tax_total": number,"total": number
+            }[]
+                           },
+"portal_get_shipment":
+{ Args: { "p_shipment_id": string }; Returns: {
+              "ata": string,"bill_of_lading_no": string,"booking_reference": string,"client_name": string,"commodity": string,"company_address": string,"company_email": string,"company_legal_name": string,"company_name": string,"company_phone": string,"direction": string,"eta": string,"etd": string,"final_destination": string,"id": string,"load_type": string,"port_of_discharge": string,"port_of_loading": string,"quantity": number,"quantity_unit": string,"reference": string,"shipping_line": string,"status": string,"updated_at": string,"vessel_name": string,"voyage_number": string
             }[]
                            },
 "portal_invoice_lines":
@@ -1953,6 +1963,16 @@ isOneToOne: false
 "portal_list_shipments":
 { Args: Record<PropertyKey, never>; Returns: {
               "ata": string,"booking_reference": string,"client_id": string,"commodity": string,"container_count": number,"direction": string,"eta": string,"etd": string,"final_destination": string,"id": string,"load_type": string,"milestones_completed": number,"milestones_total": number,"port_of_discharge": string,"port_of_loading": string,"quantity": number,"quantity_unit": string,"reference": string,"shipment_date": string,"status": string,"updated_at": string,"vessel_name": string,"voyage_number": string
+            }[]
+                           },
+"portal_shipment_containers":
+{ Args: { "p_shipment_id": string }; Returns: {
+              "container_number": string,"last_event": string,"last_event_at": string,"last_location": string,"seal_number": string,"size_type": string
+            }[]
+                           },
+"portal_shipment_documents":
+{ Args: { "p_shipment_id": string }; Returns: {
+              "content_type": string,"created_at": string,"document_type": string,"file_name": string,"id": string,"size_bytes": number,"title": string
             }[]
                            },
 "portal_submit_booking_request":

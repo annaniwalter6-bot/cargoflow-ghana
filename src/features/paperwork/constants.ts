@@ -1,5 +1,13 @@
 import type { StatusTone } from "@/components/data/status-badge";
 
+/**
+ * VGM screens are hidden for now (owner, 2026-12-10): VGMs are submitted to the
+ * shipping line outside CargoFlow and the weighbridge ticket is uploaded as a
+ * shipment document. The tables, rules and tests stay; set to true to bring
+ * the screens back.
+ */
+export const VGM_ENABLED = false;
+
 export const VGM_STATUSES = ["draft", "submitted", "accepted", "rejected"] as const;
 export type VgmStatus = (typeof VGM_STATUSES)[number];
 export const VGM_STATUS_LABELS: Record<VgmStatus, string> = {

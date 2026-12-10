@@ -19,7 +19,7 @@ import {
   type Direction,
   type ShipmentStatus,
 } from "@/features/shipments/constants";
-import { VGM_STATUS_LABELS, VGM_STATUS_TONES, type VgmStatus } from "@/features/paperwork/constants";
+import { VGM_ENABLED, VGM_STATUS_LABELS, VGM_STATUS_TONES, type VgmStatus } from "@/features/paperwork/constants";
 import { checkPermission } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -91,7 +91,7 @@ export default async function DepotPage({ searchParams }: Props) {
         <Card className="shadow-surface">
           <CardHeader>
             <CardTitle className="text-sm">Containers on this case ({tracking.length})</CardTitle>
-            {direction === "export" && <CardDescription>Add the weighbridge weight for the VGM. The documentation team submits it to the shipping line.</CardDescription>}
+            {VGM_ENABLED && direction === "export" && <CardDescription>Add the weighbridge weight for the VGM. The documentation team submits it to the shipping line.</CardDescription>}
           </CardHeader>
           <CardContent>
             {tracking.length === 0 ? (
@@ -110,14 +110,14 @@ export default async function DepotPage({ searchParams }: Props) {
                           {c.seal_number ? ` · seal ${c.seal_number}` : ""}
                           {c.last_event ? ` · ${label(CONTAINER_EVENT_LABELS, c.last_event)}` : ""}
                         </span>
-                        {v && (
+                        {VGM_ENABLED && v && (
                           <StatusBadge
                             tone={VGM_STATUS_TONES[v.status as VgmStatus]}
                             label={`VGM ${VGM_STATUS_LABELS[v.status as VgmStatus].toLowerCase()}${v.gross_mass_kg ? ` · ${Number(v.gross_mass_kg).toLocaleString("en-GH")} kg` : ""}`}
                           />
                         )}
                       </div>
-                      {direction === "export" && editable && c.shipment_container_id && c.container_number && (
+                      {VGM_ENABLED && direction === "export" && editable && c.shipment_container_id && c.container_number && (
                         <WeighingForm
                           shipmentId={s.id}
                           shipmentContainerId={c.shipment_container_id}
@@ -177,7 +177,7 @@ export default async function DepotPage({ searchParams }: Props) {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <PageHeader title="Depot Entry" description="Choose the case, then record container numbers, seals and weights as you get them at the depot." />
+      <PageHeader title="Depot Entry" description={VGM_ENABLED ? "Choose the case, then record container numbers, seals and weights as you get them at the depot." : "Choose the case, then record container numbers and seals as you get them at the depot."} />
       <form action="/depot" className="flex gap-2" role="search">
         {params.direction !== "export" && <input type="hidden" name="direction" value={params.direction || "all"} />}
         <label htmlFor="depot-q" className="sr-only">

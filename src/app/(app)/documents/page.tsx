@@ -168,7 +168,7 @@ export default async function DocumentsPage({ searchParams }: Props) {
               <Upload className="size-4 text-primary" aria-hidden="true" />
               <CardTitle className="text-sm">Upload a document</CardTitle>
             </div>
-            <CardDescription>PDF, image, Word, Excel or CSV, up to 20 MB. It is filed on the shipment&apos;s case file too.</CardDescription>
+            <CardDescription>PDF, image, Word, Excel or CSV, up to 20 MB. It is filed on the shipment&apos;s case file and shared with the shipment&apos;s client in their portal.</CardDescription>
           </CardHeader>
           <CardContent>
             <QuickDocumentUpload companyId={ctx.company.id} shipments={choices} />
