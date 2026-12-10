@@ -447,6 +447,12 @@ isOneToOne: false
       foreignKeyName: "container_vgm_shipment_container_id_company_id_fkey"
       columns: ["shipment_container_id","company_id"]
 isOneToOne: false
+      referencedRelation: "shipment_container_tracking"
+      referencedColumns: ["shipment_container_id","company_id"]
+    },{
+      foreignKeyName: "container_vgm_shipment_container_id_company_id_fkey"
+      columns: ["shipment_container_id","company_id"]
+isOneToOne: false
       referencedRelation: "shipment_containers"
       referencedColumns: ["id","company_id"]
     },{

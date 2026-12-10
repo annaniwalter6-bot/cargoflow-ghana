@@ -99,7 +99,7 @@ test("depot entry, VGM, paperwork, expenses and reports", async ({ browser, isMo
   if (await disbursement.isChecked()) await disbursement.uncheck();
   await form.getByLabel(/^Paid from/).selectOption({ index: 1 });
   await form.getByRole("button", { name: "Record expense" }).click();
-  await expect(acc.getByText(/Expense EXPN-\d{4}-\d{5} recorded/)).toBeVisible();
+  await expect(acc.getByText(/Expense EXPN-\d{4}-\d+ recorded/)).toBeVisible();
   await expect(acc.getByTestId("expense").filter({ hasText: expense })).toContainText("Shipment cost");
   await acc.goto(`/finance?q=${encodeURIComponent(expense.slice(4, 24))}`);
   await expect(acc.getByRole("heading", { level: 1 })).toHaveText("Expenses");

@@ -85,7 +85,7 @@ export const ROLE_DEFS = [
   { key: "export_officer", name: "Export Officer", description: "Handles export shipments.", isClient: false, canHoldFinancial: false, sortOrder: 50 },
   { key: "import_officer", name: "Import Officer", description: "Handles import shipments.", isClient: false, canHoldFinancial: false, sortOrder: 60 },
   { key: "documentation_officer", name: "Documentation Officer", description: "Prepares and manages shipment documents.", isClient: false, canHoldFinancial: false, sortOrder: 70 },
-  { key: "operations_staff", name: "Operations Staff", description: "Read-mostly operational access; field officers record container numbers, seals and weights at the depot.", isClient: false, canHoldFinancial: false, sortOrder: 80 },
+  { key: "operations_staff", name: "Operations Staff", description: "Read-mostly operational access. Field officers record container numbers, seals and weights at the depot.", isClient: false, canHoldFinancial: false, sortOrder: 80 },
   { key: "client", name: "Client", description: "Customer portal user. Sees only their own client records.", isClient: true, canHoldFinancial: false, sortOrder: 90 },
 ] as const satisfies readonly RoleDef[];
 

@@ -8,7 +8,7 @@ insert into public.roles (key, name, description, is_client, can_hold_financial,
   ('export_officer', 'Export Officer', 'Handles export shipments.', false, false, 50),
   ('import_officer', 'Import Officer', 'Handles import shipments.', false, false, 60),
   ('documentation_officer', 'Documentation Officer', 'Prepares and manages shipment documents.', false, false, 70),
-  ('operations_staff', 'Operations Staff', 'Read-mostly operational access; field officers record container numbers, seals and weights at the depot.', false, false, 80),
+  ('operations_staff', 'Operations Staff', 'Read-mostly operational access. Field officers record container numbers, seals and weights at the depot.', false, false, 80),
   ('client', 'Client', 'Customer portal user. Sees only their own client records.', true, false, 90)
 on conflict (key) do update set name = excluded.name, description = excluded.description,
   is_client = excluded.is_client, can_hold_financial = excluded.can_hold_financial, sort_order = excluded.sort_order;
