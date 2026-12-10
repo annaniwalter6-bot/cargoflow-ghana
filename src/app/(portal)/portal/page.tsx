@@ -122,7 +122,9 @@ export default async function PortalHomePage() {
             {shipments.map((s) => (
               <li key={s.id} className="rounded-lg border bg-card p-4 shadow-surface" data-testid="portal-shipment">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="tabular font-semibold">{s.reference}</span>
+                  <Link href={`/portal/shipments/${s.id}`} className="tabular font-semibold text-primary hover:underline">
+                    {s.reference}
+                  </Link>
                   <StatusBadge tone={SHIPMENT_STATUS_TONES[s.status as ShipmentStatus]} label={SHIPMENT_STATUS_LABELS[s.status as ShipmentStatus] ?? s.status} />
                   <span className="text-sm text-muted-foreground">
                     {DIRECTION_LABELS[s.direction as Direction]} · {s.commodity}
@@ -148,6 +150,9 @@ export default async function PortalHomePage() {
                     </dd>
                   </div>
                 </dl>
+                <Link href={`/portal/shipments/${s.id}`} className="mt-3 inline-block text-sm font-medium text-primary hover:underline">
+                  Containers and documents
+                </Link>
               </li>
             ))}
           </ul>

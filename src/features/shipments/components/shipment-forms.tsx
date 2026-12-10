@@ -462,6 +462,7 @@ export function DocumentUploadForm({ companyId, shipmentId, milestones }: { comp
         fileName: file.name.slice(0, 255),
         contentType: file.type,
         sizeBytes: file.size,
+        clientVisible: data.get("clientVisible") === "on",
       });
       setState(result);
       if (result.status === "success") formRef.current?.reset();
@@ -482,6 +483,13 @@ export function DocumentUploadForm({ companyId, shipmentId, milestones }: { comp
           <input id="file" name="file" type="file" accept={ALLOWED_DOCUMENT_TYPES.join(",")} className="block w-full text-sm file:mr-3 file:rounded-md file:border file:bg-card file:px-2 file:py-1 file:text-sm" />
         </div>
       </div>
+      <label className="flex items-start gap-2.5 text-sm">
+        <input type="checkbox" name="clientVisible" defaultChecked className="mt-0.5 size-4 accent-primary" />
+        <span>
+          <span className="font-medium">Client can see this document</span>
+          <span className="block text-xs text-muted-foreground">Untick for internal papers, such as supplier cost notes. You can change this later.</span>
+        </span>
+      </label>
       <Button type="submit" variant="outline" className="h-9" disabled={pending}>
         {pending ? "Uploading…" : "Upload document"}
       </Button>

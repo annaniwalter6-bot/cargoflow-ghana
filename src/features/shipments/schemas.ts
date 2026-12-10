@@ -197,6 +197,7 @@ export const documentRegistrationSchema = z.object({
   fileName: z.string().trim().min(1).max(255),
   contentType: z.string().trim().min(1).max(100),
   sizeBytes: z.number().int().positive(),
+  clientVisible: z.boolean().default(true),
 });
 
 /** Converts a local "YYYY-MM-DDTHH:mm" (Ghana time, UTC+0) to an ISO timestamp. */

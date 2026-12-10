@@ -172,6 +172,12 @@ Design: `docs/adr/0016-phase-5-depot-vgm-expenses-reports.md`. Owner: "build wha
 - The `[module]` placeholder route is gone (every module is built); the shell test now checks real pages.
 - E2E `tests/e2e/field-reports.spec.ts`. No local node_modules in the cloud workspace: TS/lint/Vitest/Playwright run in CI only; SQL runs locally via `/tmp/pglocal/run.sh`.
 
+## 4o. Depot multi-entry, client containers & documents (2026-12-10)
+
+- Depot Entry "+ Add another container" (PR #26, merged and live): container lines (number, size, seal); `recordDepotContainersAction` + `parseDepotBatch` (per-line errors `containerNumber.N`, duplicates, max 20); calls the idempotent `record_depot_container` per line.
+- Clients see containers and shared shipment documents (ADR 0019): migration `20261210140000_portal_shipment_files.sql` (`shipment_documents.client_visible` default true, tick box on upload + Share/Hide toggle on the case file; `portal_get_shipment`, `portal_shipment_containers`, `portal_shipment_documents`, `portal_get_document`, Storage read policy for registered document files only); pgTAP `140_portal_shipment_files.test.sql` (26). Page `/portal/shipments/[id]`; container list PDF `src/features/shipments/container-list.ts` (+ server-only `container-list-data.ts`) at `/api/shipments/[id]/containers` (staff) and `/api/portal/shipments/[id]/containers`; portal downloads `/api/portal/documents/[id]`. E2E `portal-shipment-files.spec.ts`.
+- VGM screens hidden: `VGM_ENABLED = false` in `src/features/paperwork/constants.ts` (case tab "B/L & SI"); DB and tests unchanged.
+
 ## 4m. Google sign-in (approved; merged PR #18 and live on staging 2026-12-10)
 
 Design: `docs/adr/0017-google-sign-in.md`. Owner: "build google sign in options" (2026-12-10). No migration.

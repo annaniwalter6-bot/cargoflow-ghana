@@ -47,11 +47,12 @@ import { removePartyAction } from "@/features/bookings/actions";
 import { CustomsPanel } from "@/features/compliance/components/customs-panel";
 import { ShipmentExpenses } from "@/features/expenses/components/shipment-expenses";
 import { PaperworkPanel } from "@/features/paperwork/components/paperwork-panel";
+import { VGM_ENABLED } from "@/features/paperwork/constants";
 import { PartyForm } from "@/features/bookings/components/party-form";
 import { PARTY_ROLE_LABELS, type PartyRole } from "@/features/bookings/constants";
 import { BERTHING_STATUS_LABELS, BERTHING_STATUS_TONES } from "@/features/vessels/mps-berthing";
 import { profileNames, shipmentActivity, shippingLineOptions, staffOptions, type ActivityItem, type Option } from "@/features/shipments/queries";
-import { deleteDocumentAction, removeMilestoneAction } from "@/features/shipments/actions";
+import { deleteDocumentAction, removeMilestoneAction, setDocumentClientVisibilityAction } from "@/features/shipments/actions";
 import { TASK_STATUS_LABELS, isTaskOverdue, type TaskStatus } from "@/features/tasks/constants";
 import { checkPermission } from "@/lib/auth/guards";
 import { hasPermission } from "@/lib/auth/permissions";
@@ -68,7 +69,7 @@ const TAB_LABELS: Record<Tab, string> = {
   overview: "Overview",
   milestones: "Milestones",
   containers: "Containers",
-  paperwork: "VGM & B/L",
+  paperwork: VGM_ENABLED ? "VGM & B/L" : "B/L & SI",
   documents: "Documents",
   customs: "Customs & port",
   expenses: "Expenses",
@@ -202,7 +203,7 @@ export default async function ShipmentDetailPage({ params, searchParams }: Props
     db.from("shipment_milestones").select("*").eq("shipment_id", id).order("sort_order").order("created_at"),
     db.from("shipment_container_tracking").select("*").eq("shipment_id", id).order("container_number"),
     db.from("container_events").select("id, container_id, event_type, occurred_at, location, voided_at, void_reason").eq("shipment_id", id).order("occurred_at"),
-    canDocs ? db.from("shipment_documents").select("id, title, document_type, file_name, size_bytes, milestone_id, created_at, uploaded_by").eq("shipment_id", id).order("created_at", { ascending: false }) : Promise.resolve({ data: [] }),
+    canDocs ? db.from("shipment_documents").select("id, title, document_type, file_name, size_bytes, milestone_id, created_at, uploaded_by, client_visible").eq("shipment_id", id).order("created_at", { ascending: false }) : Promise.resolve({ data: [] }),
     canTasks ? db.from("tasks").select("id, title, status, priority, due_at, assigned_to").eq("shipment_id", id).order("due_at", { nullsFirst: false }) : Promise.resolve({ data: [] }),
     db.from("shipment_parties").select("id, role, name, contact_person, phone, email, notes").eq("shipment_id", id).order("created_at"),
     db.from("booking_requests").select("id, request_number, submitted_at, client_notes").eq("shipment_id", id).maybeSingle(),
@@ -493,7 +494,22 @@ export default async function ShipmentDetailPage({ params, searchParams }: Props
       )}
 
       {tab === "containers" && (
-        <Section id="containers-heading" title="Containers" icon={Container} description="Movement history, free time and demurrage / detention (days only).">
+        <Section
+          id="containers-heading"
+          title="Containers"
+          icon={Container}
+          description="Movement history, free time and demurrage / detention (days only). The client sees the container numbers in their portal."
+          action={
+            tracking.length > 0 ? (
+              <Button asChild variant="outline" className="h-8">
+                <a href={`/api/shipments/${id}/containers`} download>
+                  <FileDown className="size-4" aria-hidden="true" />
+                  Container list (PDF)
+                </a>
+              </Button>
+            ) : undefined
+          }
+        >
           {tracking.length === 0 ? (
             <p className="text-sm text-muted-foreground">No containers on this shipment yet.</p>
           ) : (
@@ -567,7 +583,7 @@ export default async function ShipmentDetailPage({ params, searchParams }: Props
       )}
 
       {tab === "documents" && canDocs && (
-          <Section id="documents-heading" title="Supporting documents" icon={FileText} description="Stored privately; downloads use short-lived links and are audited.">
+          <Section id="documents-heading" title="Supporting documents" icon={FileText} description="Documents marked Client can see appear in the client's portal; internal ones stay with your team. Downloads are audited.">
             {docs.length === 0 ? (
               <p className="text-sm text-muted-foreground">No documents uploaded.</p>
             ) : (
@@ -581,8 +597,19 @@ export default async function ShipmentDetailPage({ params, searchParams }: Props
                       {label(DOCUMENT_TYPE_LABELS, d.document_type)} · {d.file_name} · {Math.max(1, Math.round(d.size_bytes / 1024))} KB
                       {d.milestone_id ? ` · ${milestones.find((m) => m.id === d.milestone_id)?.name ?? "milestone"}` : ""}
                     </span>
+                    <StatusBadge tone={d.client_visible ? "success" : "neutral"} label={d.client_visible ? "Client can see" : "Internal"} />
                     {canUpload && (
-                      <form action={deleteDocumentAction} className="ml-auto">
+                      <form action={setDocumentClientVisibilityAction} className="ml-auto">
+                        <input type="hidden" name="shipmentId" value={id} />
+                        <input type="hidden" name="documentId" value={d.id} />
+                        <input type="hidden" name="visible" value={d.client_visible ? "false" : "true"} />
+                        <Button type="submit" variant="ghost" className="h-7 px-2 text-xs" aria-label={`${d.client_visible ? "Hide from client" : "Share with client"}: ${d.title}`}>
+                          {d.client_visible ? "Hide from client" : "Share with client"}
+                        </Button>
+                      </form>
+                    )}
+                    {canUpload && (
+                      <form action={deleteDocumentAction}>
                         <input type="hidden" name="shipmentId" value={id} />
                         <input type="hidden" name="documentId" value={d.id} />
                         <Button type="submit" variant="ghost" className="h-7 px-2 text-xs text-muted-foreground">

@@ -14,6 +14,7 @@ import { COMPLIANCE_STAGE_LABELS, COMPLIANCE_STAGE_TONES, type ComplianceStage }
 import { todayGh } from "@/features/dashboard/metrics";
 import { loadFinanceDashboard } from "@/features/finance-dashboard/data";
 import { moneyString } from "@/features/invoices/constants";
+import { VGM_ENABLED } from "@/features/paperwork/constants";
 import { SEASON_LABELS, SEASON_PRESETS, monthLabel, monthsBetween, parseSeason, seasonHref, type SeasonReport } from "@/features/reports/period";
 import {
   ACTIVE_STATUSES,
@@ -183,7 +184,7 @@ async function LiveOverview({ companyId, db, canFin }: { companyId: string; db: 
                     <td className="hidden px-3 py-2 md:table-cell">{st ? <StatusBadge tone={COMPLIANCE_STAGE_TONES[st]} label={COMPLIANCE_STAGE_LABELS[st]} /> : "—"}</td>
                     <td className="tabular px-3 py-2 text-right">
                       {total}
-                      {s.direction === "export" && total > 0 && <p className="text-xs text-muted-foreground">VGM {verified.get(s.id) ?? 0}/{total}</p>}
+                      {VGM_ENABLED && s.direction === "export" && total > 0 && <p className="text-xs text-muted-foreground">VGM {verified.get(s.id) ?? 0}/{total}</p>}
                     </td>
                     <td className="px-3 py-2 text-right">
                       <a href={`/api/shipments/${s.id}/report`} className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline" aria-label={`Download the report for ${s.reference}`}>

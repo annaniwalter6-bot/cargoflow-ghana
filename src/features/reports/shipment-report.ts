@@ -1,4 +1,5 @@
 import { pdfMoney, type PdfCompany } from "@/features/invoices/pdf";
+import { VGM_ENABLED } from "@/features/paperwork/constants";
 import { PdfDocument, wrapText, type Rgb } from "@/lib/pdf/simple-pdf";
 
 /**
@@ -46,27 +47,28 @@ export interface ShipmentReportData {
   generatedAt: Date;
 }
 
-const NAVY: Rgb = [0.06, 0.12, 0.24];
-const GREY: Rgb = [0.38, 0.4, 0.45];
+export const NAVY: Rgb = [0.06, 0.12, 0.24];
+export const GREY: Rgb = [0.38, 0.4, 0.45];
 const LIGHT: Rgb = [0.95, 0.96, 0.97];
 const GREEN: Rgb = [0.09, 0.45, 0.27];
 const RED: Rgb = [0.7, 0.15, 0.15];
-const M = 48;
+export const M = 48;
 const W = 595.28;
 const H = 841.89;
-const RIGHT = W - M;
+export const RIGHT = W - M;
 const BOTTOM = H - 56;
 
 const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
 const dtFmt = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Accra" });
 export const reportDate = (d: string | null | undefined) => (d ? dateFmt.format(new Date(`${d.slice(0, 10)}T00:00:00Z`)) : "-");
-const reportDateTime = (d: string | Date | null | undefined) => (d ? dtFmt.format(typeof d === "string" ? new Date(d) : d) : "-");
+export const reportDateTime = (d: string | Date | null | undefined) => (d ? dtFmt.format(typeof d === "string" ? new Date(d) : d) : "-");
 
 export function shipmentReportFileName(reference: string): string {
   return `${reference.replace(/[^A-Za-z0-9_-]/g, "-") || "shipment"}-report.pdf`;
 }
 
-class Writer {
+/** Page writer shared by the shipment PDFs (headings, facts, tables, footers). */
+export class Writer {
   y = M;
   constructor(
     readonly doc: PdfDocument,
@@ -175,14 +177,21 @@ export function renderShipmentReportPdf(data: ShipmentReportData, company: PdfCo
 
   w.heading(`Containers (${data.containers.length})`);
   w.table(
-    [
-      { title: "Container", x: M, width: 90 },
-      { title: "Size", x: M + 95, width: 45 },
-      { title: "Seal", x: M + 145, width: 80 },
-      { title: "Last movement", x: M + 230, width: 140 },
-      { title: "VGM", x: M + 375, width: RIGHT - M - 375 },
-    ],
-    data.containers.map((c) => [c.number, c.sizeType, c.seal ?? "-", c.lastEvent ?? "-", c.vgm ?? "-"]),
+    VGM_ENABLED
+      ? [
+          { title: "Container", x: M, width: 90 },
+          { title: "Size", x: M + 95, width: 45 },
+          { title: "Seal", x: M + 145, width: 80 },
+          { title: "Last movement", x: M + 230, width: 140 },
+          { title: "VGM", x: M + 375, width: RIGHT - M - 375 },
+        ]
+      : [
+          { title: "Container", x: M, width: 110 },
+          { title: "Size", x: M + 115, width: 50 },
+          { title: "Seal", x: M + 170, width: 110 },
+          { title: "Last movement", x: M + 285, width: RIGHT - M - 285 },
+        ],
+    data.containers.map((c) => [c.number, c.sizeType, c.seal ?? "-", c.lastEvent ?? "-", ...(VGM_ENABLED ? [c.vgm ?? "-"] : [])]),
   );
 
   w.heading("Customs, port and paperwork");
