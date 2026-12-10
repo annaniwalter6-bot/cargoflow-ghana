@@ -37,7 +37,7 @@ export async function loginAction(_prev: ActionState, formData: FormData): Promi
 }
 
 /**
- * Starts "Continue with Google". Supabase returns Google's consent URL (PKCE:
+ * Starts "Sign in with Google". Supabase returns Google's consent URL (PKCE:
  * the code verifier is kept in a cookie); the user comes back to
  * /auth/callback, which creates the session. Off until AUTH_GOOGLE_ENABLED.
  */

@@ -64,7 +64,7 @@ export async function login(page: Page, user: { email: string }, password = E2E_
   await page.goto(path);
   await page.getByLabel("Email").fill(user.email);
   await page.getByLabel(/^Password/).fill(password);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).not.toHaveURL(/\/login/);
 }
 

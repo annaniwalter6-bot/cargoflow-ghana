@@ -16,12 +16,12 @@ test.describe("signed out", () => {
     await page.goto("/login");
     await page.getByLabel("Email").fill(USERS.ops.email);
     await page.getByLabel(/^Password/).fill("Wrong-password-1");
-    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(formAlert(page)).toHaveText("Invalid email or password.");
 
     await page.getByLabel("Email").fill(`nobody@${USERS.ops.email.split("@")[1]}`);
     await page.getByLabel(/^Password/).fill("Wrong-password-1");
-    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(formAlert(page)).toHaveText("Invalid email or password.");
     await expect(page).toHaveURL(/\/login/);
   });
@@ -31,7 +31,7 @@ test.describe("signed out", () => {
     await expect(page).toHaveURL(/\/login\?next=%2Fclients$/);
     await page.getByLabel("Email").fill(USERS.ops.email);
     await page.getByLabel(/^Password/).fill(E2E_PASSWORD);
-    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page).toHaveURL(/\/clients$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Clients");
   });
@@ -105,7 +105,7 @@ test.describe("password recovery", () => {
     await page.goto("/login");
     await page.getByLabel("Email").fill(USERS.reset.email);
     await page.getByLabel(/^Password/).fill(E2E_PASSWORD);
-    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(formAlert(page)).toHaveText("Invalid email or password.");
     await login(page, USERS.reset, newPassword);
     await expect(page).toHaveURL(/\/dashboard$/);
