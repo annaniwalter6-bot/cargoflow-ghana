@@ -4,8 +4,6 @@ import {
   AlarmClock,
   CalendarClock,
   CheckCircle2,
-  CircleAlert,
-  CircleSlash,
   Clock,
   Container,
   HandCoins,
@@ -18,9 +16,7 @@ import {
 } from "lucide-react";
 
 import { KpiCard } from "@/components/data/kpi-card";
-import { StatusBadge } from "@/components/data/status-badge";
 import { PageHeader } from "@/components/layout/page-header";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getOperationalMetrics, todayGh } from "@/features/dashboard/metrics";
 import { loadFinanceDashboard } from "@/features/finance-dashboard/data";
 import { presetRange } from "@/features/finance-dashboard/period";
@@ -28,50 +24,10 @@ import { moneyString } from "@/features/invoices/constants";
 import { formatMoney } from "@/lib/money";
 import { requireStaff } from "@/lib/auth/guards";
 import { hasAnyPermission, hasPermission } from "@/lib/auth/permissions";
-import { checkSupabaseHealth, type SupabaseHealth } from "@/lib/supabase/health";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Dashboard" };
 export const dynamic = "force-dynamic";
-
-function DatabaseStatus({ health }: { health: SupabaseHealth }) {
-  if (health.status === "reachable") {
-    return (
-      <div className="flex items-start gap-3">
-        <CheckCircle2 className="mt-0.5 size-4 text-success" aria-hidden="true" />
-        <div className="space-y-1">
-          <StatusBadge tone="success" label="Connected" />
-          <p className="text-sm text-muted-foreground">
-            Supabase Auth responded in <span className="tabular">{health.latencyMs} ms</span>
-            {health.authVersion ? ` (GoTrue ${health.authVersion})` : ""}.
-          </p>
-        </div>
-      </div>
-    );
-  }
-  if (health.status === "not_configured") {
-    return (
-      <div className="flex items-start gap-3">
-        <CircleSlash className="mt-0.5 size-4 text-neutral-tone" aria-hidden="true" />
-        <div className="space-y-1">
-          <StatusBadge tone="neutral" label="Not configured" />
-          <p className="text-sm text-muted-foreground">
-            Supabase environment variables are not set. See <code className="ref-code">docs/environment.md</code>.
-          </p>
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className="flex items-start gap-3">
-      <CircleAlert className="mt-0.5 size-4 text-danger" aria-hidden="true" />
-      <div className="space-y-1">
-        <StatusBadge tone="danger" label="Unreachable" />
-        <p className="text-sm text-muted-foreground">{health.reason}.</p>
-      </div>
-    </div>
-  );
-}
 
 /** Real count of active clients (RLS-scoped). `undefined` when unavailable. */
 async function countActiveClients(companyId: string): Promise<number | undefined> {
@@ -98,8 +54,7 @@ export default async function DashboardPage() {
   // Finance figures need finance.view (the database function refuses everyone else).
   const canSeeFinanceFigures = hasPermission(ctx.permissions, "finance.view");
   const month = presetRange("this_month", todayGh());
-  const [health, activeClients, m, fin] = await Promise.all([
-    checkSupabaseHealth(),
+  const [activeClients, m, fin] = await Promise.all([
     canSeeClients ? countActiveClients(ctx.company.id) : Promise.resolve(undefined),
     getOperationalMetrics(ctx),
     canSeeFinanceFigures ? createClient().then((db) => loadFinanceDashboard(db, ctx.company.id, month.from, month.to)) : Promise.resolve(null),
@@ -203,29 +158,6 @@ export default async function DashboardPage() {
           </div>
         </section>
       )}
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="shadow-surface lg:col-span-1">
-          <CardHeader>
-            <CardTitle className="text-sm">System status</CardTitle>
-            <CardDescription>Live check performed on page load.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <DatabaseStatus health={health} />
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-surface lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="text-sm">Delivery status</CardTitle>
-            <CardDescription>Phase 4 — finance screens (awaiting acceptance)</CardDescription>
-          </CardHeader>
-          <CardContent className="text-sm leading-relaxed text-muted-foreground">
-            Shipments, milestone workflows, containers, vessel schedules and tasks are live. Invoicing,
-            approvals, client payments and the financial dashboard use the recorded finance data.
-          </CardContent>
-        </Card>
-      </div>
     </div>
   );
 }
