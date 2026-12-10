@@ -5,8 +5,13 @@ import type { MetadataRoute } from "next";
  * Windows, Mac and Android, and from Safari ("Add to Home Screen" / "Add to
  * Dock"). The app opens in its own window and starts at "/", which sends staff
  * to the dashboard and clients to their portal.
+ *
+ * Served by `src/app/manifest.webmanifest/route.ts` (not Next's `app/manifest.ts`
+ * convention) so the root layout can link it with `crossorigin="use-credentials"`:
+ * behind a login (Vercel Authentication on staging) the manifest request must
+ * carry cookies, or browsers never offer to install the app.
  */
-export default function manifest(): MetadataRoute.Manifest {
+export function webAppManifest(): MetadataRoute.Manifest {
   return {
     id: "/",
     name: "CargoFlow Ghana",

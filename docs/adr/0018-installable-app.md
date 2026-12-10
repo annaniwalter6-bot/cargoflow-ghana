@@ -8,7 +8,7 @@ The owner asked to run CargoFlow "as a set up on mac/windows" and on mobile, and
 
 ## Decision
 
-1. **Manifest:** `src/app/manifest.ts`, served at `/manifest.webmanifest`.
+1. **Manifest:** `src/components/pwa/manifest.ts`, served at `/manifest.webmanifest` by `src/app/manifest.webmanifest/route.ts` (originally `src/app/manifest.ts`; see the follow-up below).
    - Names: "CargoFlow Ghana" and "CargoFlow".
    - `display: standalone`, `start_url: "/"`. Staff go to the dashboard, clients to their portal.
    - Theme `#0b1b33`.
@@ -37,7 +37,7 @@ The owner asked to run CargoFlow "as a set up on mac/windows" and on mobile, and
 
 The owner reported that nothing happened on the install page. Two causes:
 
-1. **Manifest fetched without cookies.** Browsers request the web app manifest without credentials unless the link says otherwise. Staging sits behind Vercel Authentication, so the manifest request got the login page instead of JSON and Chrome treated the site as not installable. `next.config.ts` now sets `crossOrigin: "use-credentials"`, so the manifest link carries `crossorigin="use-credentials"` and the request sends cookies. This is harmless once a public production site exists.
+1. **Manifest fetched without cookies.** Browsers request the web app manifest without credentials unless the link says otherwise. Staging sits behind Vercel Authentication, so the manifest request got the login page instead of JSON and Chrome treated the site as not installable. Next's `app/manifest.ts` convention inserts its own manifest link without a `crossorigin` attribute (the `crossOrigin` setting in `next.config` does not reach it), so the manifest is now served by a route handler (`src/app/manifest.webmanifest/route.ts`) and the root layout links it itself with `crossOrigin="use-credentials"`, which makes the request send cookies. This is harmless once a public production site exists.
 2. **Install offer missed.** Chrome fires `beforeinstallprompt` once per page load, often before React hydrates, and usually on the first page the user opens (the dashboard), not on `/profile`. An inline script in the root layout's `<head>` (`src/components/pwa/install-prompt.ts`) now keeps the offer on `window` and announces it with a `cf-install-ready` event; `InstallApp` reads it through `useSyncExternalStore`, so the offer survives client-side navigation to `/profile#install`.
 
 E2E: the manifest link's `crossorigin` attribute, and an offer dispatched on the dashboard that is still usable after opening "Install the app" from the user menu.

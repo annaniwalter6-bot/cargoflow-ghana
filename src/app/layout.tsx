@@ -44,6 +44,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en-GH" className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <head>
+        {/* Cookies go with the manifest request, so a login-protected deployment is still installable. */}
+        <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
         {/* Keeps Chrome's one-time install offer for the "Install CargoFlow" button. */}
         <script dangerouslySetInnerHTML={{ __html: INSTALL_PROMPT_SCRIPT }} />
       </head>
