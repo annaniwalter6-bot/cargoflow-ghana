@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { CheckCircle2, MonitorDown } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -14,22 +14,37 @@ type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Pro
  * (Chrome / Edge on Windows, Mac, Android), otherwise short steps for Safari
  * on iPhone, iPad and Mac.
  */
+const noSubscribe = () => () => {};
+const STANDALONE_QUERY = "(display-mode: standalone)";
+
+function subscribeStandalone(onChange: () => void) {
+  const mq = window.matchMedia(STANDALONE_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+function isStandalone(): boolean {
+  return window.matchMedia(STANDALONE_QUERY).matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+}
+
 export function InstallApp() {
-  const [platform, setPlatform] = useState<InstallPlatform>("other");
-  const [installed, setInstalled] = useState(false);
+  const platform = useSyncExternalStore<InstallPlatform>(
+    noSubscribe,
+    () => detectInstallPlatform(navigator.userAgent, navigator.maxTouchPoints),
+    () => "other",
+  );
+  const standalone = useSyncExternalStore(subscribeStandalone, isStandalone, () => false);
+  const [justInstalled, setJustInstalled] = useState(false);
   const [prompt, setPrompt] = useState<InstallPromptEvent | null>(null);
+  const installed = standalone || justInstalled;
 
   useEffect(() => {
-    setPlatform(detectInstallPlatform(navigator.userAgent, navigator.maxTouchPoints));
-    const standalone =
-      window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    setInstalled(standalone);
     const onPrompt = (e: Event) => {
       e.preventDefault();
       setPrompt(e as InstallPromptEvent);
     };
     const onInstalled = () => {
-      setInstalled(true);
+      setJustInstalled(true);
       setPrompt(null);
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
@@ -58,7 +73,7 @@ export function InstallApp() {
           onClick={async () => {
             await prompt.prompt();
             const choice = await prompt.userChoice;
-            if (choice.outcome === "accepted") setInstalled(true);
+            if (choice.outcome === "accepted") setJustInstalled(true);
             setPrompt(null);
           }}
         >
