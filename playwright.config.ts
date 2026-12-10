@@ -17,7 +17,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["list"], ["html", { open: "never" }]] : "list",
-  use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure" },
+  // Service workers are blocked so page.route() sees every request (the app registers /sw.js in production builds).
+  use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure", serviceWorkers: "block" },
   projects: [
     { name: "setup", testMatch: /global\.setup\.ts/, use: { ...devices["Desktop Chrome"] } },
     { name: "desktop", use: { ...devices["Desktop Chrome"] }, dependencies: ["setup"] },

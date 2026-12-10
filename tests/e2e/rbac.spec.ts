@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { CLIENT_ALPHA, CLIENT_BETA, CLIENT_OTHER_TENANT, storageStatePath } from "./support";
+import { CLIENT_ALPHA, CLIENT_BETA, CLIENT_OTHER_TENANT, gotoSettled, storageStatePath } from "./support";
 
 const ACCESS_DENIED = "You do not have permission to view this page";
 
@@ -27,7 +27,7 @@ test.describe("operations staff", () => {
 
   test("is shown Access denied on finance and admin pages, even by direct URL", async ({ page }) => {
     for (const path of ["/finance", "/invoices", "/reports", "/admin", "/audit", "/clients/new"]) {
-      await page.goto(path);
+      await gotoSettled(page, path);
       await expect(page.getByText(ACCESS_DENIED), path).toBeVisible();
     }
   });

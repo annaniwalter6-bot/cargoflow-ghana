@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { BrandMark } from "@/components/layout/brand";
+import { InstallApp } from "@/components/pwa/install-app";
 import { Button } from "@/components/ui/button";
 import { logoutAction } from "@/features/auth/actions";
 import { PortalNav } from "@/features/portal/components/portal-nav";
@@ -43,6 +44,14 @@ export default async function PortalLayout({ children }: { children: React.React
       </header>
       <PortalNav />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">{children}</main>
+      <footer className="border-t">
+        <details className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6">
+          <summary className="cursor-pointer text-sm font-medium text-primary">Install the CargoFlow app on this device</summary>
+          <div className="pt-3">
+            <InstallApp />
+          </div>
+        </details>
+      </footer>
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useRef } from "react";
-import { Bell, Building2, LogOut, UserRound } from "lucide-react";
+import { Bell, Building2, LogOut, MonitorDown, UserRound } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -126,6 +126,12 @@ function UserMenu({ user }: { user: TopbarUser }) {
             <Link href="/profile">
               <UserRound aria-hidden="true" />
               My profile
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/profile#install">
+              <MonitorDown aria-hidden="true" />
+              Install the app
             </Link>
           </DropdownMenuItem>
           {user.isPlatformAdmin && (

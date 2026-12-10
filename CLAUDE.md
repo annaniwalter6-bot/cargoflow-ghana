@@ -179,6 +179,14 @@ Design: `docs/adr/0017-google-sign-in.md`. Owner: "build google sign in options"
 - Button component `src/features/auth/components/google-sign-in.tsx` on `/login` and `/signup` (keeps `next`, so invitation links work). Hidden unless server env `AUTH_GOOGLE_ENABLED=true` (CI sets it; E2E intercepts `/auth/v1/authorize`, never calls Google).
 - Owner set-up needed: Google Cloud OAuth client (redirect `https://<ref>.supabase.co/auth/v1/callback`), Supabase Auth → Providers → Google (client ID + secret entered by the owner), then `AUTH_GOOGLE_ENABLED=true` in Vercel. Done 2026-12-10: owner created the Google OAuth client and enabled Google in staging Supabase; `AUTH_GOOGLE_ENABLED=true` set in Vercel (production + preview).
 
+## 4n. Installable web app (draft PR, awaiting approval)
+
+Design: `docs/adr/0018-installable-app.md`. Owner: "let's make it installable web app" (2026-12-10). No migration.
+- `src/app/manifest.ts` (standalone, start `/`), icons `public/icons/*` (192/512/maskable/svg + apple-touch-icon), `appleWebApp` metadata in the root layout.
+- `public/sw.js`: offline page only (`public/offline.html`), never caches app pages or data; registered in production by `src/components/pwa/service-worker.tsx`. Proxy matcher skips `manifest.webmanifest|sw.js|offline.html`.
+- Install help `src/components/pwa/install-app.tsx` (+ pure `install-steps.ts`, unit-tested): My profile `#install`, user menu "Install the app", client portal footer.
+- Playwright `serviceWorkers: "block"` (keeps `page.route()` interception working). E2E `tests/e2e/installable-app.spec.ts`.
+
 ## 4k. Phase 6 — Self-service companies (approved; merged PR #13 and live on staging 2026-12-09)
 
 Design: `docs/adr/0012-phase-6-self-service-companies.md`. Owner decisions 2026-12-09: commercialise; new companies need the owner's approval; invitations by shareable link (email later); billing later. Migration `20261210100000_self_service_companies.sql` (company status gating in the core helpers, `platform_admins`, `create_my_company`, `company_invitations` + `create/get/accept/revoke_invitation`, `client_portal_accounts`, `platform_companies`, `platform_set_company_status`); pgTAP `100_self_service.test.sql` (84). `src/features/accounts/`, pages `/signup`, `/onboarding`, `/invite/[token]`, `/platform`, team management on `/admin`, portal access on `/clients/[id]`. E2E `tests/e2e/self-service.spec.ts` (USERS.platform is seeded as a platform admin). Local Auth: `enable_signup = true`, confirmations off (auto-confirm). Local PG harness stub needs `auth.users.email_confirmed_at`. Staging: migration applied (fingerprint matches), owner account `quabena.walter@gmail.com` is the only platform admin, hosted sign-ups enabled by the owner; the staging site is still behind Vercel Authentication, so outside companies cannot reach it until a production site exists.
