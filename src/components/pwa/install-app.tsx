@@ -1,19 +1,13 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { CheckCircle2, MonitorDown } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
+import { clearInstallPrompt, getInstallPrompt, subscribeInstallPrompt, wasJustInstalled } from "./install-prompt";
 import { INSTALL_STEPS, detectInstallPlatform, type InstallPlatform } from "./install-steps";
 
-type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
-
-/**
- * "Install the app" panel: a one-click button where the browser supports it
- * (Chrome / Edge on Windows, Mac, Android), otherwise short steps for Safari
- * on iPhone, iPad and Mac.
- */
 const noSubscribe = () => () => {};
 const STANDALONE_QUERY = "(display-mode: standalone)";
 
@@ -27,6 +21,11 @@ function isStandalone(): boolean {
   return window.matchMedia(STANDALONE_QUERY).matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }
 
+/**
+ * "Install the app" panel: a one-click button where the browser supports it
+ * (Chrome / Edge on Windows, Mac, Android), otherwise short steps for Safari
+ * on iPhone, iPad and Mac.
+ */
 export function InstallApp() {
   const platform = useSyncExternalStore<InstallPlatform>(
     noSubscribe,
@@ -34,32 +33,18 @@ export function InstallApp() {
     () => "other",
   );
   const standalone = useSyncExternalStore(subscribeStandalone, isStandalone, () => false);
-  const [justInstalled, setJustInstalled] = useState(false);
-  const [prompt, setPrompt] = useState<InstallPromptEvent | null>(null);
-  const installed = standalone || justInstalled;
-
-  useEffect(() => {
-    const onPrompt = (e: Event) => {
-      e.preventDefault();
-      setPrompt(e as InstallPromptEvent);
-    };
-    const onInstalled = () => {
-      setJustInstalled(true);
-      setPrompt(null);
-    };
-    window.addEventListener("beforeinstallprompt", onPrompt);
-    window.addEventListener("appinstalled", onInstalled);
-    return () => {
-      window.removeEventListener("beforeinstallprompt", onPrompt);
-      window.removeEventListener("appinstalled", onInstalled);
-    };
-  }, []);
+  const prompt = useSyncExternalStore(subscribeInstallPrompt, getInstallPrompt, () => null);
+  const installedNow = useSyncExternalStore(subscribeInstallPrompt, wasJustInstalled, () => false);
+  const [accepted, setAccepted] = useState(false);
+  const installed = standalone || installedNow || accepted;
 
   if (installed) {
     return (
       <p className="flex items-center gap-2 text-sm text-success" data-testid="install-app">
         <CheckCircle2 className="size-4" aria-hidden="true" />
-        You are using the installed CargoFlow app.
+        {standalone
+          ? "You are using the installed CargoFlow app."
+          : "CargoFlow is installed. Open it from your Dock, Start menu or home screen."}
       </p>
     );
   }
@@ -73,8 +58,8 @@ export function InstallApp() {
           onClick={async () => {
             await prompt.prompt();
             const choice = await prompt.userChoice;
-            if (choice.outcome === "accepted") setJustInstalled(true);
-            setPrompt(null);
+            clearInstallPrompt();
+            if (choice.outcome === "accepted") setAccepted(true);
           }}
         >
           <MonitorDown className="size-4" aria-hidden="true" />

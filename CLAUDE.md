@@ -186,6 +186,7 @@ Design: `docs/adr/0018-installable-app.md`. Owner: "let's make it installable we
 - `public/sw.js`: offline page only (`public/offline.html`), never caches app pages or data; registered in production by `src/components/pwa/service-worker.tsx`. Proxy matcher skips `manifest.webmanifest|sw.js|offline.html`.
 - Install help `src/components/pwa/install-app.tsx` (+ pure `install-steps.ts`, unit-tested): My profile `#install`, user menu "Install the app", client portal footer.
 - Playwright `serviceWorkers: "block"` (keeps `page.route()` interception working). E2E `tests/e2e/installable-app.spec.ts`.
+- Install fix (2026-12-10, see ADR 0018 follow-up): `crossOrigin: "use-credentials"` in `next.config.ts` (the manifest needs cookies behind Vercel Authentication) and an inline head script (`src/components/pwa/install-prompt.ts`) that keeps Chrome's one-time `beforeinstallprompt` offer for `InstallApp`.
 
 ## 4k. Phase 6 — Self-service companies (approved; merged PR #13 and live on staging 2026-12-09)
 

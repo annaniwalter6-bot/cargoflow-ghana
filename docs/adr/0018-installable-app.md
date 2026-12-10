@@ -32,3 +32,12 @@ The owner asked to run CargoFlow "as a set up on mac/windows" and on mobile, and
   - phone alerts (web push);
   - App Store and Play Store apps, if camera scanning or offline depot entry is needed;
   - desktop installers with code signing.
+
+## Follow-up (2026-12-10): install button did nothing
+
+The owner reported that nothing happened on the install page. Two causes:
+
+1. **Manifest fetched without cookies.** Browsers request the web app manifest without credentials unless the link says otherwise. Staging sits behind Vercel Authentication, so the manifest request got the login page instead of JSON and Chrome treated the site as not installable. `next.config.ts` now sets `crossOrigin: "use-credentials"`, so the manifest link carries `crossorigin="use-credentials"` and the request sends cookies. This is harmless once a public production site exists.
+2. **Install offer missed.** Chrome fires `beforeinstallprompt` once per page load, often before React hydrates, and usually on the first page the user opens (the dashboard), not on `/profile`. An inline script in the root layout's `<head>` (`src/components/pwa/install-prompt.ts`) now keeps the offer on `window` and announces it with a `cf-install-ready` event; `InstallApp` reads it through `useSyncExternalStore`, so the offer survives client-side navigation to `/profile#install`.
+
+E2E: the manifest link's `crossorigin` attribute, and an offer dispatched on the dashboard that is still usable after opening "Install the app" from the user menu.
