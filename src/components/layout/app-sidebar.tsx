@@ -50,7 +50,7 @@ export function AppSidebar({ permissions, companyName, badges = {} }: AppSidebar
           className="flex items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
           aria-label="CargoFlow Ghana — go to dashboard"
         >
-          <BrandMark className="group-data-[collapsible=icon]:size-7" />
+          <BrandMark motion="hover" className="group-data-[collapsible=icon]:size-7" />
           <BrandWordmark className="group-data-[collapsible=icon]:hidden" />
         </Link>
       </SidebarHeader>

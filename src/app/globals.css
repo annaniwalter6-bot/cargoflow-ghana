@@ -265,3 +265,57 @@
     animation: none;
   }
 }
+
+/*
+ * Brand mark motion (BrandMark `motion` prop): the vessel rocks a little on
+ * the water and the wave line sways. Small amplitudes, slow and smooth, so it
+ * reads as calm rather than playful. Still for reduced-motion users.
+ */
+@layer components {
+  .brand-mark .brand-vessel {
+    transform-box: view-box;
+    transform-origin: 16px 21px;
+  }
+  .brand-mark[data-motion="always"] .brand-vessel,
+  .brand-mark[data-motion="hover"]:hover .brand-vessel,
+  a:hover > .brand-mark[data-motion="hover"] .brand-vessel {
+    animation: brand-rock 4.8s ease-in-out infinite;
+  }
+  .brand-mark[data-motion="always"] .brand-water,
+  .brand-mark[data-motion="hover"]:hover .brand-water,
+  a:hover > .brand-mark[data-motion="hover"] .brand-water {
+    animation: brand-water 2.4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes brand-rock {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-0.45px) rotate(-1.6deg);
+  }
+  50% {
+    transform: translateY(0.15px) rotate(0deg);
+  }
+  75% {
+    transform: translateY(-0.35px) rotate(1.4deg);
+  }
+}
+
+@keyframes brand-water {
+  from {
+    transform: translateX(0.9px);
+  }
+  to {
+    transform: translateX(-0.9px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-mark .brand-vessel,
+  .brand-mark .brand-water {
+    animation: none !important;
+  }
+}
