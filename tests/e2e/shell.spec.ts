@@ -20,10 +20,12 @@ test("dashboard KPIs are honest: a real figure or an explicit awaiting-data labe
   }
 });
 
-test("unbuilt modules show an honest empty state, not mock data", async ({ page }) => {
-  await page.goto("/reports");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Reports");
-  await expect(page.getByText("is not available yet")).toBeVisible();
+test("every sidebar module opens a real page (no placeholders left)", async ({ page }) => {
+  for (const path of ["/reports", "/finance", "/depot"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByText("is not available yet")).toHaveCount(0);
+  }
 });
 
 test("unknown routes return 404", async ({ page }) => {
