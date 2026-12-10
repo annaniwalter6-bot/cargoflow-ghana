@@ -31,6 +31,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <p className="text-base font-semibold tracking-tight">CargoFlow Ghana</p>
           </div>
           {children}
+          <p className="mt-10 text-center text-xs text-muted-foreground">Designed and built by Mr. Ami</p>
         </div>
       </main>
     </div>
