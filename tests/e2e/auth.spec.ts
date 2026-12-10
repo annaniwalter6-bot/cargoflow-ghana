@@ -12,6 +12,13 @@ test.describe("signed out", () => {
     await expect(page).toHaveURL(/\/login\?next=%2Fportal$/);
   });
 
+  test("sign-in and sign-up pages show the designer credit", async ({ page }) => {
+    for (const path of ["/login", "/signup"]) {
+      await page.goto(path);
+      await expect(page.getByText("Designed and built by Mr. Ami")).toBeVisible();
+    }
+  });
+
   test("the eye button shows and hides the password", async ({ page }) => {
     await page.goto("/login");
     const password = page.getByLabel(/^Password/);
