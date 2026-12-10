@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { PageHeader } from "@/components/layout/page-header";
+import { InstallApp } from "@/components/pwa/install-app";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChangePasswordForm, ProfileForm } from "@/features/auth/components/profile-forms";
 import { requireStaff } from "@/lib/auth/guards";
@@ -37,6 +38,15 @@ export default async function ProfilePage() {
           </CardContent>
         </Card>
       </div>
+      <Card className="shadow-surface" id="install">
+        <CardHeader>
+          <CardTitle className="text-sm">Install the app</CardTitle>
+          <CardDescription>Use CargoFlow like a normal program on your computer, or from your phone&apos;s home screen.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <InstallApp />
+        </CardContent>
+      </Card>
     </div>
   );
 }

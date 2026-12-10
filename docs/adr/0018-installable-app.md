@@ -1,0 +1,34 @@
+# ADR 0018 — Installable web app (Mac, Windows, Android, iPhone)
+
+Date: 2026-12-10 · Status: proposed (awaiting owner approval)
+
+## Context
+
+The owner asked to run CargoFlow "as a set up on mac/windows" and on mobile, and chose the installable web app first ("let's make it installable web app", 2026-12-10). Store apps and desktop installers may come later.
+
+## Decision
+
+1. **Manifest:** `src/app/manifest.ts`, served at `/manifest.webmanifest`.
+   - Names: "CargoFlow Ghana" and "CargoFlow".
+   - `display: standalone`, `start_url: "/"`. Staff go to the dashboard, clients to their portal.
+   - Theme `#0b1b33`.
+   - Icons in `public/icons`: 192, 512, a maskable 512 and an SVG, all from the CargoFlow mark. There is also a 180 px Apple touch icon.
+   - `appleWebApp` metadata, so iPhones and iPads open it full-screen with the right title.
+2. **Service worker (`public/sw.js`):** deliberately minimal. It never caches app pages or data, so shipments, invoices and client records always come from the server and do not linger on shared devices. When a page cannot load because the device is offline, it shows `public/offline.html`.
+   - It is registered only in production builds (`ServiceWorkerRegistration` in the root layout).
+   - It also lays the groundwork for phone alerts (web push) later.
+3. **Access:** the proxy matcher now skips `manifest.webmanifest`, `sw.js` and `offline.html` (icons were already skipped), so browsers can fetch them without a session.
+4. **Install help (`InstallApp`):** shown on My profile ("Install the app", also linked from the user menu) and in the client portal footer.
+   - Chrome and Edge (Windows, Mac, Android) get a one-click "Install CargoFlow" button.
+   - Safari on iPhone, iPad and Mac gets short "Add to Home Screen" / "Add to Dock" steps.
+   - An already-installed app says so.
+5. **Tests:** Playwright blocks service workers (`serviceWorkers: "block"`) so `page.route()` keeps seeing every request.
+
+## Consequences
+
+- Still needs internet. With no connection, people see a clear "You're offline" page instead of a browser error.
+- **Production:** the installed app opens whichever site it was installed from. Staff who install from staging must reinstall once the production address exists.
+- **Later:**
+  - phone alerts (web push);
+  - App Store and Play Store apps, if camera scanning or offline depot entry is needed;
+  - desktop installers with code signing.

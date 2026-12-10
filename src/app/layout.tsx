@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 
+import { ServiceWorkerRegistration } from "@/components/pwa/service-worker";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
@@ -27,6 +28,11 @@ export const metadata: Metadata = {
     "Freight forwarding, import/export shipment management, accounting and client tracking for Ghanaian forwarders.",
   applicationName: "CargoFlow Ghana",
   robots: { index: false, follow: false },
+  appleWebApp: { capable: true, title: "CargoFlow", statusBarStyle: "default" },
+  icons: {
+    icon: [{ url: "/icons/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
 };
 
 export const viewport: Viewport = {
@@ -39,6 +45,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="min-h-svh antialiased">
         <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
         <Toaster position="top-right" />
+        <ServiceWorkerRegistration />
       </body>
     </html>
   );
