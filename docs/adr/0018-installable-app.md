@@ -41,3 +41,7 @@ The owner reported that nothing happened on the install page. Two causes:
 2. **Install offer missed.** Chrome fires `beforeinstallprompt` once per page load, often before React hydrates, and usually on the first page the user opens (the dashboard), not on `/profile`. An inline script in the root layout's `<head>` (`src/components/pwa/install-prompt.ts`) now keeps the offer on `window` and announces it with a `cf-install-ready` event; `InstallApp` reads it through `useSyncExternalStore`, so the offer survives client-side navigation to `/profile#install`.
 
 E2E: the manifest link's `crossorigin` attribute, and an offer dispatched on the dashboard that is still usable after opening "Install the app" from the user menu.
+
+## Follow-up (2026-12-10): vessel logo
+
+The brand mark is now a container vessel (three containers on deck, hull, one wave line), owner request. `BrandMark` takes `motion`: `always` on the sign-in pages (the vessel rocks gently and the water sways), `hover` in the app, portal and platform headers, `none` otherwise; all motion stops with prefers-reduced-motion. `public/icons/*` (192, 512, maskable, apple-touch, svg), `src/app/favicon.ico` and the offline page were regenerated from the same drawing.

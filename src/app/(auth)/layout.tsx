@@ -6,7 +6,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <aside className="relative isolate hidden flex-col justify-between overflow-hidden bg-navy-900 p-10 text-white lg:flex">
         <div aria-hidden="true" className="rainbow-ribbon absolute -right-24 top-[18%] -z-10 h-[34rem] w-[16rem]" />
         <div className="flex items-center gap-3">
-          <BrandMark className="size-9" />
+          <BrandMark motion="always" className="size-9" />
           <div className="leading-none">
             <p className="text-base font-semibold tracking-tight">CargoFlow</p>
             <p className="mt-1 text-[0.625rem] font-medium uppercase tracking-[0.18em] text-white/55">Ghana</p>
@@ -27,7 +27,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <main className="flex items-center justify-center bg-background px-4 py-10 sm:px-8">
         <div className="w-full max-w-sm">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <BrandMark className="size-9" />
+            <BrandMark motion="always" className="size-9" />
             <p className="text-base font-semibold tracking-tight">CargoFlow Ghana</p>
           </div>
           {children}

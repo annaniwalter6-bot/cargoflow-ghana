@@ -1,18 +1,45 @@
 import { cn } from "@/lib/utils";
 
-/** CargoFlow mark: two stacked container blocks moving forward. */
-export function BrandMark({ className }: { className?: string }) {
+/**
+ * CargoFlow mark: a container vessel with stacked boxes on the water.
+ *
+ * `motion`:
+ * - "none" (default): still;
+ * - "hover": the vessel rocks gently while the pointer is over the mark (app headers);
+ * - "always": it rocks continuously and the water moves (sign-in pages).
+ * Every motion stops for people who prefer reduced motion (see globals.css).
+ */
+export function BrandMark({ className, motion = "none" }: { className?: string; motion?: "none" | "hover" | "always" }) {
   return (
     <svg
       viewBox="0 0 32 32"
       aria-hidden="true"
-      className={cn("size-8 shrink-0", className)}
+      data-motion={motion}
+      className={cn("brand-mark size-8 shrink-0", className)}
     >
       <rect width="32" height="32" rx="7" fill="#1f5bd8" />
-      <rect x="7" y="9" width="13" height="6" rx="1.5" fill="#ffffff" />
-      <rect x="12" y="17" width="13" height="6" rx="1.5" fill="#ffffff" fillOpacity="0.62" />
-      <path d="M22 12h3" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M7 20h3" stroke="#ffffff" strokeOpacity="0.62" strokeWidth="1.6" strokeLinecap="round" />
+      <g className="brand-vessel">
+        {/* Containers: top row of one, deck row of two (the original two-block mark, now on board). */}
+        <rect x="10.5" y="7.5" width="8" height="4.6" rx="1" fill="#ffffff" fillOpacity="0.85" />
+        <rect x="7.5" y="12.9" width="8" height="4.6" rx="1" fill="#ffffff" />
+        <rect x="16.3" y="12.9" width="8" height="4.6" rx="1" fill="#ffffff" fillOpacity="0.62" />
+        {/* Hull with a raked bow to the right. */}
+        <path
+          d="M5 18.4h22.6a.6.6 0 0 1 .55.84l-1.9 4.2a1.6 1.6 0 0 1-1.46.96H8.2a1.6 1.6 0 0 1-1.5-1.05L4.45 19.2a.6.6 0 0 1 .55-.8Z"
+          fill="#ffffff"
+        />
+        <path d="M8.4 21.2h13.6" stroke="#1f5bd8" strokeOpacity="0.35" strokeWidth="0.9" strokeLinecap="round" />
+      </g>
+      {/* Water: one calm wave line that sways slightly when animated. */}
+      <path
+        className="brand-water"
+        d="M5.6 26.8q2.1-1.5 4.2 0t4.2 0t4.2 0t4.2 0t4.2 0"
+        fill="none"
+        stroke="#ffffff"
+        strokeOpacity="0.55"
+        strokeWidth="1.1"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
