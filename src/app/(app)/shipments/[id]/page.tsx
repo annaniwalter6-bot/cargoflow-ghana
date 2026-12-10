@@ -583,7 +583,7 @@ export default async function ShipmentDetailPage({ params, searchParams }: Props
       )}
 
       {tab === "documents" && canDocs && (
-          <Section id="documents-heading" title="Supporting documents" icon={FileText} description="Documents marked \"Client can see\" appear in the client's portal; internal ones stay with your team. Downloads are audited.">
+          <Section id="documents-heading" title="Supporting documents" icon={FileText} description="Documents marked Client can see appear in the client's portal; internal ones stay with your team. Downloads are audited.">
             {docs.length === 0 ? (
               <p className="text-sm text-muted-foreground">No documents uploaded.</p>
             ) : (
