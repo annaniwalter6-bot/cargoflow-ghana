@@ -18,7 +18,7 @@ export default async function PlatformLayout({ children }: { children: React.Rea
     <div className="min-h-svh bg-background">
       <header className="bg-navy-900 text-white">
         <div className="mx-auto flex h-14 w-full max-w-[1200px] items-center gap-3 px-4 sm:px-6">
-          <BrandMark motion="hover" className="size-7" />
+          <BrandMark motion="always" className="size-7" />
           <p className="text-sm font-semibold tracking-tight">CargoFlow Platform</p>
           <nav className="ml-auto flex items-center gap-4 text-sm text-white/75">
             {ctx.status === "staff" && (

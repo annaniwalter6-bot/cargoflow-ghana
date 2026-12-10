@@ -21,7 +21,7 @@ export default async function PortalLayout({ children }: { children: React.React
     <div className="flex min-h-svh flex-col bg-background">
       <header className="border-b bg-navy-900 text-white">
         <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-3 px-4 sm:px-6">
-          <BrandMark motion="hover" className="size-7" />
+          <BrandMark motion="always" className="size-7" />
           <div className="min-w-0 leading-tight">
             <p className="truncate text-sm font-semibold">{ctx.company.name}</p>
             <p className="text-[0.625rem] font-medium uppercase tracking-[0.16em] text-white/55">Client portal</p>
