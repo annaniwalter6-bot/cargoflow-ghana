@@ -12,6 +12,18 @@ test.describe("signed out", () => {
     await expect(page).toHaveURL(/\/login\?next=%2Fportal$/);
   });
 
+  test("the eye button shows and hides the password", async ({ page }) => {
+    await page.goto("/login");
+    const password = page.getByLabel(/^Password/);
+    await password.fill("Secret-pass-1");
+    await expect(password).toHaveAttribute("type", "password");
+    await page.getByRole("button", { name: "Show password" }).click();
+    await expect(password).toHaveAttribute("type", "text");
+    await expect(password).toHaveValue("Secret-pass-1");
+    await page.getByRole("button", { name: "Hide password" }).click();
+    await expect(password).toHaveAttribute("type", "password");
+  });
+
   test("bad credentials show one generic error (no account enumeration)", async ({ page }) => {
     await page.goto("/login");
     await page.getByLabel("Email").fill(USERS.ops.email);

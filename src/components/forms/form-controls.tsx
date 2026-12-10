@@ -1,8 +1,8 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
-import { Loader2 } from "lucide-react";
-import type { ComponentProps, ReactNode } from "react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,19 +52,41 @@ interface TextFieldProps extends Omit<ComponentProps<typeof Input>, "name"> {
   wrapperClassName?: string;
 }
 
-export function TextField({ name, id, label, error, hint, required, wrapperClassName, className, ...props }: TextFieldProps) {
+export function TextField({ name, id, label, error, hint, required, wrapperClassName, className, type, ...props }: TextFieldProps) {
   const fieldId = id ?? name;
+  const isPassword = type === "password";
+  const [showPassword, setShowPassword] = useState(false);
+  const input = (
+    <Input
+      id={fieldId}
+      name={name}
+      type={isPassword && showPassword ? "text" : type}
+      required={required}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined}
+      className={cn("h-9", isPassword && "pr-10", className)}
+      {...props}
+    />
+  );
   return (
     <FieldShell id={fieldId} label={label} error={error} hint={hint} required={required} className={wrapperClassName}>
-      <Input
-        id={fieldId}
-        name={name}
-        required={required}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined}
-        className={cn("h-9", className)}
-        {...props}
-      />
+      {isPassword ? (
+        <div className="relative">
+          {input}
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            aria-label={showPassword ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+            aria-pressed={showPassword}
+            aria-controls={fieldId}
+            className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-lg text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            {showPassword ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
+          </button>
+        </div>
+      ) : (
+        input
+      )}
     </FieldShell>
   );
 }
