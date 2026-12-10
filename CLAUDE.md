@@ -179,7 +179,7 @@ Design: `docs/adr/0017-google-sign-in.md`. Owner: "build google sign in options"
 - Button component `src/features/auth/components/google-sign-in.tsx` on `/login` and `/signup` (keeps `next`, so invitation links work). Hidden unless server env `AUTH_GOOGLE_ENABLED=true` (CI sets it; E2E intercepts `/auth/v1/authorize`, never calls Google).
 - Owner set-up needed: Google Cloud OAuth client (redirect `https://<ref>.supabase.co/auth/v1/callback`), Supabase Auth → Providers → Google (client ID + secret entered by the owner), then `AUTH_GOOGLE_ENABLED=true` in Vercel. Done 2026-12-10: owner created the Google OAuth client and enabled Google in staging Supabase; `AUTH_GOOGLE_ENABLED=true` set in Vercel (production + preview).
 
-## 4n. Installable web app (draft PR, awaiting approval)
+## 4n. Installable web app (approved; merged PR #20 and live on staging 2026-12-10)
 
 Design: `docs/adr/0018-installable-app.md`. Owner: "let's make it installable web app" (2026-12-10). No migration.
 - `src/app/manifest.ts` (standalone, start `/`), icons `public/icons/*` (192/512/maskable/svg + apple-touch-icon), `appleWebApp` metadata in the root layout.
