@@ -8,7 +8,7 @@ import { hasPermission } from "@/lib/auth/permissions";
 import { errorState, formString, formValues, successState, zodFieldErrors, type ActionState } from "@/lib/forms";
 import { createClient } from "@/lib/supabase/server";
 
-import { depotEntrySchema, weighingSchema } from "./schemas";
+import { parseDepotBatch, weighingSchema, type DepotRowInput } from "./schemas";
 
 type DbError = { code?: string; message?: string } | null;
 
@@ -34,30 +34,74 @@ async function recorderOrError(): Promise<StaffContext | ActionState> {
 }
 const isState = (v: StaffContext | ActionState): v is ActionState => v.status !== "staff";
 
-const DEPOT_KEYS = ["shipmentId", "containerNumber", "sizeType", "sealNumber", "eventType", "location", "notes"] as const;
+const SHARED_KEYS = ["shipmentId", "eventType", "location", "notes"] as const;
 
-export async function recordDepotContainerAction(formData: FormData): Promise<ActionState> {
+function readRows(formData: FormData): DepotRowInput[] {
+  const text = (k: string) => formData.getAll(k).map((v) => (typeof v === "string" ? v.trim() : ""));
+  const numbers = text("containerNumber");
+  const sizes = text("sizeType");
+  const seals = text("sealNumber");
+  return numbers.map((containerNumber, i) => ({ containerNumber, sizeType: sizes[i] ?? "", sealNumber: seals[i] ?? "" }));
+}
+
+/** Echoes the shared fields and the given container lines back to the form. */
+function echo(shared: Record<string, string>, rows: DepotRowInput[]): Record<string, string> {
+  return { ...shared, rows: JSON.stringify(rows) };
+}
+
+/**
+ * Records one or more containers on a case (the "+" on Depot Entry adds lines).
+ * Each container goes through record_depot_container, which is safe to repeat,
+ * so a retry after a partial failure never duplicates anything.
+ */
+export async function recordDepotContainersAction(formData: FormData): Promise<ActionState> {
   const ctx = await recorderOrError();
   if (isState(ctx)) return ctx;
-  const raw = formValues(formData, DEPOT_KEYS);
-  const parsed = depotEntrySchema.safeParse(raw);
-  if (!parsed.success) return errorState("Please correct the highlighted fields.", zodFieldErrors(parsed.error), raw);
-  const v = parsed.data;
+  const shared = formValues(formData, SHARED_KEYS);
+  const batch = parseDepotBatch(shared, readRows(formData));
+  if (!batch.ok) return errorState(batch.message, batch.fieldErrors, echo(shared, batch.rows));
+
   const db = await createClient();
-  const { error } = await db.rpc("record_depot_container", {
-    p_shipment_id: v.shipmentId,
-    p_container_number: v.containerNumber,
-    p_size_type: v.sizeType,
-    p_seal_number: v.sealNumber ?? undefined,
-    p_event_type: v.eventType ?? undefined,
-    p_location: v.location ?? undefined,
-    p_notes: v.notes ?? undefined,
-  });
-  if (error) return errorState(dbMessage(error, "The container could not be recorded."), undefined, raw);
-  revalidatePath("/depot");
-  revalidatePath(`/shipments/${v.shipmentId}`);
-  revalidatePath("/containers");
-  return successState(`${v.containerNumber} recorded. The documentation team can see it on the case now.`);
+  const done: string[] = [];
+  const failed: DepotRowInput[] = [];
+  const fieldErrors: Record<string, string> = {};
+  let firstError = "";
+  for (const row of batch.rows) {
+    const { error } = await db.rpc("record_depot_container", {
+      p_shipment_id: batch.shared.shipmentId,
+      p_container_number: row.containerNumber,
+      p_size_type: row.sizeType,
+      p_seal_number: row.sealNumber ?? undefined,
+      p_event_type: batch.shared.eventType ?? undefined,
+      p_location: batch.shared.location ?? undefined,
+      p_notes: batch.shared.notes ?? undefined,
+    });
+    if (error) {
+      const message = dbMessage(error, "The container could not be recorded.");
+      fieldErrors[`containerNumber.${failed.length}`] = message;
+      failed.push({ containerNumber: row.containerNumber, sizeType: row.sizeType, sealNumber: row.sealNumber ?? "" });
+      firstError ||= message;
+      if (error.code === "42501") break;
+    } else {
+      done.push(row.containerNumber);
+    }
+  }
+  if (done.length > 0) {
+    revalidatePath("/depot");
+    revalidatePath(`/shipments/${batch.shared.shipmentId}`);
+    revalidatePath("/containers");
+  }
+  if (failed.length > 0) {
+    const recorded = done.length ? `${done.length} recorded (${done.join(", ")}). ` : "";
+    const left = failed.length === 1 ? "This container was not recorded" : `These ${failed.length} containers were not recorded`;
+    return errorState(`${recorded}${left}: ${firstError}`, fieldErrors, echo(shared, failed));
+  }
+  const [only] = done;
+  return successState(
+    done.length === 1 && only
+      ? `${only} recorded. The documentation team can see it on the case now.`
+      : `${done.length} containers recorded: ${done.join(", ")}. The documentation team can see them on the case now.`,
+  );
 }
 
 /** Field officers record the weighbridge result; submission is documentation work. */

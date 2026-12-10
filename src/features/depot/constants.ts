@@ -12,3 +12,9 @@ export const DEFAULT_DEPOT_EVENT: Record<Direction, DepotEvent | ""> = {
 
 /** Case statuses on which depot entry is allowed (matches the database check). */
 export const DEPOT_OPEN_STATUSES = ["booked", "in_progress", "on_hold"] as const;
+
+/** Most containers one depot entry may record (the form adds lines one by one). */
+export const MAX_DEPOT_ROWS = 20;
+
+/** One container line as typed on the depot form. */
+export type DepotRowInput = { containerNumber: string; sizeType: string; sealNumber: string };
