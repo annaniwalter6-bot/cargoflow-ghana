@@ -154,7 +154,7 @@ export default async function PortalShipmentPage({ params }: Props) {
             <FileText className="size-4 text-primary" aria-hidden="true" />
             Documents ({documents.length})
           </CardTitle>
-          <CardDescription>Documents your forwarder has filed for this shipment.</CardDescription>
+          <CardDescription>Documents your forwarder has shared with you for this shipment.</CardDescription>
         </CardHeader>
         <CardContent>
           {documents.length === 0 ? (

@@ -1,13 +1,23 @@
 -- Client portal: shipment detail, container numbers and shipment documents.
 --
--- Owner decision 2026-12-10: once container numbers are recorded, staff and the
--- client both see them, and every document uploaded on a shipment is visible
--- to that shipment's client (record keeping under each booking / B/L).
+-- Owner decisions 2026-12-10: once container numbers are recorded, staff and
+-- the client both see them; documents uploaded on a shipment are visible to
+-- that shipment's client unless staff untick "Client can see this document"
+-- (shipment_documents.client_visible, on by default).
 --
 -- Like portal_list_shipments() and the portal invoice functions, these are
 -- client-safe SECURITY DEFINER functions: portal users get no RLS access to the
 -- underlying tables. A portal user sees only shipments of their own client(s),
 -- never cancelled ones, and nothing financial (no money columns here).
+
+-- ---------------------------------------------------------------------------
+-- 0. Per-document client visibility (staff with documents.manage can change it)
+-- ---------------------------------------------------------------------------
+alter table public.shipment_documents
+  add column client_visible boolean not null default true;
+comment on column public.shipment_documents.client_visible is
+  'Shown to the shipment''s client in the portal. Staff untick it for internal papers. Changes are audited.';
+grant insert (client_visible), update (client_visible) on public.shipment_documents to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- 1. Access check
@@ -91,7 +101,7 @@ as $$
 $$;
 
 -- ---------------------------------------------------------------------------
--- 4. Documents: every document uploaded on the shipment
+-- 4. Documents shared with the client
 -- ---------------------------------------------------------------------------
 create function public.portal_shipment_documents(p_shipment_id uuid)
 returns table (
@@ -105,6 +115,7 @@ as $$
   select d.id, d.document_type, d.title, d.file_name, d.content_type, d.size_bytes, d.created_at
   from public.shipment_documents d
   where d.shipment_id = p_shipment_id
+    and d.client_visible
     and app.portal_can_read_shipment(p_shipment_id)
   order by d.created_at desc;
 $$;
@@ -120,11 +131,12 @@ as $$
   select d.id, d.company_id, d.shipment_id, d.storage_path, d.file_name
   from public.shipment_documents d
   where d.id = p_document_id
+    and d.client_visible
     and app.portal_can_read_shipment(d.shipment_id);
 $$;
 
 -- ---------------------------------------------------------------------------
--- 5. Storage: portal users may read (sign) the files of their shipments' documents
+-- 5. Storage: portal users may read (sign) the files of documents shared with them
 -- ---------------------------------------------------------------------------
 create function app.portal_can_read_document_object(p_name text)
 returns boolean
@@ -136,6 +148,7 @@ as $$
   select exists (
     select 1 from public.shipment_documents d
     where d.storage_path = p_name
+      and d.client_visible
       and app.portal_can_read_shipment(d.shipment_id)
   );
 $$;

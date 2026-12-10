@@ -4,6 +4,7 @@ import { FileText, Upload } from "lucide-react";
 
 import { DataTable, type DataTableColumn } from "@/components/data/data-table";
 import { EmptyState } from "@/components/data/empty-state";
+import { StatusBadge } from "@/components/data/status-badge";
 import { AccessDenied } from "@/components/layout/access-denied";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,7 @@ type Row = {
   file_name: string;
   size_bytes: number;
   created_at: string;
+  client_visible: boolean;
   shipment_id: string;
   shipments: { reference: string; direction: string; clients: { name: string } | null } | null;
   profiles: { full_name: string; email: string } | null;
@@ -57,6 +59,11 @@ const COLUMNS: DataTableColumn<Row>[] = [
     ),
   },
   { key: "type", header: "Type", cell: (d) => label(DOCUMENT_TYPE_LABELS, d.document_type) },
+  {
+    key: "client",
+    header: "Client view",
+    cell: (d) => <StatusBadge tone={d.client_visible ? "success" : "neutral"} label={d.client_visible ? "Client can see" : "Internal"} />,
+  },
   {
     key: "shipment",
     header: "Shipment",
@@ -121,7 +128,7 @@ export default async function DocumentsPage({ searchParams }: Props) {
   let query = db
     .from("shipment_documents")
     .select(
-      "id, title, document_type, file_name, size_bytes, created_at, shipment_id, shipments!inner(reference, direction, clients(name)), profiles(full_name, email)",
+      "id, title, document_type, file_name, size_bytes, created_at, client_visible, shipment_id, shipments!inner(reference, direction, clients(name)), profiles(full_name, email)",
     )
     .eq("company_id", ctx.company.id)
     .order("created_at", { ascending: false })
@@ -168,7 +175,7 @@ export default async function DocumentsPage({ searchParams }: Props) {
               <Upload className="size-4 text-primary" aria-hidden="true" />
               <CardTitle className="text-sm">Upload a document</CardTitle>
             </div>
-            <CardDescription>PDF, image, Word, Excel or CSV, up to 20 MB. It is filed on the shipment&apos;s case file and shared with the shipment&apos;s client in their portal.</CardDescription>
+            <CardDescription>PDF, image, Word, Excel or CSV, up to 20 MB. It is filed on the shipment&apos;s case file; tick whether the client can see it in their portal.</CardDescription>
           </CardHeader>
           <CardContent>
             <QuickDocumentUpload companyId={ctx.company.id} shipments={choices} />

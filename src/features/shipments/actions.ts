@@ -320,6 +320,8 @@ export async function registerDocumentAction(input: {
   fileName: string;
   contentType: string;
   sizeBytes: number;
+  /** Shown to the shipment's client in the portal (default: yes). */
+  clientVisible?: boolean;
 }): Promise<ActionState> {
   const ctx = await staffOrError();
   if (isState(ctx)) return ctx;
@@ -340,6 +342,7 @@ export async function registerDocumentAction(input: {
     file_name: v.fileName,
     content_type: v.contentType,
     size_bytes: v.sizeBytes,
+    client_visible: v.clientVisible,
   });
   if (error) {
     // Don't leave an orphaned file behind.
@@ -348,7 +351,20 @@ export async function registerDocumentAction(input: {
   }
   revalidatePath(`/shipments/${v.shipmentId}`);
   revalidatePath("/documents");
-  return successState("Document uploaded.");
+  return successState(v.clientVisible ? "Document uploaded. The client can see it in their portal." : "Document uploaded. It is internal: the client cannot see it.");
+}
+
+/** Shares a document with the shipment's client, or makes it internal. Audited by the database. */
+export async function setDocumentClientVisibilityAction(formData: FormData): Promise<void> {
+  const ctx = await getAuthContext();
+  if (ctx.status !== "staff" || !hasPermission(ctx.permissions, "documents.manage")) return;
+  const shipmentId = formString(formData, "shipmentId");
+  const documentId = formString(formData, "documentId");
+  const visible = formString(formData, "visible") === "true";
+  const db = await createClient();
+  await db.from("shipment_documents").update({ client_visible: visible }).eq("id", documentId).eq("company_id", ctx.company.id);
+  revalidatePath(`/shipments/${shipmentId}`);
+  revalidatePath("/documents");
 }
 
 export async function deleteDocumentAction(formData: FormData): Promise<void> {

@@ -1259,14 +1259,14 @@ isOneToOne: false
                   ]
                 },"shipment_documents": {
                   Row: {
-                    "company_id": string,"content_type": string,"created_at": string,"document_type": string,"file_name": string,"id": string,"milestone_id": string | null,"shipment_id": string,"size_bytes": number,"storage_path": string,"title": string,"uploaded_by": string | null
+                    "client_visible": boolean,"company_id": string,"content_type": string,"created_at": string,"document_type": string,"file_name": string,"id": string,"milestone_id": string | null,"shipment_id": string,"size_bytes": number,"storage_path": string,"title": string,"uploaded_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "company_id": string,"content_type": string,"created_at"?: string,"document_type": string,"file_name": string,"id"?: string,"milestone_id"?: string | null,"shipment_id": string,"size_bytes": number,"storage_path": string,"title": string,"uploaded_by"?: string | null
+                    "client_visible"?: boolean,"company_id": string,"content_type": string,"created_at"?: string,"document_type": string,"file_name": string,"id"?: string,"milestone_id"?: string | null,"shipment_id": string,"size_bytes": number,"storage_path": string,"title": string,"uploaded_by"?: string | null
                   }
                   Update: {
-                    "company_id"?: string,"content_type"?: string,"created_at"?: string,"document_type"?: string,"file_name"?: string,"id"?: string,"milestone_id"?: string | null,"shipment_id"?: string,"size_bytes"?: number,"storage_path"?: string,"title"?: string,"uploaded_by"?: string | null
+                    "client_visible"?: boolean,"company_id"?: string,"content_type"?: string,"created_at"?: string,"document_type"?: string,"file_name"?: string,"id"?: string,"milestone_id"?: string | null,"shipment_id"?: string,"size_bytes"?: number,"storage_path"?: string,"title"?: string,"uploaded_by"?: string | null
                   }
                   Relationships: [
                     {

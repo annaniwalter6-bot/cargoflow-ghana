@@ -45,6 +45,18 @@ test("the client sees the shipment's containers and documents", async ({ browser
   await admin.getByRole("button", { name: "Upload document" }).click();
   await expect(admin.getByText("Document uploaded.")).toBeVisible();
 
+  // A second, internal document: the tick box is unticked.
+  const internal = `E2E haulier cost note ${Date.now()}`;
+  await admin.goto("/documents");
+  await admin.getByLabel("Shipment", { exact: true }).selectOption(shipmentId);
+  await admin.getByLabel("Document type", { exact: true }).selectOption("other");
+  await admin.getByLabel("Title", { exact: true }).fill(internal);
+  await admin.locator('input[type="file"]').setInputFiles({ name: "cost.pdf", mimeType: "application/pdf", buffer: PDF });
+  await expect(admin.getByLabel("Client can see this document")).toBeChecked();
+  await admin.getByLabel("Client can see this document").uncheck();
+  await admin.getByRole("button", { name: "Upload document" }).click();
+  await expect(admin.getByText("It is internal: the client cannot see it.")).toBeVisible();
+
   // Staff download the container list from the case file.
   await admin.goto(`/shipments/${shipmentId}?tab=containers`);
   await expect(admin.getByText("The client sees the container numbers in their portal.")).toBeVisible();
@@ -64,6 +76,7 @@ test("the client sees the shipment's containers and documents", async ({ browser
   await expect(client.getByTestId("portal-container").filter({ hasText: container })).toContainText("SL-PORTAL-1");
   const doc = client.getByTestId("portal-document").filter({ hasText: title });
   await expect(doc).toContainText("Packing list");
+  await expect(client.getByTestId("portal-document").filter({ hasText: internal })).toHaveCount(0);
   const href = await doc.getByRole("link").getAttribute("href");
   expect(href).toMatch(/^\/api\/portal\/documents\/[0-9a-f-]{36}$/);
   const download = await client.request.get(href!, { maxRedirects: 0 });
@@ -72,6 +85,17 @@ test("the client sees the shipment's containers and documents", async ({ browser
   const clientPdf = await client.request.get(`/api/portal/shipments/${shipmentId}/containers`);
   expect(clientPdf.status()).toBe(200);
   expect((await clientPdf.body()).toString("latin1")).toContain(container);
+
+  // Staff share the internal document from the case file; the client then sees it.
+  const staff = await as(browser, "admin");
+  await staff.goto(`/shipments/${shipmentId}?tab=documents`);
+  const row = staff.getByRole("list", { name: "Documents" }).getByRole("listitem").filter({ hasText: internal });
+  await expect(row).toContainText("Internal");
+  await row.getByRole("button", { name: `Share with client: ${internal}` }).click();
+  await expect(row).toContainText("Client can see");
+  await staff.context().close();
+  await client.reload();
+  await expect(client.getByTestId("portal-document").filter({ hasText: internal })).toBeVisible();
 
   // The portal routes refuse anything that is not the client's.
   expect((await client.request.get(`/api/shipments/${shipmentId}/containers`)).status()).toBe(404);
