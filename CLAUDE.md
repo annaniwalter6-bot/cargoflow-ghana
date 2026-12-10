@@ -182,6 +182,10 @@ Design: `docs/adr/0016-phase-5-depot-vgm-expenses-reports.md`. Owner: "build wha
 
 ADR 0020. `src/lib/email/resend.ts` (server-only; Resend HTTP API; `RESEND_API_KEY` secret entered by the owner in Vercel, `EMAIL_FROM` on `mail.mramigroupe.com`; not configured → link-only fallback). Template `src/features/accounts/invitation-email.ts` (escaped, unit-tested). `createAndSendInvitation` in `src/features/accounts/actions.ts` backs `inviteStaffAction`, `inviteClientAction` and `resendInvitationAction` ("Send again" on pending invitations, only when email is configured). Audit `app.invitation_emailed` / `app.invitation_email_failed`. No migration.
 
+## 4q. Supplier bills and payments (2026-12-10)
+
+ADR 0021. Migration `20261211100000_supplier_bills.sql` (`supplier_payments.submission_id`, `supplier_open_bills`, `supplier_balances`, finance.view; balance from AP ledger lines, applied to the newest bills); pgTAP `150_supplier_bills.test.sql` (18). `src/features/suppliers/`, pages `/suppliers` and `/suppliers/[id]` (pay, record a bill via `ExpenseForm fixedSupplier`, bills, payments with reversal, edit/inactive). Nav module `suppliers` (finance.view). E2E `tests/e2e/suppliers.spec.ts`.
+
 ## 4m. Google sign-in (approved; merged PR #18 and live on staging 2026-12-10)
 
 Design: `docs/adr/0017-google-sign-in.md`. Owner: "build google sign in options" (2026-12-10). No migration.

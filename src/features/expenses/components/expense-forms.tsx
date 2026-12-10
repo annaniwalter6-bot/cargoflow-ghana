@@ -23,19 +23,24 @@ export function ExpenseForm({
   categories,
   suppliers,
   accounts,
+  fixedSupplier,
+  submitLabel = "Record expense",
 }: {
   shipmentId?: string;
   shipments?: Option[];
   categories: CategoryOption[];
   suppliers: Option[];
   accounts: Option[];
+  /** On a supplier's page: the expense is a bill from this supplier (owed by default). */
+  fixedSupplier?: { id: string; name: string };
+  submitLabel?: string;
 }) {
-  const [mode, setMode] = useState<"paid" | "owed">("paid");
+  const [mode, setMode] = useState<"paid" | "owed">(fixedSupplier ? "owed" : "paid");
   const [currency, setCurrency] = useState("GHS");
   const [disbursement, setDisbursement] = useState(false);
   const [linked, setLinked] = useState(Boolean(shipmentId));
   return (
-    <ActionForm action={createExpenseAction} submitLabel="Record expense" pendingLabel="Recording…" resetOnSuccess variant="default" ariaLabel="Record an expense">
+    <ActionForm action={createExpenseAction} submitLabel={submitLabel} pendingLabel="Recording…" resetOnSuccess variant="default" ariaLabel={fixedSupplier ? `Record a bill from ${fixedSupplier.name}` : "Record an expense"}>
       {(err, values) => (
         <>
           {shipmentId ? (
@@ -106,7 +111,7 @@ export function ExpenseForm({
               </label>
               <label className="inline-flex items-center gap-2">
                 <input type="radio" name="paymentMode" value="owed" checked={mode === "owed"} onChange={() => setMode("owed")} />
-                Owed to the supplier (pay later)
+                {fixedSupplier ? `Owed to ${fixedSupplier.name} (a bill to pay later)` : "Owed to the supplier (pay later)"}
               </label>
             </div>
           </fieldset>
@@ -124,16 +129,25 @@ export function ExpenseForm({
             ) : (
               <input type="hidden" name="paidFromAccountId" value="" />
             )}
-            <SelectField
-              id="exp-supplier"
-              name="supplierId"
-              label={mode === "owed" ? "Supplier" : "Supplier (optional)"}
-              required={mode === "owed"}
-              options={[{ value: "", label: suppliers.length ? "Choose…" : "No suppliers yet" }, ...suppliers]}
-              defaultValue={values.supplierId ?? ""}
-              error={err.supplierId}
-            />
-            <TextField id="exp-new-supplier" name="newSupplierName" label="…or new supplier name" maxLength={200} defaultValue={values.newSupplierName} error={err.newSupplierName} />
+            {fixedSupplier ? (
+              <>
+                <input type="hidden" name="supplierId" value={fixedSupplier.id} />
+                <input type="hidden" name="newSupplierName" value="" />
+              </>
+            ) : (
+              <>
+                <SelectField
+                  id="exp-supplier"
+                  name="supplierId"
+                  label={mode === "owed" ? "Supplier" : "Supplier (optional)"}
+                  required={mode === "owed"}
+                  options={[{ value: "", label: suppliers.length ? "Choose…" : "No suppliers yet" }, ...suppliers]}
+                  defaultValue={values.supplierId ?? ""}
+                  error={err.supplierId}
+                />
+                <TextField id="exp-new-supplier" name="newSupplierName" label="…or new supplier name" maxLength={200} defaultValue={values.newSupplierName} error={err.newSupplierName} />
+              </>
+            )}
             <TextField id="exp-reference" name="reference" label="Receipt / invoice reference" maxLength={100} defaultValue={values.reference} error={err.reference} />
           </div>
           {(linked || shipmentId) && (
