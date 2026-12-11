@@ -23,7 +23,51 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "audit_logs": {
+            "alert_events": {
+                  Row: {
+                    "actor_id": string | null,"booking_request_id": string | null,"claimed_at": string | null,"company_id": string,"container_id": string | null,"created_at": string,"id": number,"kind": string,"shipment_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"booking_request_id"?: string | null,"claimed_at"?: string | null,"company_id": string,"container_id"?: string | null,"created_at"?: string,"id"?: never,"kind": string,"shipment_id"?: string | null
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"booking_request_id"?: string | null,"claimed_at"?: string | null,"company_id"?: string,"container_id"?: string | null,"created_at"?: string,"id"?: never,"kind"?: string,"shipment_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "alert_events_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alert_events_booking_request_id_fkey"
+      columns: ["booking_request_id"]
+isOneToOne: false
+      referencedRelation: "booking_requests"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alert_events_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alert_events_container_id_fkey"
+      columns: ["container_id"]
+isOneToOne: false
+      referencedRelation: "containers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alert_events_shipment_id_fkey"
+      columns: ["shipment_id"]
+isOneToOne: false
+      referencedRelation: "shipments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"audit_logs": {
                   Row: {
                     "action": string,"actor_id": string | null,"company_id": string | null,"created_at": string,"entity_id": string | null,"entity_type": string | null,"id": number,"is_financial": boolean | null,"metadata": NonNullable<Json>,"new_data": Json | null,"old_data": Json | null
                   }
@@ -1089,14 +1133,14 @@ isOneToOne: true
                   ]
                 },"profiles": {
                   Row: {
-                    "email_alerts": boolean,"created_at": string,"email": string,"full_name": string,"id": string,"is_active": boolean,"phone": string | null,"updated_at": string
+                    "created_at": string,"email": string,"email_alerts": boolean,"full_name": string,"id": string,"is_active": boolean,"phone": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "email_alerts"?: boolean,"created_at"?: string,"email"?: string,"full_name"?: string,"id": string,"is_active"?: boolean,"phone"?: string | null,"updated_at"?: string
+                    "created_at"?: string,"email"?: string,"email_alerts"?: boolean,"full_name"?: string,"id": string,"is_active"?: boolean,"phone"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "email_alerts"?: boolean,"created_at"?: string,"email"?: string,"full_name"?: string,"id"?: string,"is_active"?: boolean,"phone"?: string | null,"updated_at"?: string
+                    "created_at"?: string,"email"?: string,"email_alerts"?: boolean,"full_name"?: string,"id"?: string,"is_active"?: boolean,"phone"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     
