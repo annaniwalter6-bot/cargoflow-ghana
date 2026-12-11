@@ -1089,14 +1089,14 @@ isOneToOne: true
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"email": string,"full_name": string,"id": string,"is_active": boolean,"phone": string | null,"updated_at": string
+                    "email_alerts": boolean,"created_at": string,"email": string,"full_name": string,"id": string,"is_active": boolean,"phone": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"email"?: string,"full_name"?: string,"id": string,"is_active"?: boolean,"phone"?: string | null,"updated_at"?: string
+                    "email_alerts"?: boolean,"created_at"?: string,"email"?: string,"full_name"?: string,"id": string,"is_active"?: boolean,"phone"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"email"?: string,"full_name"?: string,"id"?: string,"is_active"?: boolean,"phone"?: string | null,"updated_at"?: string
+                    "email_alerts"?: boolean,"created_at"?: string,"email"?: string,"full_name"?: string,"id"?: string,"is_active"?: boolean,"phone"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -1863,6 +1863,11 @@ isOneToOne: false
 "change_shipment_status":
 { Args: { "p_note"?: string,"p_shipment_id": string,"p_to_status": string }; Returns: undefined
                            },
+"claim_alerts":
+{ Args: { "p_token": string }; Returns: {
+              "company_id": string,"company_name": string,"details": Json,"kind": string,"recipients": Json
+            }[]
+                           },
 "client_portal_accounts":
 { Args: { "p_client_id": string }; Returns: {
               "created_at": string,"email": string,"full_name": string,"portal_user_id": string,"status": string
@@ -1873,6 +1878,11 @@ isOneToOne: false
                            },
 "create_my_company":
 { Args: { "p_address"?: string,"p_name": string,"p_phone"?: string,"p_tin"?: string }; Returns: string
+                           },
+"daily_alert_digest":
+{ Args: { "p_token": string }; Returns: {
+              "company_id": string,"company_name": string,"containers": Json,"email": string,"full_name": string,"invoices": Json
+            }[]
                            },
 "decline_booking_request":
 { Args: { "p_reason": string,"p_request_id": string }; Returns: undefined

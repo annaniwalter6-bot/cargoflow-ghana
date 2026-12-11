@@ -182,6 +182,10 @@ Design: `docs/adr/0016-phase-5-depot-vgm-expenses-reports.md`. Owner: "build wha
 
 ADR 0020. `src/lib/email/resend.ts` (server-only; Resend HTTP API; `RESEND_API_KEY` secret entered by the owner in Vercel, `EMAIL_FROM` on `mail.mramigroupe.com`; not configured → link-only fallback). Template `src/features/accounts/invitation-email.ts` (escaped, unit-tested). `createAndSendInvitation` in `src/features/accounts/actions.ts` backs `inviteStaffAction`, `inviteClientAction` and `resendInvitationAction` ("Send again" on pending invitations, only when email is configured). Audit `app.invitation_emailed` / `app.invitation_email_failed`. No migration.
 
+## 4r. Email alerts (2026-12-11)
+
+ADR 0022. Migration `20261211110000_email_alerts.sql`: `profiles.email_alerts`, `app.alert_tokens` (SHA-256 of `CRON_SECRET`, set per environment), queue `alert_events` (triggers on `booking_requests` and `shipment_containers` inserts), token-gated `claim_alerts()` and `daily_alert_digest()`; pgTAP `160_email_alerts.test.sql`. `src/features/alerts/` (emails, dispatch, profile switch), `GET /api/cron/alerts` (Vercel Cron 06:30 UTC via `vercel.json`, 401 without the bearer secret). Immediate sends via `after(() => dispatchQueuedAlerts())` in the portal booking and depot actions.
+
 ## 4m. Google sign-in (approved; merged PR #18 and live on staging 2026-12-10)
 
 Design: `docs/adr/0017-google-sign-in.md`. Owner: "build google sign in options" (2026-12-10). No migration.

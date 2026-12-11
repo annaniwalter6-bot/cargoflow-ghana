@@ -4,8 +4,11 @@
 
 /** Paths reachable without a session. Everything else requires sign-in. */
 const PUBLIC_EXACT = new Set(["/login", "/forgot-password", "/signup"]);
-/** `/invite/<token>` shows what a shareable invitation link is for before sign-in. */
-const PUBLIC_PREFIXES = ["/auth/", "/invite/"];
+/**
+ * `/invite/<token>` shows what a shareable invitation link is for before sign-in.
+ * `/api/cron/` is called by the scheduler and checks its own secret.
+ */
+const PUBLIC_PREFIXES = ["/auth/", "/invite/", "/api/cron/"];
 
 export function isPublicPath(pathname: string): boolean {
   return PUBLIC_EXACT.has(pathname) || PUBLIC_PREFIXES.some((p) => pathname.startsWith(p));

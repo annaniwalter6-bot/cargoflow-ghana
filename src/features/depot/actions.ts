@@ -2,10 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 
 import { getAuthContext, type StaffContext } from "@/lib/auth/context";
 import { hasPermission } from "@/lib/auth/permissions";
 import { errorState, formString, formValues, successState, zodFieldErrors, type ActionState } from "@/lib/forms";
+import { dispatchQueuedAlerts } from "@/features/alerts/dispatch";
 import { createClient } from "@/lib/supabase/server";
 
 import { parseDepotBatch, weighingSchema, type DepotRowInput } from "./schemas";
@@ -87,6 +89,8 @@ export async function recordDepotContainersAction(formData: FormData): Promise<A
     }
   }
   if (done.length > 0) {
+    // Email the documentation team, after the response is sent.
+    after(() => dispatchQueuedAlerts());
     revalidatePath("/depot");
     revalidatePath(`/shipments/${batch.shared.shipmentId}`);
     revalidatePath("/containers");

@@ -9,6 +9,7 @@
 | `SUPABASE_SECRET_KEY` | **Server only** | Required from Phase 1 | Supabase secret (service-role level) key. **Bypasses RLS.** Used only by `src/lib/supabase/admin.ts`, `scripts/create-company.mjs` and E2E seeding. |
 | `RESEND_API_KEY` | **Server only, secret** | No (email off without it) | Resend sending key (starts with `re_`) for invitation emails. Entered by the owner in Vercel as a Sensitive variable; never committed, logged or shown. Without it (or `EMAIL_FROM`) invitations show a link to copy instead. |
 | `EMAIL_FROM` | Server only | With `RESEND_API_KEY` | Sender for app emails, on a domain verified in Resend, e.g. `CargoFlow <no-reply@mail.mramigroupe.com>`. Not a secret. |
+| `CRON_SECRET` | **Server only, secret** | No (alerts off without it) | Long random value (≥ 32 characters). Vercel Cron sends it as `Authorization: Bearer …` to `/api/cron/alerts`, and the server uses it to claim alerts from the database, which stores only its SHA-256 in `app.alert_tokens` (set per environment, never in a migration). Generated for each environment; never committed. |
 
 ## Rules
 
