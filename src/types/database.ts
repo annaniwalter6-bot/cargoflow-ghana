@@ -1547,14 +1547,14 @@ isOneToOne: false
                   ]
                 },"supplier_payments": {
                   Row: {
-                    "amount": number,"company_id": string,"created_at": string,"created_by": string | null,"currency": string,"exchange_rate": number | null,"id": string,"journal_entry_id": string | null,"method": string,"notes": string | null,"paid_from_account_id": string,"paid_on": string,"payment_number": string,"reference": string | null,"reversal_entry_id": string | null,"reversal_reason": string | null,"reversed_at": string | null,"reversed_by": string | null,"status": string,"supplier_id": string
+                    "amount": number,"company_id": string,"created_at": string,"created_by": string | null,"currency": string,"exchange_rate": number | null,"id": string,"journal_entry_id": string | null,"method": string,"notes": string | null,"paid_from_account_id": string,"paid_on": string,"payment_number": string,"reference": string | null,"reversal_entry_id": string | null,"reversal_reason": string | null,"reversed_at": string | null,"reversed_by": string | null,"status": string,"submission_id": string | null,"supplier_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"company_id": string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"exchange_rate"?: number | null,"id"?: string,"journal_entry_id"?: string | null,"method": string,"notes"?: string | null,"paid_from_account_id": string,"paid_on": string,"payment_number"?: string,"reference"?: string | null,"reversal_entry_id"?: string | null,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"status"?: string,"supplier_id": string
+                    "amount": number,"company_id": string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"exchange_rate"?: number | null,"id"?: string,"journal_entry_id"?: string | null,"method": string,"notes"?: string | null,"paid_from_account_id": string,"paid_on": string,"payment_number"?: string,"reference"?: string | null,"reversal_entry_id"?: string | null,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"status"?: string,"submission_id"?: string | null,"supplier_id": string
                   }
                   Update: {
-                    "amount"?: number,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"exchange_rate"?: number | null,"id"?: string,"journal_entry_id"?: string | null,"method"?: string,"notes"?: string | null,"paid_from_account_id"?: string,"paid_on"?: string,"payment_number"?: string,"reference"?: string | null,"reversal_entry_id"?: string | null,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"status"?: string,"supplier_id"?: string
+                    "amount"?: number,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"exchange_rate"?: number | null,"id"?: string,"journal_entry_id"?: string | null,"method"?: string,"notes"?: string | null,"paid_from_account_id"?: string,"paid_on"?: string,"payment_number"?: string,"reference"?: string | null,"reversal_entry_id"?: string | null,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"status"?: string,"submission_id"?: string | null,"supplier_id"?: string
                   }
                   Relationships: [
                     {
@@ -2020,6 +2020,16 @@ isOneToOne: false
                            },
 "submit_invoice":
 { Args: { "p_invoice_id": string }; Returns: undefined
+                           },
+"supplier_balances":
+{ Args: { "p_company_id": string }; Returns: {
+              "email": string,"is_active": boolean,"last_payment_on": string,"name": string,"oldest_unpaid_due": string,"overdue_base": number,"owed_base": number,"payment_terms_days": number,"phone": string,"supplier_id": string,"supplier_type": string,"unpaid_bills": number
+            }[]
+                           },
+"supplier_open_bills":
+{ Args: { "p_company_id": string,"p_supplier_id"?: string }; Returns: {
+              "amount": number,"amount_base": number,"currency": string,"description": string,"due_on": string,"expense_id": string,"expense_number": string,"incurred_on": string,"reference": string,"shipment_id": string,"shipment_reference": string,"supplier_id": string,"unpaid_base": number
+            }[]
                            },
 "void_invoice":
 { Args: { "p_invoice_id": string,"p_reason": string }; Returns: undefined

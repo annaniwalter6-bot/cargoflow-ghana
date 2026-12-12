@@ -39,8 +39,10 @@ const KEYS = [
   "paidFromAccountId", "supplierId", "newSupplierName", "isDisbursement", "reference",
 ] as const;
 
-function refresh(shipmentId: string | null) {
+function refresh(shipmentId: string | null, supplierId?: string | null) {
   revalidatePath("/finance");
+  revalidatePath("/suppliers");
+  revalidatePath(supplierId ? `/suppliers/${supplierId}` : "/suppliers/[id]", supplierId ? undefined : "page");
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/finance");
   revalidatePath("/reports");
@@ -100,8 +102,12 @@ export async function createExpenseAction(formData: FormData): Promise<ActionSta
     .select("id, expense_number")
     .single();
   if (error || !data) return errorState(dbMessage(error, "The expense could not be recorded."), undefined, raw);
-  refresh(v.shipmentId);
-  return successState(`Expense ${data.expense_number} recorded and posted to the ledger.`);
+  refresh(v.shipmentId, supplierId);
+  return successState(
+    v.paymentMode === "owed"
+      ? `Bill ${data.expense_number} recorded: owed to the supplier and posted to the ledger.`
+      : `Expense ${data.expense_number} recorded and posted to the ledger.`,
+  );
 }
 
 export async function reverseExpenseAction(formData: FormData): Promise<ActionState> {
