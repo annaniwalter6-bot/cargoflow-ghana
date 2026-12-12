@@ -5,6 +5,7 @@ import {
   CalendarClock,
   ChartColumn,
   Container,
+  Factory,
   FileText,
   History,
   Inbox,
@@ -169,6 +170,14 @@ export const NAV_GROUPS: NavGroup[] = [
         area: "finance",
         phase: 4,
       },
+      {
+        slug: "suppliers",
+        title: "Suppliers",
+        description: "Supplier bills, amounts owed, payments to suppliers and reversals.",
+        icon: Factory,
+        area: "finance",
+        phase: 7,
+      },
     ],
   },
   {
@@ -255,6 +264,7 @@ export const MODULE_PERMISSIONS: Record<string, Permission[]> = {
   finance: ["finance.view"],
   invoices: ["invoices.view"],
   payments: ["finance.view"],
+  suppliers: ["finance.view"],
   reports: ["reports.operational.view", "reports.financial.view"],
   // Not `company.view`: every staff role holds that, but administration is for
   // roles that manage members or settings (see docs/architecture.md §4).

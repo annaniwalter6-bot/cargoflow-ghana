@@ -5,7 +5,7 @@ import { ROLE_KEYS, ROLE_PERMISSIONS } from "@/lib/auth/permissions";
 import { ALL_MODULES, MODULE_PERMISSIONS, canAccessModule, getBreadcrumbs, getVisibleGroups } from "./navigation";
 
 const slugsFor = (perms: readonly string[]) => getVisibleGroups(perms).flatMap((g) => g.modules.map((m) => m.slug));
-const FINANCE_SLUGS = ["finance", "invoices", "payments"];
+const FINANCE_SLUGS = ["finance", "invoices", "payments", "suppliers"];
 
 describe("navigation filtering", () => {
   it("only references modules that exist", () => {

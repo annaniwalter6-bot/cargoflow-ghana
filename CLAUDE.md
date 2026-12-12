@@ -185,6 +185,9 @@ ADR 0020. `src/lib/email/resend.ts` (server-only; Resend HTTP API; `RESEND_API_K
 ## 4r. Email alerts (2026-12-11)
 
 ADR 0022. Migration `20261211110000_email_alerts.sql`: `profiles.email_alerts`, `app.alert_tokens` (SHA-256 of `CRON_SECRET`, set per environment), queue `alert_events` (triggers on `booking_requests` and `shipment_containers` inserts), token-gated `claim_alerts()` and `daily_alert_digest()`; pgTAP `160_email_alerts.test.sql`. `src/features/alerts/` (emails, dispatch, profile switch), `GET /api/cron/alerts` (Vercel Cron 06:30 UTC via `vercel.json`, 401 without the bearer secret). Immediate sends via `after(() => dispatchQueuedAlerts())` in the portal booking and depot actions.
+## 4q. Supplier bills and payments (2026-12-10)
+
+ADR 0021. Migration `20261211100000_supplier_bills.sql` (`supplier_payments.submission_id`, `supplier_open_bills`, `supplier_balances`, finance.view; balance from AP ledger lines, applied to the newest bills); pgTAP `150_supplier_bills.test.sql` (18). `src/features/suppliers/`, pages `/suppliers` and `/suppliers/[id]` (pay, record a bill via `ExpenseForm fixedSupplier`, bills, payments with reversal, edit/inactive). Nav module `suppliers` (finance.view). E2E `tests/e2e/suppliers.spec.ts`.
 
 ## 4m. Google sign-in (approved; merged PR #18 and live on staging 2026-12-10)
 
