@@ -2,10 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 
 import { todayGh } from "@/features/dashboard/metrics";
 import { getAuthContext, type ClientContext } from "@/lib/auth/context";
 import { errorState, formString, formValues, zodFieldErrors, type ActionState } from "@/lib/forms";
+import { dispatchQueuedAlerts } from "@/features/alerts/dispatch";
 import { createClient } from "@/lib/supabase/server";
 
 import { BOOKING_REQUEST_FIELDS, bookingRequestSchema } from "./schemas";
@@ -61,6 +63,8 @@ export async function submitBookingRequestAction(_prev: ActionState, formData: F
   const created = data?.[0];
   if (error || !created) return errorState(error ? friendly(error) : GENERIC, undefined, values);
 
+  // Email the staff who handle bookings, after the response is sent.
+  after(() => dispatchQueuedAlerts());
   revalidatePath("/portal/bookings");
   redirect(`/portal/bookings?sent=${encodeURIComponent(created.request_number)}`);
 }
